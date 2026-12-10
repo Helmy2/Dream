@@ -14,7 +14,7 @@ When working in this generated project, read in this order:
 
 - [CLAUDE.md](CLAUDE.md): loads this file and the operating guide into every session
 - [.claude/settings.json](.claude/settings.json): runs the main session as `dream-general` and allows the Gate's build and device commands and the workflow's git branch and commit commands without prompts (after you trust the folder)
-- [.claude/agents/](.claude/agents): Dream agent definitions (dream-general, dream-research, dream-implementer, dream-checker)
+- [.claude/agents/](.claude/agents): Dream agent definitions (dream-general, dream-research, dream-implementer, dream-checker, and the read-only reviewers dream-ui-reviewer and dream-security-reviewer)
 - [.claude/commands/](.claude/commands): Dream slash-command workflows
 - [.claude/guidance/](.claude/guidance): operating guide, checklist, Gradle build reference, and templates
 - [.claude/best-practices/](.claude/best-practices/README.md): architecture rules

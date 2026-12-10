@@ -72,7 +72,7 @@ Repair until green or a repair limit is hit ("Repair Limits" in `.claude/agents/
 ## 6. Finish
 
 - Run `git status` and `git diff --stat`; stage only intended files.
-- `dream-checker` reviews the change (review mode) when more than 2 files changed or a shared module changed. Its `critical` and `warning` defects go back to `dream-implementer` without asking, max 2 rounds, then to the user.
+- Before the merge, run the reviewers `python3 .claude/hooks/review-gate.py --which` names for the branch (`dream-checker` review mode for any code change; the UI and security reviewers when the diff needs them), in parallel. Their `critical` and `warning` defects go back to `dream-implementer` without asking, max 2 rounds, then to the user. When green, `.claude/hooks/record-review.sh <reviewers>` on the branch; the review-gate hook blocks the merge without it.
 - **Small fix**: commit on the current branch (never `main`; see step 1) after the checks pass and report the commit.
 - **Normal fix**: commit on the fix branch, present the summary in the chat (root cause, files changed, checks with status), and ask before squash-merging to main (the merge steps in "After the last slice" in `.claude/agents/dream-general.md`). On deny, keep the branch.
 

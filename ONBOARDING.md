@@ -29,7 +29,7 @@ flowchart TD
 - `AGENTS.md`: repository-level working rules for agents and contributors.
 - `ONBOARDING.md`: this entry-level guide.
 - `temp/`: canonical Kotlin Multiplatform starter project.
-- `temp/.claude/`: packaged Claude Code settings, agents (4: dream-general, dream-research, dream-implementer, dream-checker), commands, and guidance.
+- `temp/.claude/`: packaged Claude Code settings, agents (6: dream-general, dream-research, dream-implementer, dream-checker, dream-ui-reviewer, dream-security-reviewer), commands, and guidance.
 - `temp/.claude/best-practices/`: reusable architecture rules.
 - `temp/specs/`: `decisions.yaml` only. Dream writes no plan, spec, or report files.
 - `temp/maestro/`: Android and iOS smoke-flow scaffolding.
@@ -307,7 +307,7 @@ Dream runs feature work through `dream-general`. When adding or replacing a feat
 1. **Plan in the chat:** `dream-general` (with `dream-research` for context) presents the goal, modules, screens with states, and slices with acceptance lines, and waits for the user to confirm. Nothing is written to `specs/`.
 2. **Branch:** `dream/feature/<name>` from main.
 3. **Each slice:** `dream-implementer` updates the module READMEs, then writes domain, data, api, Compose, SwiftUI, wiring, and tests (Compose and SwiftUI may run in parallel); `dream-checker` runs the Gate; repairs use fresh implementer calls within the repair limits; the green slice is committed.
-4. **Review:** `dream-checker` (review mode) checks the whole feature for architecture violations, README parity, test coverage, and anti-patterns.
+4. **Review:** the reviewers the diff needs (`.claude/hooks/review-gate.py --which`): `dream-checker` (review mode) for architecture, README parity, tests and anti-patterns; `dream-ui-reviewer` for accessibility, localization, recomposition and window sizes when UI changed; `dream-security-reviewer` for secrets, network, storage and entry points when sensitive files changed. A hook blocks the merge into main until they are recorded for the branch's tip.
 5. **Merge:** the user approves the merge summary; the branch is squash-merged to main.
 
 Check a whole project (Gate, Maestro flows, review) with `/dream-check`.

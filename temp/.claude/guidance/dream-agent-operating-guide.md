@@ -12,12 +12,14 @@ Optimize for correct code and future repairability, not just speed.
 | `dream-research` | subagent | no | Codebase discovery and context packs (quick / deep), external docs and error research (external) |
 | `dream-implementer` | subagent | yes | All code: domain, data, api, wiring, Compose (`-impl`), SwiftUI (`iosApp`), tests, module READMEs. Optional `platform: android \| ios \| both` |
 | `dream-checker` | subagent | no | The Gate (structure checks, builds, tests, install and launch, Maestro, screenshots) and, in review mode, the code review |
+| `dream-ui-reviewer` | subagent | no | UI review when the diff touches UI: accessibility, localization and right-to-left, recomposition and performance, window sizes |
+| `dream-security-reviewer` | subagent | no | Security review when the diff touches sensitive files: secrets, logging, network, storage, entry points, dependencies |
 
 Handoffs:
 - Discovery and external research → `dream-research` (`dream-general` does not search broadly itself)
 - Any code change, in any layer → `dream-implementer`. For one-platform UI work pass `platform`; Compose and SwiftUI may run as two parallel calls once the shared layers exist
 - Verification, screenshots, device logs, diagnosis commands → `dream-checker` (gate, e2e, or run mode); `dream-general` runs no builds or device commands itself
-- Review → `dream-checker` (review mode) for every feature, a fix that changed more than 2 files, and any change to `shared/*` or the architecture rules. `critical` and `warning` defects go back to `dream-implementer` without asking, max 2 rounds, then to the user
+- Review → before any merge into main, the reviewers `python3 .claude/hooks/review-gate.py --which` names for the branch (`dream-checker` in review mode for any code; `dream-ui-reviewer` and `dream-security-reviewer` when the diff needs them), in parallel, each given the diff, not conclusions. `critical` and `warning` defects go back to `dream-implementer` without asking, max 2 rounds, then to the user. The review-gate hook blocks the merge until `.claude/hooks/record-review.sh` records them for the branch's tip
 
 The plan is `dream-general`'s own: presented and confirmed in the conversation, never delegated, never written to a file.
 

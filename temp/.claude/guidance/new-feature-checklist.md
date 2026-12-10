@@ -115,7 +115,7 @@ The builds, tests, and device launches that follow these checks are listed under
 
 - [ ] Run the full Gate (`.claude/agents/dream-checker.md`) and fix every failure, or record a precise environment blocker.
 - [ ] Report each check as `passed`, `FAILED`, `blocked by environment`, `not run`, or `not applicable`; never report an unrun check as passed.
-- [ ] Run `dream-checker` in review mode against the module READMEs and architecture rules.
+- [ ] Run the reviewers `python3 .claude/hooks/review-gate.py --which` names (`dream-checker` review mode, plus `dream-ui-reviewer` / `dream-security-reviewer` when the diff needs them), fix their defects, and record them with `.claude/hooks/record-review.sh`.
 - [ ] Run `git status` and `git diff --cached --stat`; stage only intended files.
 
 ---

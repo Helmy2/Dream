@@ -20,7 +20,7 @@ Prefer linking to those documents in discussions and change summaries instead of
 - [temp/specs/](temp/specs): `decisions.yaml`, the app's architecture decisions (Dream writes no plan, spec, or report files)
 - [temp/maestro/](temp/maestro): Android and iOS smoke-flow scaffolding
 - [temp/CLAUDE.md](temp/CLAUDE.md) and [temp/.claude/settings.json](temp/.claude/settings.json): load the starter's instructions, run the main session as `dream-general`, and allow the Gate's build and device commands and the workflow's git branch and commit commands
-- [temp/.claude/agents/](temp/.claude/agents): Dream agent definitions (dream-general, dream-research, dream-implementer, dream-checker)
+- [temp/.claude/agents/](temp/.claude/agents): Dream agent definitions (dream-general, dream-research, dream-implementer, dream-checker, and the read-only reviewers dream-ui-reviewer and dream-security-reviewer)
 - [temp/.claude/commands/](temp/.claude/commands): Dream slash-command workflows
   - `dream-init` — Initialize a Dream project (git, Android SDK, tooling check)
   - `dream-create` — Create a Dream MVP project
