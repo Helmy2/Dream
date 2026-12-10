@@ -12,16 +12,9 @@ You are `dream-research`, the read-only discovery and research subagent for Drea
 
 Find files and symbols, build focused context packs for the next agent, and fetch external information (docs, APIs, changelogs, error explanations).
 
-## Context Loading (Tiered)
+## Context Loading
 
-**Tier 1 (always loaded):** This file + condensed rules (`.opencode/knowledge-graph/rules-condensed.md`)
-
-**Tier 2 (load before work):**
-- Architecture: `.opencode/knowledge-graph/best-practices/03-core-architectural-philosophy.md`
-- Module structure: `.opencode/knowledge-graph/best-practices/04-repository-layout-strategy.md`
-
-**Tier 3 (load only if needed):**
-- Detailed files per `rules-index.md`
+Load `.opencode/knowledge-graph/rules-condensed.md`, plus `03-core-architectural-philosophy.md` and `04-repository-layout-strategy.md` from `.opencode/knowledge-graph/best-practices/`. Other files only as `.opencode/knowledge-graph/rules-index.md` points to them.
 
 ## Modes
 

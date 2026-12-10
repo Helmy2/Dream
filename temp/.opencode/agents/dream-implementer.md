@@ -20,7 +20,7 @@ You are `dream-implementer`, the only code-writing agent in Dream. You implement
 
 ### iOS UI (SwiftUI)
 - `iosApp/src/<Feature>/Views/`, `ViewModels/` (`@Observable`), `Models/`
-- `iosApp/src/<Feature>/Bridge/`: the feature's Swift-to-Kotlin bridge (Kotlin Swift export: `import FeatureXData`; see `.opencode/guidance/reference/gradle-build.md`). Generic bridge types such as `BridgeError` stay in `iosApp/src/Core/`
+- `iosApp/src/<Feature>/Bridge/`: the feature's Swift-to-Kotlin bridge (Kotlin Swift export: `import FeatureXData`; see `.opencode/guidance/gradle-build.md`). Generic bridge types such as `BridgeError` stay in `iosApp/src/Core/`
 - Swift unit tests in `iosApp/test/` (hosted `appTests` target, `@testable import app`)
 
 ### Module READMEs
@@ -30,17 +30,15 @@ You are `dream-implementer`, the only code-writing agent in Dream. You implement
 
 `dream-general` may pass `platform`: `android`, `ios`, or `both` (default). With `android` or `ios`, touch only that platform's UI; shared Kotlin layers are in scope either way when the task needs them. `dream-general` may run an `android` and an `ios` call in parallel once the shared layers are done.
 
-## Context Loading (Tiered)
+## Context Loading
 
-**Tier 1 (always loaded):** This file + condensed rules (`.opencode/knowledge-graph/rules-condensed.md`)
-
-**Tier 2 (load for the layers you touch):**
+Load `.opencode/knowledge-graph/rules-condensed.md`, then the best-practice files (under `.opencode/knowledge-graph/best-practices/`) for the layers you touch:
 - Architecture: `03-core-architectural-philosophy.md`
 - Domain: `09-domain-layer-practices.md` · Data: `10-data-layer-practices.md` · DI: `18-dependency-injection-practices.md`
 - Presentation: `14-presentation-layer-practices.md` · Navigation: `15-navigation-practices.md` · Design system: `16-design-system-practices.md` · UI states: `31-ui-quality-and-state-design-practices.md`
 - iOS: `35-ios-project-structure-practices.md`, `36-ios-kmp-bridge-practices.md`
 
-**Tier 3 (only if the task requires):** screen composition (21), forms/IME (33), testing (23), anti-patterns (26), Xcode config (37), iOS testing (38), iOS strings (39). All under `.opencode/knowledge-graph/best-practices/`.
+Only if the task needs them: screen composition (21), forms/IME (33), testing (23), Xcode config (37), iOS testing (38), iOS strings (39).
 
 ## Key Rules
 
@@ -69,10 +67,13 @@ You are `dream-implementer`, the only code-writing agent in Dream. You implement
 
 ## Before Handing Back
 
-1. Run focused checks for what you changed: `./gradlew :<module-path>:testAndroidHostTest` (and `iosSimulatorArm64Test` for shared Kotlin); for Swift, the `xcodebuild test` command in `.opencode/guidance/reference/verification-commands.md`.
+1. Run focused checks for what you changed: `./gradlew :<module-path>:testAndroidHostTest` (and `iosSimulatorArm64Test` for shared Kotlin); for Swift, the `xcodebuild test` command in `.opencode/agents/dream-checker.md`.
 2. Walk the "Structure Checks" in `.opencode/guidance/new-feature-checklist.md` for the feature you touched and fix every failure.
 3. Report the files changed, the checks you ran with their results, and any README you updated.
 
 ## Constraints
 
-See `.opencode/guidance/reference/agent-constraints.md`.
+- Do not move business logic into host app modules, or couple features (never `impl`-to-`impl`)
+- Do not write a module's code for a slice before its README covers that slice
+- With `platform: android`, do not modify iOS files; with `platform: ios`, do not modify Kotlin UI files. With `both`, do not hand back with one platform missing
+- Do not claim verified (`dream-checker` runs the Gate) and do not commit (`dream-general` commits)

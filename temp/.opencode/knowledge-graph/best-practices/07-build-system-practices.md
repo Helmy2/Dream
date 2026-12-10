@@ -1,6 +1,6 @@
 # 7. Build System Practices
 
-This approach uses Gradle (Kotlin DSL, wrapper `./gradlew`, Gradle 9.9.3) with Kotlin 2.5.0, AGP 9.5.3 and Kotlin Swift export for iOS. `settings.gradle.kts` lists the modules, each module has a `build.gradle.kts`, and shared setup lives in convention plugins under `build-logic/`. Full reference: `.opencode/guidance/reference/gradle-build.md`.
+This approach uses Gradle (Kotlin DSL, wrapper `./gradlew`, Gradle 9.9.3) with Kotlin 2.5.0, AGP 9.5.3 and Kotlin Swift export for iOS. `settings.gradle.kts` lists the modules, each module has a `build.gradle.kts`, and shared setup lives in convention plugins under `build-logic/`. Full reference: `.opencode/guidance/gradle-build.md`.
 
 Key practice:
 

@@ -33,10 +33,6 @@ Maps topics to full best-practice files. Use this to find specific rules quickly
 | Screen Composition | `21-screen-composition-practices.md` | Screen/Content split |
 | Error Handling | `22-error-handling-and-fallback-practices.md` | Typed errors |
 | Documentation | `24-documentation-practices.md` | README, inline docs |
-| Defaults | `25-recommended-default-rules-for-future-projects.md` | Recommended defaults |
-| Anti-Patterns | `26-anti-patterns-to-avoid-when-reusing-this-architecture.md` | Things to avoid |
-| Refinements | `27-open-refinements-for-this-handbook.md` | Open items |
-| Summary | `28-short-summary.md` | Quick overview |
 | App Identity | `29-package-and-app-identity-practices.md` | Package naming |
 | UI Quality | `31-ui-quality-and-state-design-practices.md` | State design |
 | Feature Boundary | `32-feature-boundary-and-reuse-practices.md` | Cross-feature rules |
@@ -63,5 +59,5 @@ Maps topics to full best-practice files. Use this to find specific rules quickly
 **"How do I structure Navigation?"** → `15-navigation-practices.md`
 **"How do I set up iOS bridge?"** → `36-ios-kmp-bridge-practices.md`
 **"How do I start a new feature?"** → `05-feature-module-template.md`, then `40-feature-workflow-practices.md`
-**"What should I avoid?"** → `26-anti-patterns-to-avoid-when-reusing-this-architecture.md`
+**"What should I avoid?"** → the Anti-Patterns section of `rules-condensed.md`
 **"How do I write tests?"** → `23-testing-oriented-practices-to-reuse.md`

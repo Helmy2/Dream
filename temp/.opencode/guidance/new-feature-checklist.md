@@ -102,7 +102,7 @@ The builds, tests, and device launches that follow these checks are listed under
 
 - [ ] After the user confirms the plan in the chat, create `dream/feature/<name>` from main.
 - [ ] Commit each green slice on the feature branch (`<feature>: slice N - <title>`); never commit to main.
-- [ ] After the Gate and `dream-inspector` are green, present the merge summary in the chat (slices, commit hashes, checks with status) and get explicit approval.
+- [ ] After the Gate and the `dream-checker` review are green, present the merge summary in the chat (slices, commit hashes, checks with status) and get explicit approval.
 - [ ] On confirm: squash merge to main, delete the branch. On deny: keep the branch.
 
 ## Slice Loop (Always)
@@ -115,7 +115,7 @@ The builds, tests, and device launches that follow these checks are listed under
 
 - [ ] Run the full Gate (`.opencode/agents/dream-general.md`) and fix every failure, or record a precise environment blocker.
 - [ ] Report each check as `passed`, `blocked by environment`, `not run`, or `not applicable`; never report an unrun check as passed.
-- [ ] Run `dream-inspector` or a manual review against the module READMEs and architecture rules.
+- [ ] Run `dream-checker` in review mode, or review manually, against the module READMEs and architecture rules.
 - [ ] Run `git status` and `git diff --cached --stat`; stage only intended files.
 
 ---

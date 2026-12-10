@@ -48,7 +48,7 @@ If Maestro `launchApp` fails on a physical Android device but `adb install` and 
 
 If iOS simulator keyboard behavior makes a flow unreliable, use the `pressKey: Enter` fallback for single-line fields and verify the completed user outcome rather than the keyboard state itself.
 
-App IDs: Android `com.dream.template.android`, iOS `com.dream.template.ios`. Build the apps with `./gradlew :androidApp:assembleDebug` and `xcodebuild build -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO` (see `.opencode/guidance/reference/gradle-build.md` for the artifact paths).
+App IDs: Android `com.dream.template.android`, iOS `com.dream.template.ios`. Build the apps with `./gradlew :androidApp:assembleDebug` and `xcodebuild build -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO` (see `.opencode/guidance/gradle-build.md` for the artifact paths).
 
 Recommended use:
 
@@ -59,7 +59,7 @@ maestro test maestro/features/<feature-name>/ios.yaml
 
 Before running either command, boot or open the target emulator/simulator, install the app, and confirm the app launches with platform tooling. Maestro smoke flows validate user behavior after runtime launch is healthy; they are not a substitute for installing the app first.
 
-Clear app state at the start of every smoke flow so seeded data, first-run UI, and local persistence are deterministic. Add `clearState` before `launchApp` unless the plan explicitly requires testing persisted state across launches.
+Clear app state at the start of every smoke flow so seeded data, first-run UI, and local persistence are deterministic. Add `clearState` before `launchApp` unless the flow is testing persisted state across launches.
 
 If Maestro is not installed or a simulator/device is unavailable, report the check as `blocked by environment` instead of claiming validation passed.
 

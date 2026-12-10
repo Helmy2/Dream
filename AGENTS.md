@@ -8,10 +8,9 @@ When working on Dream itself, read in this order:
 
 1. [ONBOARDING.md](ONBOARDING.md)
 2. [temp/AGENTS.md](temp/AGENTS.md)
-3. [temp/.opencode/guidance/opencode-agent-map.md](temp/.opencode/guidance/opencode-agent-map.md)
-4. [temp/.opencode/guidance/dream-agent-operating-guide.md](temp/.opencode/guidance/dream-agent-operating-guide.md)
-5. [temp/.opencode/knowledge-graph/README.md](temp/.opencode/knowledge-graph/README.md)
-6. Relevant topic files in [temp/.opencode/knowledge-graph/best-practices/](temp/.opencode/knowledge-graph/best-practices/README.md)
+3. [temp/.opencode/guidance/dream-agent-operating-guide.md](temp/.opencode/guidance/dream-agent-operating-guide.md)
+4. [temp/.opencode/knowledge-graph/README.md](temp/.opencode/knowledge-graph/README.md)
+5. Relevant topic files in [temp/.opencode/knowledge-graph/best-practices/](temp/.opencode/knowledge-graph/best-practices/README.md)
 
 Prefer linking to those documents in discussions and change summaries instead of restating them.
 
@@ -22,20 +21,16 @@ Prefer linking to those documents in discussions and change summaries instead of
 - [temp/specs/](temp/specs): `decisions.yaml`, the app's architecture decisions (Dream writes no plan, spec, or report files)
 - [temp/maestro/](temp/maestro): Android and iOS smoke-flow scaffolding
 - [temp/.opencode/opencode.json](temp/.opencode/opencode.json): packaged OpenCode instruction injection config
-- [temp/.opencode/agents/](temp/.opencode/agents): Dream agent definitions (dream-general, dream-research, dream-implementer, dream-tester, dream-inspector)
+- [temp/.opencode/agents/](temp/.opencode/agents): Dream agent definitions (dream-general, dream-research, dream-implementer, dream-checker)
 - [temp/.opencode/commands/](temp/.opencode/commands): Dream slash-command workflows
   - `dream-init` — Initialize a Dream project (git, Android SDK, tooling check)
   - `dream-create` — Create a Dream MVP project
   - `dream-feature` — Generate or update a Dream feature
   - `dream-fix` — Fix a bug, crash, visual or layout problem, or make a small change, in any layer
-  - `dream-e2e` — Run Maestro end-to-end smoke flows for features
-  - `dream-verify` — Verify and repair a Dream project
-  - `dream-review` — Review a Dream project against Dream rules
-  - `dream-info` — Display Dream tool overview, commands, agents, and features
-- [temp/.opencode/guidance/](temp/.opencode/guidance): packaged operating guide, agent map, and the new-feature checklist with the Structure Checks
-- [temp/.opencode/guidance/reference/](temp/.opencode/guidance/reference): agent constraints, non-negotiable rules, verification commands/patterns, skip conditions, and the Gradle build reference
+  - `dream-check` — Check a Dream project (Gate, Maestro flows, and review) and repair what fails; `review` or `e2e` for one part only
+- [temp/.opencode/guidance/](temp/.opencode/guidance): the operating guide (agents, flows, rules), the new-feature checklist with the Structure Checks, and the Gradle build reference
 - [temp/.opencode/guidance/templates/](temp/.opencode/guidance/templates): module README and Maestro smoke checklist templates
-- [temp/.opencode/knowledge-graph/README.md](temp/.opencode/knowledge-graph/README.md): packaged reusable architecture rules and source graph
+- [temp/.opencode/knowledge-graph/README.md](temp/.opencode/knowledge-graph/README.md): architecture rules: condensed rules, topic index, and best-practice files
 - [temp/build-logic/](temp/build-logic): Gradle convention plugins (`dream.kmp.library`, `dream.kmp.android`, `dream.compose`, `dream.feature.impl`, `dream.android.app`)
 - [temp/gradle/libs.versions.toml](temp/gradle/libs.versions.toml): version catalog (library, plugin and SDK versions)
 
@@ -43,7 +38,7 @@ Prefer linking to those documents in discussions and change summaries instead of
 
 The starter builds with Gradle (wrapper `./gradlew`, Gradle 9.9.3, Kotlin 2.5.0, AGP 9.5.3). Versions live in `temp/gradle/libs.versions.toml`; shared build settings live in convention plugins under `temp/build-logic`. Modules are included in `temp/settings.gradle.kts` and the Gradle path mirrors the directory (`:shared:core-domain`, `:feature:<name>-data`). iOS is native SwiftUI only (`temp/iosApp`); Android UI is Jetpack Compose in Android-only modules. AGP 9.5.3 is newer than the range Kotlin 2.5.0 is tested against (up to 9.4.1); try 9.4.1 first if the Kotlin/AGP integration breaks.
 
-iOS interop uses Kotlin Swift export (Beta), exported from `shared/umbrella-core` as the Swift modules `KotlinModules`, `SharedCoreDomain` and `SharedCoreData`. The hand-owned Xcode project `iosApp/iosApp.xcodeproj` (deployment target iOS 18) has an `app` target whose Build Kotlin phase runs `./gradlew :shared:umbrella-core:embedSwiftExportForXcode`, and a hosted `appTests` unit-test target (Swift tests in `iosApp/test`, run with `xcodebuild test`). Full reference: [temp/.opencode/guidance/reference/gradle-build.md](temp/.opencode/guidance/reference/gradle-build.md).
+iOS interop uses Kotlin Swift export (Beta), exported from `shared/umbrella-core` as the Swift modules `KotlinModules`, `SharedCoreDomain` and `SharedCoreData`. The hand-owned Xcode project `iosApp/iosApp.xcodeproj` (deployment target iOS 18) has an `app` target whose Build Kotlin phase runs `./gradlew :shared:umbrella-core:embedSwiftExportForXcode`, and a hosted `appTests` unit-test target (Swift tests in `iosApp/test`, run with `xcodebuild test`). Full reference: [temp/.opencode/guidance/gradle-build.md](temp/.opencode/guidance/gradle-build.md).
 
 ## Working Rules
 
@@ -88,7 +83,7 @@ Use the lighter template commands for focused iteration, but do not report final
 ## When Updating Dream
 
 - If you change generation workflow or success criteria, update [temp/.opencode/guidance/dream-agent-operating-guide.md](temp/.opencode/guidance/dream-agent-operating-guide.md) the agents under [temp/.opencode/agents/](temp/.opencode/agents/), and the commands under [temp/.opencode/commands/](temp/.opencode/commands/).
-- If you change reusable architecture rules, update the corresponding files in [temp/.opencode/knowledge-graph/best-practices/](temp/.opencode/knowledge-graph/best-practices/README.md), keep `graph.json` and `source-chunks.json` in step, and run `python3 temp/.opencode/knowledge-graph/test/test_graph.py`.
+- If you change reusable architecture rules, update the corresponding files in [temp/.opencode/knowledge-graph/best-practices/](temp/.opencode/knowledge-graph/best-practices/README.md) and their lines in `rules-condensed.md`.
 - If you change starter structure or validation commands, update [temp/AGENTS.md](temp/AGENTS.md).
 - Dream ships no check scripts: verification is the agent-run Gate. If you change a check, update the Structure Checks in [temp/.opencode/guidance/new-feature-checklist.md](temp/.opencode/guidance/new-feature-checklist.md).
 

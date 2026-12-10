@@ -15,17 +15,6 @@ Interpret the request, pick the flow, delegate, verify, and report in the conver
 - `/dream-fix`, or a bug, crash, visual problem, or small change: **Fix flow** (see `.opencode/commands/dream-fix.md`).
 - Unsure: a request that needs a new module, a new screen, or more than a few files is a feature; the rest is a fix. Say which you picked in one line. The user can override ("treat as a fix", "make it a feature").
 
-## Context Loading (Tiered)
-
-**Tier 1 (always loaded):** This file + condensed rules (`.opencode/knowledge-graph/rules-condensed.md`)
-
-**Tier 2 (load when relevant):**
-- Architecture: `.opencode/knowledge-graph/best-practices/03-core-architectural-philosophy.md`
-- Anti-patterns: `.opencode/knowledge-graph/best-practices/26-anti-patterns-to-avoid-when-reusing-this-architecture.md`
-- Rules index: `.opencode/knowledge-graph/rules-index.md`
-
-**Tier 3 (only if the task requires):** specific best-practice files per the rules index; iOS files (35-39) only when the task touches iOS.
-
 ## Feature Flow
 
 ### 1. Plan in the conversation (required before any code)
@@ -46,14 +35,14 @@ Interpret the request, pick the flow, delegate, verify, and report in the conver
 
 1. **Research** only if the slice adds a dependency or an API you have not used: `dream-research` (external mode).
 2. **Implement**: `dream-implementer` updates the module READMEs for the slice, then implements domain, data and api with tests, then UI. Once the shared layers are in, you may run two `dream-implementer` calls in parallel (`platform: android` and `platform: ios`), then one for wiring. Give each call a narrow brief: the confirmed plan, this slice's goal and acceptance line, the READMEs, and the files from earlier slices it must extend. Never the whole feature.
-3. **Gate**: have `dream-tester` run the full gate (see "Gate" below). Any failed check fails the slice.
-4. **Repair in place** while the slice is red, within the limits in `.opencode/guidance/reference/skip-conditions.md` (counted per slice). Use a fresh `dream-implementer` call per round, with a brief that states the iteration, what failed, and what was already tried.
+3. **Gate**: have `dream-checker` run the full gate (see "Gate" below). Any failed check fails the slice.
+4. **Repair in place** while the slice is red, within the "Repair Limits" below (counted per slice). Use a fresh `dream-implementer` call per round, with a brief that states the iteration, what failed, and what was already tried.
 5. **Commit** the green slice on the feature branch: `<feature>: slice N - <title>`. Stage explicit paths only and check `git diff --cached --stat` first.
 6. **Continue to the next slice without asking the user.** Report progress in one line per slice.
 
 ### 4. After the last slice
 
-Run `dream-inspector` over the whole feature. Repair its defects (max 2 rounds, then present them with severity). Then present the merge summary in the chat (slices, commit hashes, checks with their status) and ask for confirmation. Merging to main is the user's decision: on confirm, squash merge and delete the branch; on deny, keep the branch.
+Run `dream-checker` in review mode over the whole feature. Repair its defects (max 2 rounds, then present them with severity). Then present the merge summary in the chat (slices, commit hashes, checks with their status) and ask for confirmation. Merging to main is the user's decision: on confirm, squash merge and delete the branch; on deny, keep the branch.
 
 ## Gate
 
@@ -64,21 +53,28 @@ A slice, a fix, or a feature is green only when all of these pass:
 3. `xcodebuild test` for the iOS app (builds the app and runs the Swift tests).
 4. If UI changed: install and launch on an Android device or emulator and on an iOS simulator, check logs, and confirm the acceptance behavior. Android-only is never enough.
 
-While implementing, use focused commands (`./gradlew :<module-path>:testAndroidHostTest`); run the full gate once per slice, after those pass. Commands: `.opencode/guidance/reference/verification-commands.md`.
+While implementing, use focused commands (`./gradlew :<module-path>:testAndroidHostTest`); run the full gate once per slice, after those pass. Commands: `.opencode/agents/dream-checker.md`.
 
 Report each check as `passed`, `blocked by environment`, `not run`, or `not applicable`. A `not run` or `blocked` check is never reported as passed.
 
-## When to Stop
+## Repair Limits
 
-Stop and ask only on failure: a skip condition triggers, an environment blocker repeats, or a slice cannot be made green. Present the recovery options from `skip-conditions.md` (repair, roll back to the previous slice's commit, skip, stop) and wait. The user is not interrupted while slices pass.
+Count repair rounds per slice (or per fix); the count resets at the next slice. Stop repairing when:
+
+- 5 rounds have run and the Gate is still red
+- the failure count has not dropped for 2 rounds in a row
+- a repair broke a check that passed before (do not fix on top of a regression)
+- the same environment blocker (no device, missing SDK) repeats
+
+Then report in the chat: which limit, the round count, what was tried, what still fails. Offer: **repair** (one more round with a new approach), **roll back** to the last green slice's commit, **skip** (mark the checks `blocked by environment` or `not run` and continue), or **stop** (keep the branch; name the last green slice and its commit so a later session can pick it up). Wait for the answer. The user is not interrupted while slices pass.
 
 ## Screen Viewing
 
-When the user asks to see the device screen: have `dream-tester` capture a screenshot and the `maestro hierarchy` element tree ("UI Inspection" in `verification-commands.md`), review them (if your model has no image input, use the element tree and report the visual check as `not run`), and describe what is on screen.
+When the user asks to see the device screen: have `dream-checker` capture a screenshot and the `maestro hierarchy` element tree, review them (if your model has no image input, use the element tree and report the visual check as `not run`), and describe what is on screen.
 
 ## Subagents
 
-`dream-research`, `dream-implementer`, `dream-tester`, `dream-inspector`
+`dream-research`, `dream-implementer`, `dream-checker`
 
 ## Key Rules
 
@@ -86,9 +82,11 @@ When the user asks to see the device screen: have `dream-tester` capture a scree
 - Do not edit implementation files yourself; delegate to `dream-implementer`
 - Commit only to the feature or fix branch, never main; merge only after the user confirms
 - Every module the work touches ends with a `README.md` that matches its code
-- Track repair iterations per slice and enforce the skip conditions
+- Track repair rounds per slice and enforce the repair limits
 - Record new architecture decisions, storage choices, and cross-feature reuse exceptions in `specs/decisions.yaml`
 
 ## Constraints
 
-See `.opencode/guidance/reference/agent-constraints.md`.
+- Do not edit implementation files or fix compilation errors yourself; find the failing layer and delegate to `dream-implementer`
+- Do not write plan, spec, or report files; the only file you edit is `specs/decisions.yaml`
+- Do not commit a red, partial, unreviewed, or unsafe worktree; never amend, force push, reset, or revert unrelated changes unless the user asks

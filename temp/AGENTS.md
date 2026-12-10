@@ -6,21 +6,20 @@ This folder is a self-contained Dream Kotlin Multiplatform starter project. It i
 
 When working in this generated project, read in this order:
 
-1. [.opencode/guidance/opencode-agent-map.md](.opencode/guidance/opencode-agent-map.md)
-2. [.opencode/guidance/dream-agent-operating-guide.md](.opencode/guidance/dream-agent-operating-guide.md)
-3. [.opencode/knowledge-graph/README.md](.opencode/knowledge-graph/README.md)
-4. Relevant topic files in [.opencode/knowledge-graph/best-practices/](.opencode/knowledge-graph/best-practices/README.md)
-5. Existing `specs/` metadata when it exists
+1. [.opencode/guidance/dream-agent-operating-guide.md](.opencode/guidance/dream-agent-operating-guide.md)
+2. [.opencode/knowledge-graph/README.md](.opencode/knowledge-graph/README.md)
+3. Relevant topic files in [.opencode/knowledge-graph/best-practices/](.opencode/knowledge-graph/best-practices/README.md)
+4. Existing `specs/` metadata when it exists
 
 ## Packaged Agent Layer
 
 - [.opencode/opencode.json](.opencode/opencode.json): OpenCode instruction injection configuration
-- [.opencode/agents/](.opencode/agents): Dream agent definitions (dream-general, dream-research, dream-implementer, dream-tester, dream-inspector)
+- [.opencode/agents/](.opencode/agents): Dream agent definitions (dream-general, dream-research, dream-implementer, dream-checker)
 - [.opencode/commands/](.opencode/commands): Dream slash-command workflows
-- [.opencode/guidance/](.opencode/guidance): operating guide, agent map, checklist, references, and templates
-- [.opencode/knowledge-graph/](.opencode/knowledge-graph): architecture rules and retrieval sources
+- [.opencode/guidance/](.opencode/guidance): operating guide, checklist, Gradle build reference, and templates
+- [.opencode/knowledge-graph/](.opencode/knowledge-graph): architecture rules
 - [maestro/](maestro): Android and iOS smoke-flow scaffolding for generated feature validation
-- [.opencode/guidance/reference/gradle-build.md](.opencode/guidance/reference/gradle-build.md): Gradle commands, project layout, convention plugins, Swift export, and iOS/Android rules
+- [.opencode/guidance/gradle-build.md](.opencode/guidance/gradle-build.md): Gradle commands, project layout, convention plugins, Swift export, and iOS/Android rules
 - [build-logic/](build-logic): Gradle convention plugins (`dream.kmp.library`, `dream.kmp.android`, `dream.compose`, `dream.feature.impl`, `dream.android.app`)
 - [gradle/libs.versions.toml](gradle/libs.versions.toml): version catalog (library, plugin and SDK versions)
 - [.opencode/guidance/new-feature-checklist.md](.opencode/guidance/new-feature-checklist.md): Structure Checks (the agent-run gate), README-first feature wiring, verification, and git checklist
@@ -29,7 +28,7 @@ When working in this generated project, read in this order:
 
 This project builds with Gradle (wrapper `./gradlew`, Gradle 9.9.3, Kotlin 2.5.0, AGP 9.5.3). Versions live in `gradle/libs.versions.toml`; shared build settings live in convention plugins under `build-logic/`, not in individual modules. Modules are included in `settings.gradle.kts` and the Gradle path mirrors the directory (`:shared:core-domain`, `:feature:<name>-data`); keep leaf directory names unique. AGP 9.5.3 is newer than the range Kotlin 2.5.0 is tested against (up to 9.4.1); try 9.4.1 first if the Kotlin/AGP integration breaks.
 
-iOS interop uses Kotlin Swift export (Beta), exported from `shared/umbrella-core` as the Swift modules `KotlinModules`, `SharedCoreDomain` and `SharedCoreData` (no SKIE). The hand-owned Xcode project `iosApp/iosApp.xcodeproj` (deployment target iOS 18; nothing regenerates it) has an `app` target whose Build Kotlin phase runs `./gradlew :shared:umbrella-core:embedSwiftExportForXcode`, and a hosted `appTests` unit-test target (Swift tests in `iosApp/test`, run with `xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=<iPhone>' CODE_SIGNING_ALLOWED=NO`; the Gradle test tasks run Kotlin tests only). Full reference: [.opencode/guidance/reference/gradle-build.md](.opencode/guidance/reference/gradle-build.md).
+iOS interop uses Kotlin Swift export (Beta), exported from `shared/umbrella-core` as the Swift modules `KotlinModules`, `SharedCoreDomain` and `SharedCoreData` (no SKIE). The hand-owned Xcode project `iosApp/iosApp.xcodeproj` (deployment target iOS 18; nothing regenerates it) has an `app` target whose Build Kotlin phase runs `./gradlew :shared:umbrella-core:embedSwiftExportForXcode`, and a hosted `appTests` unit-test target (Swift tests in `iosApp/test`, run with `xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=<iPhone>' CODE_SIGNING_ALLOWED=NO`; the Gradle test tasks run Kotlin tests only). Full reference: [.opencode/guidance/gradle-build.md](.opencode/guidance/gradle-build.md).
 
 ## Working Rules
 

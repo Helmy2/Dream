@@ -1,12 +1,9 @@
 # Best Practices Split Index
 
-This folder contains the best-practices source material in small, section-focused files for retrieval and knowledge-graph ingestion.
+Dream's full architecture rules, one topic per file. The one-line version of each rule is in `../rules-condensed.md`.
 
 ## Files
 
-- `00-scope-and-usage.md`
-- `01-purpose.md`
-- `02-source-context.md`
 - `03-core-architectural-philosophy.md`
 - `04-repository-layout-strategy.md`
 - `05-feature-module-template.md`
@@ -29,10 +26,6 @@ This folder contains the best-practices source material in small, section-focuse
 - `22-error-handling-and-fallback-practices.md`
 - `23-testing-oriented-practices-to-reuse.md`
 - `24-documentation-practices.md`
-- `25-recommended-default-rules-for-future-projects.md`
-- `26-anti-patterns-to-avoid-when-reusing-this-architecture.md`
-- `27-open-refinements-for-this-handbook.md`
-- `28-short-summary.md`
 - `29-package-and-app-identity-practices.md`
 - `30-stable-composition-root-practices.md`
 - `31-ui-quality-and-state-design-practices.md`
@@ -48,8 +41,6 @@ This folder contains the best-practices source material in small, section-focuse
 
 ## Notes
 
-- Each file preserves the original section heading and content.
-- These files now act as the primary best-practices source.
 - Section numbering follows the file number (e.g., file `05` uses sections `5.1`, `5.2`, etc.).
 - Cross-references between related files use relative links (e.g., `[13. Time And Logical Date Practices](13-time-and-logical-date-practices.md)`).
 - Code blocks use explicit language tags: `kotlin`, `swift`, `yaml`, `json`, `xml`, `bash`, `text`.

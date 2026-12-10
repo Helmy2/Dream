@@ -10,7 +10,7 @@ Dream is not a single generated app. Dream is the tool and starter baseline that
 
 The repository centers on `temp/`, which is the canonical starter project copied by the initializer. Generated app work should happen in `temp/` or in a copy created from `temp/`, not in unrelated root-level surfaces.
 
-**Build system: Gradle + Kotlin Swift export.** The starter builds with Gradle (wrapper `./gradlew`, Gradle 9.9.3, Kotlin 2.5.0, AGP 9.5.3, JDK 17+). Versions live in the `gradle/libs.versions.toml` catalog, shared build settings in convention plugins under `build-logic/`, and modules are included in `settings.gradle.kts`. iOS is native SwiftUI only (`iosApp/`); Android UI is Jetpack Compose in Android-only modules. iOS reaches Kotlin through Swift export (Beta): the hand-owned `iosApp/iosApp.xcodeproj` (iOS 18) has an `app` target whose Build Kotlin phase runs `./gradlew :shared:umbrella-core:embedSwiftExportForXcode`, plus a hosted `appTests` unit-test target (Swift tests in `iosApp/test`, run via `xcodebuild test`; the Gradle test tasks run Kotlin tests only). See `temp/.opencode/guidance/reference/gradle-build.md` for commands, layout, convention plugins, Swift export, and iOS/Android rules.
+**Build system: Gradle + Kotlin Swift export.** The starter builds with Gradle (wrapper `./gradlew`, Gradle 9.9.3, Kotlin 2.5.0, AGP 9.5.3, JDK 17+). Versions live in the `gradle/libs.versions.toml` catalog, shared build settings in convention plugins under `build-logic/`, and modules are included in `settings.gradle.kts`. iOS is native SwiftUI only (`iosApp/`); Android UI is Jetpack Compose in Android-only modules. iOS reaches Kotlin through Swift export (Beta): the hand-owned `iosApp/iosApp.xcodeproj` (iOS 18) has an `app` target whose Build Kotlin phase runs `./gradlew :shared:umbrella-core:embedSwiftExportForXcode`, plus a hosted `appTests` unit-test target (Swift tests in `iosApp/test`, run via `xcodebuild test`; the Gradle test tasks run Kotlin tests only). See `temp/.opencode/guidance/gradle-build.md` for commands, layout, convention plugins, Swift export, and iOS/Android rules.
 
 ```mermaid
 flowchart TD
@@ -29,8 +29,8 @@ flowchart TD
 - `AGENTS.md`: repository-level working rules for agents and contributors.
 - `ONBOARDING.md`: this entry-level guide.
 - `temp/`: canonical Kotlin Multiplatform starter project.
-- `temp/.opencode/`: packaged OpenCode config, agents (5: dream-general, dream-research, dream-implementer, dream-tester, dream-inspector), commands, and guidance.
-- `temp/.opencode/knowledge-graph/`: reusable architecture rules and retrieval sources.
+- `temp/.opencode/`: packaged OpenCode config, agents (4: dream-general, dream-research, dream-implementer, dream-checker), commands, and guidance.
+- `temp/.opencode/knowledge-graph/`: reusable architecture rules.
 - `temp/specs/`: `decisions.yaml` only. Dream writes no plan, spec, or report files.
 - `temp/maestro/`: Android and iOS smoke-flow scaffolding.
 - `temp/build-logic/`: Gradle convention plugins (`dream.kmp.library`, `dream.kmp.android`, `dream.compose`, `dream.feature.impl`, `dream.android.app`).
@@ -46,7 +46,6 @@ flowchart LR
     Temp --> Features[feature/*]
     Temp --> Agents[.opencode agents and commands]
     Temp --> Graph[.opencode/knowledge-graph rules]
-    Temp --> MVP[.features generated metadata]
     Temp --> Smoke[maestro smoke flows]
 ```
 
@@ -71,8 +70,7 @@ sequenceDiagram
     participant General as dream-general
     participant Research as dream-research
     participant Impl as dream-implementer
-    participant Tester as dream-tester
-    participant Inspector as dream-inspector
+    participant Checker as dream-checker
     participant Project as Project (feature branch)
 
     User->>General: Feature request (/dream-feature)
@@ -82,12 +80,12 @@ sequenceDiagram
     loop Each slice
         General->>Impl: Slice brief
         Impl->>Project: Module READMEs, then domain/data/api, Compose + SwiftUI, wiring, tests
-        General->>Tester: Gate
-        Tester->>General: Checks with status
+        General->>Checker: Gate
+        Checker->>General: Checks with status
         General->>Impl: Repair (fresh call) while red
         General->>Project: Commit the green slice
     end
-    General->>Inspector: Review the whole feature
+    General->>Checker: Review the whole feature
     General->>User: Merge summary, ask before merging to main
 ```
 
@@ -284,10 +282,10 @@ xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'pl
 
 Focused iteration example: `./gradlew :shared:core-domain:testAndroidHostTest`. Gradle paths mirror directories (`:shared:core-domain`, `:feature:<name>-impl`, ...).
 
-Feature-owned smoke flows live under `maestro/features/<feature-name>/`. Run them via `/dream-e2e`:
+Feature-owned smoke flows live under `maestro/features/<feature-name>/`. Run them via `/dream-check e2e`:
 
 ```bash
-/dream-e2e <feature-name>
+/dream-check e2e <feature-name>
 ```
 
 Every user-visible generated feature should have at least one Android smoke flow and one iOS smoke flow when the feature is supported on that platform. App-level startup smoke checks may exist, but they do not replace feature-level coverage.
@@ -306,11 +304,11 @@ Dream runs feature work through `dream-general`. When adding or replacing a feat
 
 1. **Plan in the chat:** `dream-general` (with `dream-research` for context) presents the goal, modules, screens with states, and slices with acceptance lines, and waits for the user to confirm. Nothing is written to `specs/`.
 2. **Branch:** `dream/feature/<name>` from main.
-3. **Each slice:** `dream-implementer` updates the module READMEs, then writes domain, data, api, Compose, SwiftUI, wiring, and tests (Compose and SwiftUI may run in parallel); `dream-tester` runs the Gate; repairs use fresh implementer calls within the skip conditions; the green slice is committed.
-4. **Review:** `dream-inspector` checks the whole feature for architecture violations, README parity, test coverage, and anti-patterns.
+3. **Each slice:** `dream-implementer` updates the module READMEs, then writes domain, data, api, Compose, SwiftUI, wiring, and tests (Compose and SwiftUI may run in parallel); `dream-checker` runs the Gate; repairs use fresh implementer calls within the repair limits; the green slice is committed.
+4. **Review:** `dream-checker` (review mode) checks the whole feature for architecture violations, README parity, test coverage, and anti-patterns.
 5. **Merge:** the user approves the merge summary; the branch is squash-merged to main.
 
-Run Maestro end-to-end flows via `/dream-e2e`.
+Check a whole project (Gate, Maestro flows, review) with `/dream-check`.
 
 Use `temp/.opencode/guidance/new-feature-checklist.md` as the operational checklist.
 

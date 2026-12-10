@@ -1,7 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "instructions": [
-    ".opencode/guidance/opencode-agent-map.md",
     ".opencode/guidance/dream-agent-operating-guide.md"
   ],
   "compaction": {

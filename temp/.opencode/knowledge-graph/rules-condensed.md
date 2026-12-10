@@ -132,7 +132,7 @@ Quick-reference rules for Dream agents. Load specific files for details.
 - [arc-3] The starter has no features; the first feature replaces the placeholder home (New Feature Checklist, First Feature)
 - [arc-4] Run the Gate (Structure Checks in the New Feature Checklist, Gradle builds and tests, `xcodebuild test`, launch on both platforms) before reporting a feature complete; any failed or unrun check blocks success
 
-## Anti-Patterns [file:26]
+## Anti-Patterns
 
 - [anti-1] No cross-feature data-module coupling (move to shared core)
 - [anti-2] No raw preference parsing in UI/domain (map at repository boundary)
@@ -145,6 +145,16 @@ Quick-reference rules for Dream agents. Load specific files for details.
 - [anti-9] No `String.format`/`java.text.*`/`java.util.*` in `src/commonMain`
 - [anti-10] No `viewModel { }` lambda in Koin compiler plugin DSL
 - [anti-11] No hardcoded `SystemTimeProvider()` in composables — inject via Koin
+- [anti-12] No `menuAnchor()` on `ExposedDropdownMenuBox` (deprecated; use `MenuAnchorType`)
+- [anti-13] No dead code in shared core (unused classes, unused expect/actual)
+- [anti-14] No docs (READMEs, AGENTS.md) naming modules that no longer exist
+- [anti-15] No presentation-only feature tests; domain and data tests are required too
+- [anti-16] No feature-local date formatting in common code (use `TimeProvider.formatDate`/`formatDateTime`)
+- [anti-17] No annotation-based Koin (`@KoinViewModel`, `@Module`, `@ComponentScan`)
+- [anti-18] No SwiftUI use of Kotlin types hidden behind `implementation(...)`; Swift sees only `umbrella-core` and its `api(...)` deps
+- [anti-19] No Kotlin-to-Swift mapping spread across SwiftUI views (keep it in the bridge)
+- [anti-20] No guessed Swift export names (enums are native, sealed types use `.sealedType()`, objects `.shared`, no default args, `@Throws` for throwing non-suspend)
+- [anti-21] No feature mappers in `shared/core-data/mapper/` (they belong in `feature/<name>-data`)
 
 ## Git & Workflow
 
@@ -175,10 +185,10 @@ Quick-reference rules for Dream agents. Load specific files for details.
 - [cmt-4] Use conventional commit format: `feat:`, `fix:`, `chore:`, `docs:`
 - [cmt-5] Commit green slices on the feature branch without asking; present the merge summary and get explicit approval before merging to main
 
-### Inspector Repair Loop
+### Review Repair Loop
 
-- [insp-1] When inspector returns defects, present to user with severity (critical/warning/info)
-- [insp-2] If user confirms, delegate back to appropriate implementer
-- [insp-3] Re-run inspector after repair
-- [insp-4] Max 2 inspector repair rounds before escalating to user
+- [insp-1] When the `dream-checker` review returns defects, present them with severity (critical/warning/info)
+- [insp-2] If the user confirms, delegate the fixes to `dream-implementer`
+- [insp-3] Re-run the review after the repair
+- [insp-4] Max 2 review repair rounds before escalating to the user
 - [insp-5] If user declines repair, list the open defects in the merge summary and proceed

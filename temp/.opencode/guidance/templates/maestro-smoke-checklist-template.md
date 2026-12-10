@@ -23,7 +23,7 @@ Use this when generating or replacing a real feature.
 - [ ] Replace starter text assertions with feature-specific visible text from shared string resources.
 - [ ] Add at least one primary user journey from the plan's acceptance lines.
 - [ ] Boot an Android emulator or connect a device, install the APK, and confirm it launches before running Maestro.
-- [ ] Start the flow with `clearState` before `launchApp` unless the plan explicitly tests persisted state across app launches.
+- [ ] Start the flow with `clearState` before `launchApp` unless the flow is testing persisted state across app launches.
 - [ ] For forms, assert the primary action is visible or reachable while the IME may be open, then verify success-state content after save.
 - [ ] For detail screens, prefer destination title, item title, formatted amount, and full rendered-row regex selectors such as `Occurred: .*` instead of standalone labels.
 - [ ] Do not require app/window title text to be visible on Android; it may not be exposed as a node even after launch succeeds.
@@ -35,7 +35,7 @@ Use this when generating or replacing a real feature.
 - [ ] Replace starter text assertions with feature-specific visible text from shared string resources.
 - [ ] Add at least one primary user journey from the plan's acceptance lines where reliable on simulator.
 - [ ] Boot the target iOS simulator, install the app, and confirm it launches before running Maestro.
-- [ ] Start the flow with `clearState` before `launchApp` unless the plan explicitly tests persisted state across app launches.
+- [ ] Start the flow with `clearState` before `launchApp` unless the flow is testing persisted state across app launches.
 - [ ] For single-line text replacement, prefer `tapOn`, `eraseText`, `inputText`, `pressKey: Enter`, then tap the save action.
 - [ ] Avoid relying on `hideKeyboard` as the only path to reach a save action.
 - [ ] Prefer updated summary/list/detail assertions over exact currency-node visibility when simulator rendering is inconsistent.
@@ -67,7 +67,7 @@ Detail-screen rendered-row assertion examples:
 
 ## Deep UI Inspection
 
-After Maestro flows complete, validate the rendered UI against the impl module's README (see "UI Inspection" in `.opencode/guidance/reference/verification-commands.md` for commands):
+After Maestro flows complete, validate the rendered UI against the impl module's README (commands: "Acceptance Check" in `.opencode/agents/dream-checker.md`):
 
 - [ ] Capture a screenshot of the current screen state.
 - [ ] Run `maestro hierarchy` to inspect the element tree and accessibility labels.
