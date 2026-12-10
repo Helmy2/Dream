@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Verifies that a feature follows Dream's structure and, unless --quick is given, that the project
-# builds and its tests pass. Read-only apart from build output and the idempotent iOS scheme repair.
+# builds and its tests pass. Read-only apart from build output.
 #
 # Usage: .opencode/scripts/verify-feature.sh <feature-name> [options]
 #   <feature-name>     lowercase, hyphenated, e.g. `expense` or `expense-details`
@@ -43,6 +43,8 @@ fi
 
 F="$FEATURE"
 PREFIX="$(printf '%s' "$F" | tr '-' '_')_"
+# Gradle typesafe accessor stem: expense-details -> expenseDetails (projects.feature.expenseDetailsData)
+CAMEL="$(printf '%s' "$F" | awk -F- '{ s=$1; for (i=2; i<=NF; i++) s=s toupper(substr($i,1,1)) substr($i,2); print s }')"
 if [ -z "$IOS_DIR" ]; then
   IFS='-' read -r -a _parts <<< "$F"
   for _p in "${_parts[@]}"; do IOS_DIR="${IOS_DIR}$(printf '%s' "${_p:0:1}" | tr '[:lower:]' '[:upper:]')${_p:1}"; done
@@ -59,39 +61,30 @@ emit() { # status id message
   esac
 }
 
-FIX="./.opencode/scripts/fix-ios-project.sh"
-# The Toolchain can strip the appTests testable from iosApp.xcscheme when it regenerates the Xcode
-# project. fix-ios-project.sh restores it and is idempotent, so run it before anything needs Swift tests.
-repair_scheme() { # id
-  if [ -x "$FIX" ] && [ -d iosApp/module.xcodeproj ]; then
-    local out rc
-    out="$("$FIX" 2>&1)"; rc=$?
-    if [ $rc -ne 0 ]; then emit fail "$1" "fix-ios-project.sh failed: $(echo "$out" | head -2 | tr '\n' ' ')"
-    elif echo "$out" | grep -q 'Restored the appTests testable'; then emit warn "$1" "the Toolchain had stripped the appTests testable from iosApp.xcscheme; restored it (do not commit the stripped scheme)"
-    else emit ok "$1" "iosApp.xcscheme still has the appTests testable"; fi
-  fi
-}
-
 LAYERS="domain data api impl"
 mod_dir() { printf 'feature/%s-%s' "$F" "$1"; }
-has_mod() { [ -f "$(mod_dir "$1")/module.yaml" ]; }
-src_dirs() { # existing source dirs of a layer module (common + platform variants)
-  for d in "$(mod_dir "$1")"/src "$(mod_dir "$1")"/src@*; do [ -d "$d" ] && printf '%s\n' "$d"; done
+has_mod() { [ -f "$(mod_dir "$1")/build.gradle.kts" ]; }
+acc() { printf 'projects.feature.%s%s' "$CAMEL" "$(printf '%s' "$1" | awk '{ print toupper(substr($0,1,1)) substr($0,2) }')"; }  # layer -> accessor
+acc_re() { printf '%s([^A-Za-z0-9]|$)' "$(acc "$1" | sed 's/\./\\./g')"; }  # accessor as a whole-word regex
+src_dirs() { # existing main source sets of a layer module (commonMain, androidMain, iosMain, ...)
+  for d in "$(mod_dir "$1")"/src/*Main; do [ -d "$d" ] && printf '%s\n' "$d"; done
 }
 grep_src() { # layer, extended-regex -> matching lines (file:line:text)
   local d; for d in $(src_dirs "$1"); do grep -rnE "$2" "$d" --include='*.kt' 2>/dev/null; done
 }
-# non-comment dependency lines of a module.yaml
-deps_of() { grep -E '^[[:space:]]*-[[:space:]]' "$(mod_dir "$1")/module.yaml" 2>/dev/null || true; }
+# non-comment plugin and dependency lines of a build.gradle.kts (project accessors, catalog aliases, plugins)
+deps_of() { grep -E 'projects\.|libs\.|id\("' "$(mod_dir "$1")/build.gradle.kts" 2>/dev/null | grep -vE '^[[:space:]]*//' || true; }
+# build files outside .opencode/build output whose dependency lines match a regex
+build_files_matching() { grep -rlE --include=build.gradle.kts --exclude-dir=build --exclude-dir=.gradle --exclude-dir=.opencode --exclude-dir=build-logic "$1" . 2>/dev/null || true; }
 
 printf 'Verifying feature "%s" in %s\n\n' "$F" "$ROOT"
 
 # ---------------------------------------------------------------- M: modules
 for l in domain api impl; do
-  if has_mod "$l"; then emit ok M1 "module $(mod_dir "$l") exists with module.yaml"
-  else emit fail M1 "missing $(mod_dir "$l")/module.yaml"; fi
+  if has_mod "$l"; then emit ok M1 "module $(mod_dir "$l") exists with build.gradle.kts"
+  else emit fail M1 "missing $(mod_dir "$l")/build.gradle.kts"; fi
 done
-if has_mod data; then emit ok M1 "module $(mod_dir data) exists with module.yaml"
+if has_mod data; then emit ok M1 "module $(mod_dir data) exists with build.gradle.kts"
 else emit na M1 "no $(mod_dir data) (data module is optional: only needed for persistence or network)"; fi
 
 if ! has_mod domain && ! has_mod api && ! has_mod impl; then
@@ -102,87 +95,70 @@ fi
 
 for l in $LAYERS; do
   has_mod "$l" || continue
-  if grep -Eq "^[[:space:]]*-[[:space:]]+$(mod_dir "$l")[[:space:]]*$" project.yaml; then emit ok M2 "$(mod_dir "$l") is listed in project.yaml"
-  else emit fail M2 "$(mod_dir "$l") is not listed in project.yaml"; fi
+  if grep -Fq "include(\":feature:$F-$l\")" settings.gradle.kts; then emit ok M2 "$(mod_dir "$l") is included in settings.gradle.kts"
+  else emit fail M2 "$(mod_dir "$l") is not included in settings.gradle.kts (add include(\":feature:$F-$l\"))"; fi
 done
 
-dups="$(grep -E '^[[:space:]]*-[[:space:]]+[A-Za-z0-9_/-]+[[:space:]]*$' project.yaml | sed -E 's/^[[:space:]]*-[[:space:]]+//; s/[[:space:]]+$//' | awk -F/ '{print $NF}' | sort | uniq -d)"
-if [ -z "$dups" ]; then emit ok M3 "module names in project.yaml are unique"
-else emit fail M3 "duplicate module names (they must equal unique directory names): $(echo $dups)"; fi
-
-# ---------------------------------------------------------------- K: Koin moduleId
-bad=""
-for l in $LAYERS; do
-  has_mod "$l" || continue
-  y="$(mod_dir "$l")/module.yaml"
-  if grep -q 'io.insert-koin.compiler.plugin' "$y"; then
-    id="$(grep -E '^[[:space:]]*moduleId:' "$y" | head -1 | sed -E 's/^[[:space:]]*moduleId:[[:space:]]*//; s/[[:space:]]+$//')"
-    [ "$id" = "$F-$l" ] || bad="$bad $l(moduleId='${id:-none}', expected '$F-$l')"
-  fi
-done
-if [ -z "$bad" ]; then emit ok K1 "Koin compiler plugin moduleId equals the module name wherever the plugin is applied"
-else emit fail K1 "wrong Koin moduleId:$bad"; fi
-
-ids="$(grep -rhE --include=module.yaml --exclude-dir=build --exclude-dir=.kotlin --exclude-dir=.opencode '^[[:space:]]*moduleId:' . 2>/dev/null | sed -E 's/^[[:space:]]*moduleId:[[:space:]]*//' | sort | uniq -d)"
-if [ -z "$ids" ]; then emit ok K2 "Koin moduleIds are unique across the project"
-else emit fail K2 "duplicate Koin moduleId: $(echo $ids)"; fi
+# Gradle names a project after its directory; two projects with the same name collide as artifacts.
+dups="$(grep -oE 'include\("[^"]+"\)' settings.gradle.kts | sed -E 's/.*:([^:"]+)"\)$/\1/' | sort | uniq -d)"
+if [ -z "$dups" ]; then emit ok M3 "module names in settings.gradle.kts are unique"
+else emit fail M3 "duplicate module names (directory names must be unique): $(echo $dups)"; fi
 
 # ---------------------------------------------------------------- D: layer rules
 if has_mod domain; then
-  y="$(mod_dir domain)/module.yaml"
-  v="$(deps_of domain | grep -Ei 'compose|androidx\.room|ktor|koin|//feature/.*-(data|impl|api)|//shared/(core-data|designsystem|navigation|core-presentation|umbrella)' || true)"
+  v="$(deps_of domain | grep -Ei 'compose|androidx\.room|ktor|koin|projects\.feature\.[A-Za-z0-9]*(Data|Impl|Api)([^A-Za-z0-9]|$)|projects\.shared\.(coreData|designsystem|navigation|corePresentation|umbrella)' || true)"
   imp="$(grep_src domain '^import (android\.|androidx\.|io\.ktor|org\.koin|org\.jetbrains\.compose)' | head -3)"
   if [ -z "$v" ] && [ -z "$imp" ]; then emit ok D1 "domain is pure Kotlin (no UI, persistence, network or DI dependencies)"
   else emit fail D1 "domain is not pure Kotlin: $(printf '%s %s' "$(echo $v)" "$(echo $imp | cut -c1-160)")"; fi
 fi
 
 if has_mod api; then
-  v="$(deps_of api | grep -Ei '//feature/|compose|koin|room' || true)"
+  v="$(deps_of api | grep -Ei 'projects\.feature\.|compose|koin|room' || true)"
   koin="$(grep_src api 'org\.koin' | head -2)"
   if [ -z "$v" ] && [ -z "$koin" ]; then emit ok D2 "api has no feature, UI or Koin dependencies"
   else emit fail D2 "api must stay a minimal contract: $(echo $v $koin | cut -c1-160)"; fi
   if grep_src api 'NavKey' | grep -q .; then emit ok D3 "api declares a NavKey route type"
-  else emit fail D3 "no NavKey route type found in $(mod_dir api)/src"; fi
+  else emit fail D3 "no NavKey route type found in $(mod_dir api)/src/commonMain"; fi
 fi
 
 if has_mod data; then
-  v="$(deps_of data | grep -Ei "//feature/$F-impl|core-presentation|designsystem|navigation|compose" || true)"
+  v="$(deps_of data | grep -Ei "$(acc_re impl)|corePresentation|designsystem|navigation|compose" || true)"
   if [ -z "$v" ]; then emit ok D4 "data does not depend on presentation, design system, navigation or impl"
   else emit fail D4 "data depends on presentation-layer modules: $(echo $v)"; fi
 fi
 
 if has_mod impl; then
   v=""
-  deps_of impl | grep -q "//feature/$F-data" && v="impl depends on its own -data module (use domain interfaces)"
-  deps_of impl | grep -q "//feature/$F-api" || v="$v; impl does not depend on its own -api"
+  deps_of impl | grep -Eq "$(acc_re data)" && v="impl depends on its own -data module (use domain interfaces)"
+  deps_of impl | grep -Eq "$(acc_re api)" || v="$v; impl does not depend on its own -api"
   if [ -z "$v" ]; then emit ok D5 "impl depends on api and domain, not on data"
   else emit fail D5 "$v"; fi
 fi
 
-others="$(grep -rlE --include=module.yaml --exclude-dir=build --exclude-dir=.kotlin --exclude-dir=.opencode "//feature/$F-impl" . 2>/dev/null | grep -v "^./feature/$F-" | grep -v '^./shared/umbrella-ui/' || true)"
+others="$(build_files_matching "$(acc_re impl)" | grep -v "^./feature/$F-" | grep -v '^./shared/umbrella-ui/' || true)"
 if [ -z "$others" ]; then emit ok X1 "only umbrella-ui and the feature itself depend on $F-impl"
 else emit fail X1 "other modules depend on $F-impl (use $F-api): $(echo $others)"; fi
 
-other_data="$(grep -rlE --include=module.yaml --exclude-dir=build --exclude-dir=.kotlin --exclude-dir=.opencode "//feature/$F-data" . 2>/dev/null | grep -v "^./feature/$F-" | grep -v '^./shared/umbrella-' || true)"
+other_data="$(build_files_matching "$(acc_re data)" | grep -v "^./feature/$F-" | grep -v '^./shared/umbrella-' || true)"
 if [ -z "$other_data" ]; then emit ok X2 "no other feature or shell module depends on $F-data"
 else emit warn X2 "cross-feature data reuse is an explicit MVP exception; document it: $(echo $other_data)"; fi
 
 # ---------------------------------------------------------------- W: wiring
-UMB_UI="shared/umbrella-ui/module.yaml"; UMB_CORE="shared/umbrella-core/module.yaml"
+UMB_UI="shared/umbrella-ui/build.gradle.kts"; UMB_CORE="shared/umbrella-core/build.gradle.kts"
 miss=""
-has_mod impl && { grep -Eq "//feature/$F-impl" "$UMB_UI" 2>/dev/null || miss="$miss $F-impl"; }
-has_mod api  && { grep -Eq "//feature/$F-api"  "$UMB_UI" 2>/dev/null || miss="$miss $F-api"; }
+has_mod impl && { grep -Eq "$(acc_re impl)" "$UMB_UI" 2>/dev/null || miss="$miss $(acc impl)"; }
+has_mod api  && { grep -Eq "$(acc_re api)"  "$UMB_UI" 2>/dev/null || miss="$miss $(acc api)"; }
 if [ -z "$miss" ]; then emit ok W1 "umbrella-ui depends on the feature's impl and api modules"
-else emit fail W1 "umbrella-ui/module.yaml is missing:$miss"; fi
+else emit fail W1 "$UMB_UI is missing:$miss"; fi
 
 names=""
 has_mod impl && names="$(grep_src impl '^val [A-Za-z0-9_]+ *= *module' | sed -E 's/.*val ([A-Za-z0-9_]+).*/\1/')"
 if has_mod impl; then
   if [ -z "$names" ]; then emit fail W2 "no top-level Koin module (val xxxUiModule = module { ... }) in $(mod_dir impl)"
   else
-    miss=""; for n in $names; do grep -rqw "$n" shared/umbrella-ui/src 2>/dev/null || miss="$miss $n"; done
+    miss=""; for n in $names; do grep -rqw "$n" shared/umbrella-ui/src/commonMain 2>/dev/null || miss="$miss $n"; done
     if [ -z "$miss" ]; then emit ok W2 "impl Koin module(s) are installed in umbrella-ui: $(echo $names)"
-    else emit fail W2 "impl Koin module(s) not referenced in shared/umbrella-ui/src:$miss"; fi
+    else emit fail W2 "impl Koin module(s) not referenced in shared/umbrella-ui/src/commonMain:$miss"; fi
   fi
   if grep_src impl 'navigation<' | grep -q .; then emit ok W3 "impl installs Navigation 3 entry providers (navigation<Route> { ... })"
   else emit fail W3 "no navigation<Route> entry provider found in $(mod_dir impl)"; fi
@@ -201,9 +177,9 @@ fi
 # ---------------------------------------------------------------- T: tests
 for l in domain data impl; do
   has_mod "$l" || continue
-  n="$(find "$(mod_dir "$l")/test" -name '*Test.kt' 2>/dev/null | wc -l | tr -d ' ')"
+  n="$(find "$(mod_dir "$l")/src" -path '*Test/*' -name '*Test.kt' 2>/dev/null | wc -l | tr -d ' ')"
   if [ "${n:-0}" -gt 0 ]; then emit ok T1 "$(mod_dir "$l") has $n test file(s)"
-  else emit fail T1 "$(mod_dir "$l") has no *Test.kt under test/"; fi
+  else emit fail T1 "$(mod_dir "$l") has no *Test.kt under src/commonTest (or another test source set)"; fi
 done
 
 # ---------------------------------------------------------------- S: strings and design system
@@ -216,7 +192,7 @@ if has_mod impl; then
   else emit warn S2 "raw Material3 imports (document the exception or add a design-system wrapper): $(echo "$raw" | sed 's|.*/||' | tr '\n' ' ')"; fi
 fi
 
-ANDROID_STRINGS="shared/core-strings/composeResources/values/strings.xml"
+ANDROID_STRINGS="shared/core-strings/src/commonMain/composeResources/values/strings.xml"
 XCSTRINGS="iosApp/src/Localizable.xcstrings"
 akeys="$( [ -f "$ANDROID_STRINGS" ] && grep -oE "name=\"${PREFIX}[A-Za-z0-9_]*\"" "$ANDROID_STRINGS" | sed -E 's/name="(.*)"/\1/' | sort -u )"
 if [ -n "$akeys" ]; then emit ok S3 "$(echo "$akeys" | wc -l | tr -d ' ') Android string key(s) with prefix ${PREFIX}"
@@ -239,9 +215,11 @@ else
     if [ -d "iosApp/src/$IOS_DIR/Bridge" ] && find "iosApp/src/$IOS_DIR/Bridge" -name '*.swift' | grep -q .; then
       emit ok I2 "iOS bridge present in iosApp/src/$IOS_DIR/Bridge"
     else emit fail I2 "no Swift bridge in iosApp/src/$IOS_DIR/Bridge (the feature has a -data module)"; fi
+    # Swift export: umbrella-core exports its api(...) project dependencies to Swift.
+    if grep -Fq "api($(acc data))" "$UMB_CORE" 2>/dev/null; then
+      emit ok I4 "umbrella-core exports $(acc data) to Swift (api dependency)"
+    else emit fail I4 "$UMB_CORE must declare api($(acc data)) so Swift export exposes it to the iOS bridge"; fi
   fi
-
-  repair_scheme I4
 
   tests="$(grep -rlE "$IOS_DIR|${F}" iosApp/test --include='*.swift' 2>/dev/null | wc -l | tr -d ' ')"
   if [ "${tests:-0}" -gt 0 ]; then emit ok I3 "$tests Swift test file(s) in iosApp/test reference the feature"
@@ -293,7 +271,7 @@ fi
 # ---------------------------------------------------------------- E: Maestro
 MA="maestro/features/$F"
 if [ -f "$MA/android.yaml" ]; then
-  appid="$(grep -E '^applicationId:|^[[:space:]]*applicationId:' androidApp/module.yaml | head -1 | sed -E 's/.*applicationId:[[:space:]]*//; s/[[:space:]]+$//')"
+  appid="$(grep -E '^[[:space:]]*applicationId[[:space:]]*=' androidApp/build.gradle.kts | head -1 | sed -E 's/.*applicationId[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/')"
   if [ -n "$appid" ] && grep -q "appId: $appid" "$MA/android.yaml"; then emit ok E1 "$MA/android.yaml exists with appId $appid"
   else emit fail E1 "$MA/android.yaml appId does not match androidApp applicationId '${appid:-unknown}'"; fi
 else emit fail E1 "missing $MA/android.yaml"; fi
@@ -312,34 +290,23 @@ step() { # id description command...
 }
 
 if $QUICK; then
-  emit nr B1 "--quick: ./kotlin build, tests, app builds and Swift tests were not run"
+  emit nr B1 "--quick: Gradle build, tests, app builds and Swift tests were not run"
 else
-  step B1 "./kotlin build" ./kotlin build
-  step B2 "./kotlin test --platform=android" ./kotlin test --platform=android
-  step B3 "./kotlin test --platform=iosSimulatorArm64" ./kotlin test --platform=iosSimulatorArm64
-  step B4 "./kotlin build -m androidApp --platform=android" ./kotlin build -m androidApp --platform=android
+  step B1 "./gradlew assemble" ./gradlew assemble
+  step B2 "./gradlew testAndroidHostTest" ./gradlew testAndroidHostTest
+  step B3 "./gradlew iosSimulatorArm64Test" ./gradlew iosSimulatorArm64Test
+  step B4 "./gradlew :androidApp:assembleDebug" ./gradlew :androidApp:assembleDebug
   if $ios_present; then
-    step B5 "./kotlin build -m iosApp --platform=iosSimulatorArm64" ./kotlin build -m iosApp --platform=iosSimulatorArm64
-    repair_scheme B6
     if [ -z "$SIM" ]; then
       SIM="$(xcrun simctl list devices available 2>/dev/null | grep -E '^[[:space:]]+iPhone' | head -1 | sed -E 's/^[[:space:]]+//; s/ \([0-9A-F-]{36}\).*//')"
     fi
-    PHYSICAL="$(pwd -P)"
-    case "$PHYSICAL" in
-      /private/*)
-        # /tmp, /var and /etc are symlinks into /private. Xcode reports the symlinked form (SRCROOT=/tmp/...)
-        # and the Kotlin Toolchain's xcode-integration cannot match it ("Unable to resolve a module with the
-        # module directory"), so the Swift tests cannot run from such a location.
-        emit nr B7 "Swift tests not run: $PHYSICAL is under a symlinked macOS path (/tmp, /var, /etc). The Toolchain's Xcode integration cannot resolve it; move the project elsewhere (for example under \$HOME) and run again." ;;
-      *)
-    if [ -z "$SIM" ]; then emit nr B7 "Swift tests: no available iPhone simulator found (pass --simulator <name>)"
+    if [ -z "$SIM" ]; then emit nr B5 "iOS build and Swift tests: no available iPhone simulator found (pass --simulator <name>)"
     else
-      step B7 "Swift tests on '$SIM' (xcodebuild test -scheme iosApp)" \
-        xcodebuild test -project iosApp/module.xcodeproj -scheme iosApp -destination "platform=iOS Simulator,name=$SIM" \
+      # xcodebuild test builds the app first (its Build Kotlin phase runs Swift export), so B5 covers the iOS app build.
+      step B5 "iOS app build and Swift tests on '$SIM' (xcodebuild test -scheme iosApp)" \
+        xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination "platform=iOS Simulator,name=$SIM" \
           -derivedDataPath "$LOGDIR/derived-data" CODE_SIGNING_ALLOWED=NO
     fi
-        ;;
-    esac
   else
     emit na B5 "iOS build and Swift tests skipped (no iOS screen for this feature)"
   fi
