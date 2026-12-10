@@ -67,7 +67,7 @@ Only if the task needs them: screen composition (18), forms/IME (20), Xcode conf
 ## Before Handing Back
 
 1. Run focused checks for what you changed: `./gradlew :<module-path>:testAndroidHostTest` (and `iosSimulatorArm64Test` for shared Kotlin); for Swift, the `xcodebuild test` command in `.claude/agents/dream-checker.md`.
-2. Walk the "Structure Checks" in `.claude/guidance/new-feature-checklist.md` for the feature you touched and fix every failure.
+2. Run `./gradlew :archtest:test` and fix every failure for the feature you touched (completeness checks such as E1 or T1 may fail only for parts a later slice owns; say which).
 3. Report the files changed, the checks you ran with their results, and any README you updated.
 
 ## Constraints

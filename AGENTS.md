@@ -84,7 +84,7 @@ Use the lighter template commands for focused iteration, but do not report final
 - If you change generation workflow or success criteria, update [temp/.claude/guidance/dream-agent-operating-guide.md](temp/.claude/guidance/dream-agent-operating-guide.md) the agents under [temp/.claude/agents/](temp/.claude/agents/), and the commands under [temp/.claude/commands/](temp/.claude/commands/).
 - If you change reusable architecture rules, update the corresponding files in [temp/.claude/best-practices/](temp/.claude/best-practices/README.md) and their lines in its `README.md`.
 - If you change starter structure or validation commands, update [temp/AGENTS.md](temp/AGENTS.md).
-- Dream ships no check scripts: verification is the agent-run Gate. If you change a check, update the Structure Checks in [temp/.claude/guidance/new-feature-checklist.md](temp/.claude/guidance/new-feature-checklist.md).
+- The Structure Checks are tests in [temp/archtest](temp/archtest/README.md) (`./gradlew :archtest:test`); the rest of the Gate is agent-run. If you change a check, change its test and its row in [temp/.claude/guidance/new-feature-checklist.md](temp/.claude/guidance/new-feature-checklist.md).
 
 ## Existing Agent Layer
 

@@ -35,7 +35,7 @@ flowchart TD
 - `temp/maestro/`: Android and iOS smoke-flow scaffolding.
 - `temp/build-logic/`: Gradle convention plugins (`dream.kmp.library`, `dream.kmp.android`, `dream.compose`, `dream.feature.impl`, `dream.android.app`).
 - `temp/gradle/libs.versions.toml`: version catalog for libraries, plugins and SDK levels.
-- `temp/.claude/guidance/new-feature-checklist.md`: the Structure Checks the agent runs itself as the first part of the Gate (Dream ships no check scripts).
+- `temp/.claude/guidance/new-feature-checklist.md`: the Structure Checks, the first part of the Gate; they are tests in `temp/archtest` (`./gradlew :archtest:test`).
 
 ```mermaid
 flowchart LR
@@ -261,7 +261,7 @@ Dream treats verification as a ladder, not a single build command.
 
 ```mermaid
 flowchart TD
-    Structure[Structure Checks, agent-run] --> Gradle[./gradlew assemble, testAndroidHostTest, iosSimulatorArm64Test, :androidApp:assembleDebug]
+    Structure[Structure Checks, ./gradlew :archtest:test] --> Gradle[./gradlew assemble, testAndroidHostTest, iosSimulatorArm64Test, :androidApp:assembleDebug]
     Gradle --> IOSBuild[xcodebuild test -scheme iosApp]
     IOSBuild --> AndroidRuntime[adb install/launch/log inspection, android CLI for emulators]
     AndroidRuntime --> IOSRuntime[xcrun simctl install/launch/log inspection]

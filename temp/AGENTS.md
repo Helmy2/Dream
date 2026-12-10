@@ -22,7 +22,7 @@ When working in this generated project, read in this order:
 - [.claude/guidance/gradle-build.md](.claude/guidance/gradle-build.md): Gradle commands, project layout, convention plugins, Swift export, and iOS/Android rules
 - [build-logic/](build-logic): Gradle convention plugins (`dream.kmp.library`, `dream.kmp.android`, `dream.compose`, `dream.feature.impl`, `dream.android.app`)
 - [gradle/libs.versions.toml](gradle/libs.versions.toml): version catalog (library, plugin and SDK versions)
-- [.claude/guidance/new-feature-checklist.md](.claude/guidance/new-feature-checklist.md): Structure Checks (the agent-run gate), README-first feature wiring, verification, and git checklist
+- [.claude/guidance/new-feature-checklist.md](.claude/guidance/new-feature-checklist.md): Structure Checks (tests in `archtest/`, the Gate's first step), README-first feature wiring, verification, and git checklist
 
 ## Build system: Gradle + Kotlin Swift export
 

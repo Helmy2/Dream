@@ -48,7 +48,7 @@ Run `dream-checker` in review mode over the whole feature. Repair its `critical`
 
 A slice, a normal fix, or a feature is green only when all of these pass (a small fix needs only its targeted checks plus the Structure Checks; see `.claude/commands/dream-fix.md`):
 
-1. The "Structure Checks" in `.claude/guidance/new-feature-checklist.md` for every feature touched.
+1. The Structure Checks: `./gradlew :archtest:test` (IDs in `.claude/guidance/new-feature-checklist.md`).
 2. `./gradlew assemble`, `./gradlew testAndroidHostTest`, `./gradlew iosSimulatorArm64Test`, `./gradlew :androidApp:assembleDebug`.
 3. `xcodebuild test` for the iOS app (builds the app and runs the Swift tests).
 4. If UI changed: install and launch on an Android device or emulator and on an iOS simulator, check logs, and confirm the acceptance behavior. Android-only is never enough.

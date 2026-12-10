@@ -17,7 +17,7 @@ Load `.claude/best-practices/README.md`. For a review also load `01-core-archite
 
 Run from the project root, in this order. Report each check as `passed`, `FAILED`, `blocked by environment`, `not run`, or `not applicable` (Structure Checks may also be `warning`: fixed or explained, never silently passed). A check you could not run is never `passed`; the Gate is green only when nothing failed and nothing required was left unrun.
 
-1. **Structure Checks** in `.claude/guidance/new-feature-checklist.md` for every feature touched, each reported by its ID.
+1. **Structure Checks**: `./gradlew :archtest:test` (the table in `.claude/guidance/new-feature-checklist.md` maps each ID to its test). Report each failing or `WARNING` line by its ID; R3 belongs to review mode.
 2. **Gradle**: `./gradlew assemble`, `./gradlew testAndroidHostTest`, `./gradlew iosSimulatorArm64Test`, `./gradlew :androidApp:assembleDebug`.
 3. **Swift tests**: `xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=<iPhone>' CODE_SIGNING_ALLOWED=NO`. Pick the simulator from `xcrun simctl list devices available` (or use `id=<udid>`). Gradle never runs Swift tests.
 4. **Install and launch** when UI changed, on both platforms (Android-only is never enough):

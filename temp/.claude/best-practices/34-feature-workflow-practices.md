@@ -10,7 +10,7 @@ The starter has no feature modules. Features are built from the architecture rul
 
 ### 34.2 Finish with the Gate
 
-- Before reporting a feature complete, the agent runs the Gate itself (there is no check script): the Structure Checks in `.claude/guidance/new-feature-checklist.md`, then the Gradle builds and tests, `xcodebuild test`, and install and launch on both platforms.
+- Before reporting a feature complete, the agent runs the Gate: the Structure Checks (`./gradlew :archtest:test`, IDs in `.claude/guidance/new-feature-checklist.md`), then the Gradle builds and tests, `xcodebuild test`, and install and launch on both platforms.
 - The Structure Checks cover module structure, module READMEs, layer rules, Koin wiring, tests per layer, strings, iOS files, and Maestro flows; each is reported by its ID.
 - A failed check blocks success. A check that could not run is reported as `not run` or `blocked by environment`, never as passed.
 - Focused module tests are for iteration only; they are not a verification result.
