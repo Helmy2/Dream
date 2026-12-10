@@ -955,7 +955,7 @@
       "id": "rule.intentional_state_quality",
       "type": "Rule",
       "name": "Define intentional state UX",
-      "statement": "Loading, empty, content, and error states should have explicit contract expectations and should not remain placeholder-level at review time.",
+      "statement": "Loading, empty, content, and error states should have explicit expectations in the impl module's README and should not remain placeholder-level at review time.",
       "scope": "presentation",
       "classification": "project_specific",
       "strength": "recommended",

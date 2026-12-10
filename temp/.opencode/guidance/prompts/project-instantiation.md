@@ -16,12 +16,12 @@ Read first:
 - `.opencode/guidance/dream-agent-operating-guide.md`
 - selected template README
 - selected template `specs/` metadata
-- any already-generated `specs/app-contract.yaml` or `specs/decisions.yaml`
+- any already-generated `specs/decisions.yaml`
 
 Inputs you must use:
 - destination project name
 - selected template name
-- app contract
+- the user's product request
 - decisions file if present
 
 Expected output back to the orchestrator:
@@ -55,7 +55,7 @@ Instantiation steps:
 8. Replace placeholder or template display text that should not survive into the generated app baseline.
 9. Preserve reusable shared infrastructure, build logic, and architecture modules.
 10. Reset `specs/verification-report.md` to reflect the new generation cycle rather than the source template's prior validation state.
-11. Update `specs/decisions.yaml` and `specs/app-contract.yaml` to reflect the generated app.
+11. Update `specs/decisions.yaml` and the module READMEs to reflect the generated app.
 12. Leave the placeholder home screen in place; the first real feature replaces it (see the First Feature section of `.opencode/guidance/new-feature-checklist.md`).
 13. Verify git readiness in the destination project before later workflow stages depend on git commands.
 14. Verify Android SDK readiness early, or record precise environment blockers.
@@ -125,7 +125,7 @@ Rules for the placeholder:
 
 Required outputs:
 - instantiated project on disk
-- updated `specs/app-contract.yaml`
+- updated module READMEs
 - updated `specs/decisions.yaml`
 - reset or regenerated `specs/verification-report.md`
 - concise summary of all renamed identifiers and structural decisions

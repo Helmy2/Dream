@@ -3,9 +3,9 @@
 Dream should not treat compile success as sufficient UI quality.
 Generated features should make loading, empty, content, and error states feel intentional.
 
-### 31.1 Define state-specific UX expectations in the contract
+### 31.1 Define state-specific UX expectations in the impl README
 
-Feature contracts should describe what users see in loading, empty, content, and error states.
+The impl module's README should describe what users see in loading, empty, content, and error states.
 Those expectations should be implementable and testable.
 
 Reusable principle:
@@ -42,7 +42,7 @@ Dream should document UI quality expectations before implementation and review t
 Reusable principle:
 
 - do not mark a feature approved when state handling is visually or behaviorally placeholder-level
-- require contracts, implementation notes, and review output to mention state design quality when relevant
+- require module READMEs, implementation notes, and review output to mention state design quality when relevant
 
 ### 31.5 All user-visible strings must come from shared resources
 

@@ -13,7 +13,7 @@ Read:
 - `.opencode/guidance/templates/maestro-smoke-checklist-template.md`
 - `.opencode/knowledge-graph/best-practices/34-maestro-smoke-verification-practices.md`
 - `AGENTS.md`
-- relevant feature contracts for features being tested
+- `specs/<feature>/plan.md` and the feature's module READMEs for features being tested
 
 Then:
 
@@ -27,7 +27,7 @@ Then:
 ### Flow Generation (if needed)
 
 If a feature has no Maestro flow yet:
-- read the feature contract to identify key user journeys
+- read the plan's acceptance lines and the impl README's screens to identify key user journeys
 - create `maestro/features/<feature-name>/android.yaml` with `clearState` before `launchApp`
 - create `maestro/features/<feature-name>/ios.yaml` when the feature is supported on iOS
 - use stable selectors (content-desc, accessibility labels, text) — avoid brittle index-based selectors
@@ -45,7 +45,7 @@ For each feature being tested:
    maestro test maestro/features/<feature-name>/ios.yaml
    ```
 
-Run Maestro only after platform launch is verified. Start flows with `clearState` before `launchApp` unless the contract explicitly tests persisted state across launches.
+Run Maestro only after platform launch is verified. Start flows with `clearState` before `launchApp` unless the plan explicitly tests persisted state across launches.
 
 ### Reporting
 

@@ -15,10 +15,10 @@ The repository centers on `temp/`, which is the canonical starter project copied
 ```mermaid
 flowchart TD
     User[User product request] --> Dream[Dream workflow]
-    Dream --> Contract[.features contracts and decisions]
+    Dream --> Specs[plans, decisions, module READMEs]
     Dream --> Template[temp starter copy]
     Template --> Generated[Generated KMP app]
-    Contract --> Generated
+    Specs --> Generated
     Generated --> Verify[Tests, builds, platform launch, smoke flows]
     Verify --> Report[specs/verification-report.md]
 ```
@@ -31,12 +31,12 @@ flowchart TD
 - `temp/`: canonical Kotlin Multiplatform starter project.
 - `temp/.opencode/`: packaged OpenCode config, agents (7 agents: dream-general, dream-research, dream-designer, dream-implementer, dream-implementer-ui, dream-tester, dream-inspector), commands, and prompt guidance.
 - `temp/.opencode/knowledge-graph/`: reusable architecture rules and retrieval sources.
-- `temp/specs/`: generated app contracts, feature specs, decisions, reports, and retrospectives.
+- `temp/specs/`: generated feature plans and specs, decisions, reports, and retrospectives.
 - `temp/maestro/`: Android and iOS smoke-flow scaffolding.
 - `temp/build-logic/`: Gradle convention plugins (`dream.kmp.library`, `dream.kmp.android`, `dream.compose`, `dream.feature.impl`, `dream.android.app`).
 - `temp/gradle/libs.versions.toml`: version catalog for libraries, plugins and SDK levels.
 - `temp/.opencode/scripts/dream-preflight.sh`: local readiness check for git, JDK 17+, Android SDK, and tooling.
-- `temp/.opencode/scripts/verify-feature.sh`: final gate for a feature. Checks module structure, layer rules, Koin ids, wiring, tests, strings, iOS files and Maestro flows, then runs the build and test ladder (`--quick` skips the ladder). `test-verify-feature.sh` is its self-test; it builds an inline `demo` fixture feature and checks the gate catches seeded violations.
+- `temp/.opencode/scripts/verify-feature.sh`: final gate for a feature. Checks module structure, module READMEs (every module in `settings.gradle.kts`), layer rules, Koin ids, wiring, tests, strings, iOS files and Maestro flows, then runs the build and test ladder (`--quick` skips the ladder). `test-verify-feature.sh` is its self-test; it builds an inline `demo` fixture feature and checks the gate catches seeded violations.
 
 ```mermaid
 flowchart LR
@@ -64,7 +64,7 @@ This keeps Dream local-first and reproducible:
 
 ## Generation Workflow
 
-Dream follows a contract-first flow. Code should not be generated before the relevant contract exists.
+Dream follows a README-first flow. Every module has a `README.md` saying what is in it and what it uses (template: `temp/.opencode/guidance/templates/module-readme-template.md`). A feature module's README is written or updated before its code, and `verify-feature.sh` fails when a README is missing or does not name a project dependency (checks R1, R2).
 
 ```mermaid
 sequenceDiagram
@@ -83,9 +83,8 @@ sequenceDiagram
     General->>Project: Phase 0: Write specs/<feature>/plan.md
     General->>User: Present plan for review
     User->>General: Confirm, edit, or deny
-    General->>Project: Write specs/app-contract.yaml
     General->>Project: Write specs/decisions.yaml
-    General->>Project: Write feature contract and test plan
+    General->>Project: Write module READMEs and test plan
     General->>Designer: Phase 0.5: produce ui-spec.md
     Designer->>Project: Write specs/<feature>/ui-spec.md
     General->>Impl: Phase 1: KMP foundation (domain, data, api)
@@ -107,10 +106,9 @@ sequenceDiagram
 
 Required generated artifacts:
 
-- `specs/app-contract.yaml`
 - `specs/decisions.yaml`
 - `specs/<feature>/plan.md`
-- `specs/<feature>/contract.yaml`
+- `README.md` in every new or changed module
 - `specs/<feature>/ui-spec.md`
 - `specs/<feature>/test-plan.md`
 - `specs/<feature>/implementation-report.md`
@@ -325,14 +323,14 @@ Dream orchestrates feature work in phases through `dream-general`. When adding o
 
 1. **Phase 0 — Plan & User Review:** `dream-general` produces `specs/<feature>/plan.md`, presents it to the user, and gets explicit confirmation before proceeding.
 2. **Phase 1 — Research (on-demand):** Use `dream-research` for codebase discovery, external library research, API docs, or troubleshooting.
-3. **Phase 2 — Contract:** Create or update the feature contract. Write `specs/<feature>/contract.yaml` and `specs/<feature>/test-plan.md`.
+3. **Phase 2 — Module READMEs:** Write or update the `README.md` of each feature module (contents, dependencies, tests) and `specs/<feature>/test-plan.md`.
 4. **Phase 3 — Design:** Use `dream-designer` to produce `specs/<feature>/ui-spec.md` — view states, design-system components, layout, interactions.
 5. **Phase 4 — KMP foundation:** Use `dream-implementer` for `feature/<name>-domain` (entities, repository interfaces, use cases), `feature/<name>-data` (repo implementations, DTOs, mappers), and `feature/<name>-api` (NavKey route types only). No UI.
 6. **Phase 5 — UI:** Deploy `dream-implementer-ui` for cross-platform UI — Compose screens, ViewModels, Koin navigation installers, presentation tests, SwiftUI views, bridge code, and Swift unit tests in `iosApp/test`.
 7. **Phase 6 — Wiring:** Consolidate umbrella module imports, DI registration, and navigation entries.
 8. **Phase 7 — Verification:** Use `dream-tester` for the full verification ladder — Gradle unit tests, Swift tests, platform builds, device install/launch, log inspection. Run Maestro end-to-end flows separately via `/dream-e2e`.
 9. Write reports using the templates under `temp/.opencode/guidance/templates/`.
-10. Request `dream-inspector` QA gate for substantial work — architecture violations, contract parity, test coverage, anti-patterns.
+10. Request `dream-inspector` QA gate for substantial work — architecture violations, README parity, test coverage, anti-patterns.
 11. Only commit when verification and review are clean and staging is safe.
 
 Use `temp/.opencode/guidance/new-feature-checklist.md` as the operational checklist.

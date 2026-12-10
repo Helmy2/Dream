@@ -32,12 +32,6 @@ Treat `$ARGUMENTS` as optional override hints (e.g., app name, package name).
 
 4. **`specs/` directory structure**:
    - Create `specs/` if missing
-   - Create `specs/app-contract.yaml` with a stub:
-     ```yaml
-     # App Contract
-     name: <project-name-or-uninitialized>
-     features: []
-     ```
    - Create `specs/decisions.yaml` with a stub:
      ```yaml
      # Architecture Decisions

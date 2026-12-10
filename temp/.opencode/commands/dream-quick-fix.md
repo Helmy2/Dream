@@ -61,7 +61,7 @@ Delegate to appropriate implementer:
 - **Business logic** (domain/data): `dream-implementer`
 - **Mixed**: `dream-implementer` for business logic, then `dream-implementer-ui` for UI
 
-Implementer applies minimal fix. No contract.yaml, no ui-spec.md.
+Implementer applies minimal fix. No ui-spec.md. If the fix changes what a module contains or uses, update that module's README.md in the same change.
 
 ### Step 4: Verify
 
@@ -86,7 +86,6 @@ If verification fails:
 ## Skip Conditions
 
 - **No inspector review** unless >2 files changed
-- **No contract.yaml** created
 - **No ui-spec.md** created
 - **No plan.md** created (plan exists in conversation only)
 - **No feature branch** (commit to current branch)

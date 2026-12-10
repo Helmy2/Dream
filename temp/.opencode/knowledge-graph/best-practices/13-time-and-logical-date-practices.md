@@ -19,7 +19,7 @@ Rules:
 - The only allowed call to `Clock.System.now()` in the entire codebase is inside the concrete `TimeProvider` implementation.
 - Any `Clock.System.now()` call in feature code, repositories, ViewModels, or utils is a defect and must be replaced with the appropriate `TimeProvider` API.
 - Use `TimeProvider` injection for: record creation timestamps, logical month/year filters, date comparisons, shared date/date-time formatting, and any other time-derived value.
-- Date fields in contracts and code must be named by meaning and unit, for example `createdAtMillis`, `occurredAtMillis`, or `dueAtMillis`; avoid ambiguous names such as `date`, `dateTime`, or `dateMillis`.
+- Date fields in module READMEs and code must be named by meaning and unit, for example `createdAtMillis`, `occurredAtMillis`, or `dueAtMillis`; avoid ambiguous names such as `date`, `dateTime`, or `dateMillis`.
 - Do not create feature-local date formatting helpers in common code; use `TimeProvider.formatDate(...)` or `TimeProvider.formatDateTime(...)`.
 - Shared formatting is deterministic English-only. Do not use `java.time.format`, `java.text.*`, `java.util.*`, or platform formatters in common `src`.
 - Do NOT use `Clock.System.now()` in companion objects, default parameter values, or top-level property initializers.

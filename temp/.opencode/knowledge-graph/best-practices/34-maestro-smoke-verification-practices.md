@@ -23,7 +23,7 @@ Reusable principle:
 - boot or open the target Android emulator, Android device, or iOS simulator first
 - install the app with platform tooling before `maestro test ...`
 - confirm the app launches before classifying Maestro failures as product defects
-- start every smoke flow with `clearState` before `launchApp` unless the contract explicitly tests persisted state across launches
+- start every smoke flow with `clearState` before `launchApp` unless the plan explicitly tests persisted state across launches
 - if the runtime is unavailable or the app is not installed, mark the smoke flow `blocked by environment` or `not run`
 
 ### 34.2 Editable form flows

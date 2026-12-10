@@ -649,7 +649,7 @@
       '<ul class="checklist">' +
         '<li><span><b>Phases</b> — plan, build, verify, review, each with a clear exit condition, <span class="dim">not "keep going until it feels done."</span></span></li>' +
         '<li><span><b>Handoffs</b> — one agent\'s output is the next agent\'s input, <span class="dim">nothing carried as unwritten shared context.</span></span></li>' +
-        '<li><span><b>Artifacts as contracts</b> — a spec file, a contract file, a report, <span class="dim">not a conversation you\'d have to re-read to reconstruct intent.</span></span></li>' +
+        '<li><span><b>Artifacts, not memory</b> — a plan, a README in every module, a report, <span class="dim">not a conversation you\'d have to re-read to reconstruct intent.</span></span></li>' +
         '<li><span><b>Gates</b> — a phase can\'t be marked done by the agent that did the work, <span class="dim">only by the one that checks it.</span></span></li>' +
       '</ul>' +
     '</div>'
@@ -715,7 +715,7 @@
         '<tr><td class="mono">dream-general</td><td>Orchestrator — interprets the request, plans, delegates. Never edits code.</td></tr>' +
         '<tr><td class="mono">dream-discovery</td><td>Fast, read-only exploration — locates files and symbols.</td></tr>' +
         '<tr><td class="mono">dream-research</td><td>Codebase + external research (docs, APIs, troubleshooting).</td></tr>' +
-        '<tr><td class="mono">dream-designer</td><td>Turns a feature contract into a UI/UX spec. No code.</td></tr>' +
+        '<tr><td class="mono">dream-designer</td><td>Turns the feature plan and module READMEs into a UI/UX spec. No code.</td></tr>' +
         '<tr><td class="mono">dream-implementer</td><td>KMP business layer: domain, data, api, wiring.</td></tr>' +
         '<tr><td class="mono">dream-implementer-ui</td><td>Compose (Android) + SwiftUI (iOS).</td></tr>' +
         '<tr><td class="mono">dream-tester</td><td>Full verification ladder: tests, builds, device, logs.</td></tr>' +
@@ -745,12 +745,12 @@
     '<div class="slide-body">' +
       '<h2>One feature, start to finish</h2>' +
       '<figure class="diagram">' +
-        '<svg viewBox="0 0 1070 260" role="img" aria-label="Interpret and plan, research and contract, design, implement business logic, implement UI, verify, review, then ship, with a repair loop from review back to implementation.">' +
+        '<svg viewBox="0 0 1070 260" role="img" aria-label="Interpret and plan, research and module READMEs, design, implement business logic, implement UI, verify, review, then ship, with a repair loop from review back to implementation.">' +
           '<defs><marker id="a4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><polygon points="0,0 10,5 0,10" fill="var(--ink-dim)"/></marker></defs>' +
           (function(){
             var nodes = [
               {t:'Plan', sub:'gate · Phase 0', accent:true},
-              {t:'Research', sub:'+ contract'},
+              {t:'Research', sub:'+ READMEs'},
               {t:'Design', sub:'ui-spec.md'},
               {t:'Implement', sub:'business layer'},
               {t:'Implement UI', sub:'Compose + SwiftUI'},
@@ -784,7 +784,7 @@
       '<h2>More than one road in</h2>' +
       '<div class="table-wrap"><table class="deck-table">' +
         '<tr><th>Command</th><th>What it\'s for</th></tr>' +
-        '<tr><td class="mono">/dream-quick-fix</td><td>Skips Phase 0, contract, and spec entirely for trivial 1–3 file fixes. Commits straight to the current branch.</td></tr>' +
+        '<tr><td class="mono">/dream-quick-fix</td><td>Skips Phase 0 and the UI spec entirely for trivial 1–3 file fixes. Commits straight to the current branch.</td></tr>' +
         '<tr><td class="mono">/dream-bug-fix</td><td>Root-causes crashes using real device data — adb logcat, xcrun simctl log stream, simulator crash reports — routed to a layer by error pattern.</td></tr>' +
         '<tr><td class="mono">/dream-ui-fix</td><td>Before/after screenshot diff, scoped strictly to the presentation layer — never touches domain or data.</td></tr>' +
         '<tr><td class="mono">/dream-resume</td><td>Recovers an interrupted session from a git checkpoint: continue, roll back, restart, or abort.</td></tr>' +
@@ -907,7 +907,7 @@
     '<div class="slide-body">' +
       '<h2>dream-inspector: reviewer with the pen taken away</h2>' +
       '<div class="pill-row" style="margin-bottom: 1.2em;"><span class="pill bad">permission.edit: deny</span></div>' +
-      '<p class="lede">It can read the diff, the contract, the screenshots. It cannot fix anything itself — only report.</p>' +
+      '<p class="lede">It can read the diff, the module READMEs, the screenshots. It cannot fix anything itself — only report.</p>' +
       '<div class="quote-block" style="margin-top: 1em;"><p>"Scan the codebase for violations of Clean Architecture, SOLID, Clean Code, and Production Safety... reason from first principles rather than matching specific patterns."</p><span class="cite">— dream-inspector.md, Principle-Based Scan</span></div>' +
       '<p class="lede" style="margin-top: 1.1em;">Output: <code class="mono">APPROVED</code>, or a defect list with severity, file, line, suggested fix, and the rule violated.</p>' +
     '</div>'
@@ -1005,10 +1005,10 @@
     '<div class="slide-body">' +
       '<h2>Three levels of memory, three different scopes</h2>' +
       '<figure class="diagram">' +
-        '<svg viewBox="0 0 900 220" role="img" aria-label="Contract.yaml remembers for this feature, decisions.yaml remembers for this app, and retrospective.md plus dream-improve remembers for every future app, gated by human approval.">' +
+        '<svg viewBox="0 0 900 220" role="img" aria-label="Module READMEs remember for this feature, decisions.yaml remembers for this app, and retrospective.md plus dream-improve remembers for every future app, gated by human approval.">' +
           '<defs><marker id="a9" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><polygon points="0,0 10,5 0,10" fill="var(--ink-dim)"/></marker>' +
           '<marker id="a9b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><polygon points="0,0 10,5 0,10" fill="var(--accent)"/></marker></defs>' +
-          '<rect x="20" y="95" width="200" height="65" rx="10" class="dg-node"/><text x="120" y="122" class="dg-text" text-anchor="middle">contract.yaml</text><text x="120" y="140" class="dg-text-dim" text-anchor="middle">this feature</text>' +
+          '<rect x="20" y="95" width="200" height="65" rx="10" class="dg-node"/><text x="120" y="122" class="dg-text" text-anchor="middle">module READMEs</text><text x="120" y="140" class="dg-text-dim" text-anchor="middle">this feature</text>' +
           '<line x1="220" y1="127" x2="255" y2="125" class="dg-arrow" marker-end="url(#a9)"/>' +
           '<rect x="260" y="90" width="260" height="70" rx="10" class="dg-node"/><text x="390" y="118" class="dg-text" text-anchor="middle">decisions.yaml</text><text x="390" y="136" class="dg-text-dim" text-anchor="middle" font-size="9.5">this app · actively appended</text>' +
           '<line x1="520" y1="125" x2="555" y2="125" class="dg-arrow-accent" marker-end="url(#a9b)"/>' +

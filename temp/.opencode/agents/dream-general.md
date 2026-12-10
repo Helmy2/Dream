@@ -121,12 +121,12 @@ See `.opencode/guidance/reference/complexity-routing.md` for full details.
 - Phase 2: dream-implementer for domain/data/api + tests
 - Phase 3: dream-implementer-ui for UI (platform: both)
 - Phase 4: dream-tester for verification
-- Done. No inspector (unless >2 files changed), no contract.yaml, no ui-spec.md.
+- Done. No inspector (unless >2 files changed), no ui-spec.md. Update the README of every module the change touches.
 
 ### Complex Complexity (`/dream-feature`)
 Incremental workflow: plan once, then build the feature slice by slice:
 - Phase 0: **Plan & User Review** — produce `specs/<feature>/plan.md` (including the Slices table), present to user, collect questions/edits, get explicit confirmation
-- Phase 1: **Slice Loop** — for each slice in order: contract amendment, research and UI spec if needed, domain/data/api, Compose and SwiftUI in parallel, wiring, then the full gate on Android and iOS and a commit on the feature branch (see "Slice Loop" below)
+- Phase 1: **Slice Loop** — for each slice in order: module README updates, research and UI spec if needed, domain/data/api, Compose and SwiftUI in parallel, wiring, then the full gate on Android and iOS and a commit on the feature branch (see "Slice Loop" below)
 - Final: `dream-inspector` for review of the whole feature, then the merge summary
 
 `/dream-ui-fix` and `/dream-bug-fix` have their own dedicated phase structures (see those command files for exact flow).
@@ -140,7 +140,7 @@ This phase runs **before** any implementation, research, or design work. Its pur
 ### Step 1: Gather Context
 - Read the user request
 - Use `dream-research` (codebase deep mode) to understand project structure, existing features, and applicable rules
-- Read `specs/app-contract.yaml`, `specs/decisions.yaml`, and any existing feature contracts
+- Read `specs/decisions.yaml` and the `README.md` of every module the feature will touch
 
 ### Step 1b: First Feature
 
@@ -195,9 +195,9 @@ Ask the user explicitly:
 ### For each slice, in order
 
 1. **Mark** the slice `in-progress` in `specs/<feature>/plan.md`.
-2. **Amend the contract** (`specs/<feature>/contract.yaml`) for this slice only. Any change to something an earlier slice defined (a renamed field, a changed action) is recorded in the contract's change notes with the reason. Never drift silently.
+2. **Update the module READMEs** for this slice only, before code: each new or changed module's `README.md` lists what the slice adds (entities and fields, actions, screens and states, tests) and what the module uses (`.opencode/guidance/templates/module-readme-template.md`). Any change to something an earlier slice defined (a renamed field, a changed action) goes under the README's `## Changes` with the reason. Never drift silently.
 3. **Research / design** only when needed: `dream-research` if the slice adds a dependency or API; `dream-designer` for new or changed screens (update `ui-spec.md`, do not rewrite it).
-4. **Implement**: `dream-implementer` for domain/data/api + tests, then `dream-implementer-ui` for Compose (platform: android) and SwiftUI (platform: ios) in parallel, then `dream-implementer` for wiring. Give each subagent a narrow brief: the contract, the plan, this slice's goal and acceptance line, and the files from earlier slices it must extend. Do not hand a subagent the whole feature.
+4. **Implement**: `dream-implementer` for domain/data/api + tests, then `dream-implementer-ui` for Compose (platform: android) and SwiftUI (platform: ios) in parallel, then `dream-implementer` for wiring. Give each subagent a narrow brief: the module READMEs, the plan, this slice's goal and acceptance line, and the files from earlier slices it must extend. Do not hand a subagent the whole feature.
 5. **Gate**: once the slice is believed green, run `.opencode/scripts/verify-feature.sh <feature-name>` (full: build, Android and iOS tests, both app builds, Swift tests). If the slice changed any UI, also have `dream-tester` install and launch on both an Android device and an iOS simulator and check logs for the slice's acceptance behavior; a slice with no UI change skips the launch but still runs the full gate on both platforms. Android-only verification is not enough. Any `FAILED`, or `INCOMPLETE`, is a failed slice.
 6. **Repair in place** while the slice is red, using the iteration limits in `.opencode/guidance/reference/skip-conditions.md`. The counter is per slice and resets when the next slice starts. After 3 repair rounds, apply "State Handoff".
 

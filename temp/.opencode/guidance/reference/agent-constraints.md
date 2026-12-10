@@ -37,7 +37,7 @@
 ## dream-tester
 
 - Do not modify feature implementation code
-- Do not modify contracts, specs, or architecture rules
+- Do not modify plans, specs, or architecture rules
 - Do not claim green status when any check is `blocked by environment` or `not run`
 - Do not commit directly
 

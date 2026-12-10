@@ -19,7 +19,7 @@ Prefer linking to those documents in discussions and change summaries instead of
 
 - [temp](temp): canonical starter project copied by the initializer
 - [ONBOARDING.md](ONBOARDING.md): human-readable guide to the project architecture, workflow, and validation model
-- [temp/specs/](temp/specs): generated app contracts, feature specs, decisions, reports, and retrospectives
+- [temp/specs/](temp/specs): generated feature plans, specs, decisions, reports, and retrospectives
 - [temp/maestro/](temp/maestro): Android and iOS smoke-flow scaffolding
 - [temp/.opencode/opencode.json](temp/.opencode/opencode.json): packaged OpenCode instruction injection config
 - [temp/.opencode/agents/](temp/.opencode/agents): Dream agent definitions (dream-general, dream-research, dream-designer, dream-implementer, dream-implementer-ui, dream-tester, dream-inspector)
@@ -38,12 +38,12 @@ Prefer linking to those documents in discussions and change summaries instead of
   - `dream-info` — Display Dream tool overview, commands, agents, and features
 - [temp/.opencode/guidance/](temp/.opencode/guidance): packaged operating guidance and prompt scaffolds
 - [temp/.opencode/guidance/reference/](temp/.opencode/guidance/reference): agent constraints, non-negotiable rules, verification commands/patterns, skip conditions, and token optimization guidelines
-- [temp/.opencode/guidance/templates/](temp/.opencode/guidance/templates): feature contract, feature report, feature spec, plan, maestro smoke checklist, retrospective, and verification report templates
+- [temp/.opencode/guidance/templates/](temp/.opencode/guidance/templates): module README, feature report, feature spec, plan, maestro smoke checklist, retrospective, and verification report templates
 - [temp/.opencode/knowledge-graph/README.md](temp/.opencode/knowledge-graph/README.md): packaged reusable architecture rules and source graph
 - [temp/.opencode/scripts/dream-preflight.sh](temp/.opencode/scripts/dream-preflight.sh): local readiness check for git, Android SDK, and tooling
 - [temp/build-logic/](temp/build-logic): Gradle convention plugins (`dream.kmp.library`, `dream.kmp.android`, `dream.compose`, `dream.feature.impl`, `dream.android.app`)
 - [temp/gradle/libs.versions.toml](temp/gradle/libs.versions.toml): version catalog (library, plugin and SDK versions)
-- [temp/.opencode/scripts/verify-feature.sh](temp/.opencode/scripts/verify-feature.sh): final gate for a feature (structure, architecture, wiring, then build and tests; `--quick` for structure only), with a self-test in `test-verify-feature.sh`
+- [temp/.opencode/scripts/verify-feature.sh](temp/.opencode/scripts/verify-feature.sh): final gate for a feature (structure, module READMEs, architecture, wiring, then build and tests; `--quick` for structure only), with a self-test in `test-verify-feature.sh`
 
 ## Build system: Gradle + Kotlin Swift export
 
@@ -55,11 +55,12 @@ iOS interop uses Kotlin Swift export (Beta), exported from `shared/umbrella-core
 
 - Preserve Dream's architecture rules: thin app shells, centralized navigation, split shared core, and `Presentation -> Domain <- Data`.
 - Keep domain logic pure Kotlin and keep product behavior in feature modules, not host app modules.
+- Every module (and `iosApp`) has a `README.md` with `## Contents` (what is in it) and `## Uses` (what it depends on); write a feature module's README before its code and keep it in step with every change. Template: temp/.opencode/guidance/templates/module-readme-template.md.
 - Do not simplify the template by collapsing modules just to make a task faster.
 - Treat Android and iOS as generated app product targets.
 - Use Android CLI for Android device/emulator setup, install, launch, inspection, logs, and repair loops.
 - Use `xcodebuild` and `xcrun simctl` for iOS build, simulator install, launch, logs, and crash capture.
-- Do not claim success from green commands alone; match the contract, tests, and review expectations in [temp/.opencode/guidance/dream-agent-operating-guide.md](temp/.opencode/guidance/dream-agent-operating-guide.md).
+- Do not claim success from green commands alone; match the module READMEs, tests, and review expectations in [temp/.opencode/guidance/dream-agent-operating-guide.md](temp/.opencode/guidance/dream-agent-operating-guide.md).
 
 ## Validation
 

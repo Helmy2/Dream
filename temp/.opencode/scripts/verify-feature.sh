@@ -10,6 +10,7 @@
 #   --simulator <name> iOS simulator name for Swift tests (default: first available iPhone)
 #   -h, --help
 #
+# Also checks every module in settings.gradle.kts for a README.md (R1, R2).
 # Output: one line per check: passed / FAILED / warning / not applicable / not run.
 # Exit code: 0 when nothing FAILED and, in a full run, nothing was left "not run"; 1 otherwise.
 # Warnings never fail the run; read them anyway. --quick always reports B1 as not run and can still exit 0.
@@ -103,6 +104,22 @@ done
 dups="$(grep -oE 'include\("[^"]+"\)' settings.gradle.kts | sed -E 's/.*:([^:"]+)"\)$/\1/' | sort | uniq -d)"
 if [ -z "$dups" ]; then emit ok M3 "module names in settings.gradle.kts are unique"
 else emit fail M3 "duplicate module names (directory names must be unique): $(echo $dups)"; fi
+
+# ---------------------------------------------------------------- R: module READMEs (every included module)
+acc_path() { printf '%s' "$1" | sed -E 's/^projects//; s/\./:/g; s/([A-Z])/-\1/g' | tr '[:upper:]' '[:lower:]'; }  # projects.shared.coreDomain -> :shared:core-domain
+r1=""; r2=""
+for p in $(sed -nE 's/^include\("(:[^"]+)"\).*/\1/p' settings.gradle.kts); do
+  d="${p#:}"; d="${d//://}"; r="$d/README.md"
+  if ! grep -q '^## Contents' "$r" 2>/dev/null || ! grep -q '^## Uses' "$r"; then r1="$r1 $r"; continue; fi
+  for a in $(grep -vE '^[[:space:]]*//' "$d/build.gradle.kts" 2>/dev/null | grep -oE 'projects(\.[A-Za-z0-9]+)+' | sort -u); do
+    grep -Fq "\`$(acc_path "$a")\`" "$r" || r2="$r2 $r($(acc_path "$a"))"
+  done
+done
+if [ -z "$r1" ]; then emit ok R1 "every module has a README.md with ## Contents and ## Uses"
+else emit fail R1 "missing README.md or its ## Contents / ## Uses section (see .opencode/guidance/templates/module-readme-template.md):$r1"; fi
+if [ -n "$r2" ]; then emit fail R2 "README does not name a project dependency (list it under ## Uses):$r2"
+elif [ -n "$r1" ]; then emit nr R2 "README dependency check skipped for modules failing R1"
+else emit ok R2 "every README names its module's project dependencies"; fi
 
 # ---------------------------------------------------------------- D: layer rules
 if has_mod domain; then

@@ -23,7 +23,7 @@ Use this exact status vocabulary for every check: `passed`, `blocked by environm
 
 ## Not Applicable
 
-- `<check>`: `<reason it does not apply to this app contract>`
+- `<check>`: `<reason it does not apply to this app>`
 
 ## Commands Run
 
@@ -31,9 +31,9 @@ Use this exact status vocabulary for every check: `passed`, `blocked by environm
 <command>
 ```
 
-## Contract And Review
+## READMEs And Review
 
-- Contract parity: `<passed | partial | blocked>`
+- README parity: `<passed | partial | blocked>`
 - Required tests: `<passed | partial | blocked>`
 - Inspector result: `<passed | failed | blocked | not run>`
 - Manual review fallback: `<not needed | summary>`

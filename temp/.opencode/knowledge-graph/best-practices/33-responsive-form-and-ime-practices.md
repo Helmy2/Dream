@@ -31,7 +31,7 @@ Choice chips and filters should not assume a fixed number per row.
 Reusable principle:
 
 - use adaptive wrapping for categories, tags, and filters
-- avoid hardcoded two-per-row chip grids unless the contract requires that exact structure
+- avoid hardcoded two-per-row chip grids unless the plan requires that exact structure
 - keep touch targets large enough across phone, tablet, and pointer-driven layouts
 
 ### 33.4 Smoke-test the user outcome, not keyboard internals

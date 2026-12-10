@@ -14,7 +14,6 @@ what Dream will build, what files will be touched, and in what order.
 
 Inputs you must use:
 - user request
-- `specs/app-contract.yaml`
 - `specs/decisions.yaml` if present
 - `AGENTS.md`
 - relevant architecture rules from `.opencode/knowledge-graph/`
@@ -28,7 +27,7 @@ Rules:
 - Include exact module paths so the user can verify scope
 - Map phases to the correct Dream subagents
 - Do not include implementation details in the plan — it describes WHAT, not HOW
-- The plan is NOT a contract — it's a structural overview for user approval
+- The plan is a structural overview for user approval; per-module detail goes in each module's README
 
 Template to use:
 `.opencode/guidance/templates/plan-template.md`

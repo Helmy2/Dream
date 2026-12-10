@@ -13,9 +13,8 @@ Read:
 - `.opencode/guidance/dream-agent-operating-guide.md`
 - relevant `.opencode/knowledge-graph/best-practices/*.md`
 - `.opencode/guidance/new-feature-checklist.md`
-- `specs/app-contract.yaml`
 - `specs/decisions.yaml`
-- existing feature contracts if present
+- the `README.md` of every module the feature will touch
 
 Then:
 
@@ -37,10 +36,10 @@ Then:
 - run `./.opencode/scripts/dream-preflight.sh` from the project root when it exists
 - verify the project is a git repository and `git status`, `git diff`, and `git log --oneline -10` work, or record a precise git blocker
 - verify Android SDK readiness through `ANDROID_HOME` or the configured SDK path, or record a precise Android environment blocker
-### Contract & Implementation
+### Implementation
 - build the feature **one slice at a time** using the Slice Loop in `.opencode/agents/dream-general.md`, in the order of the plan's Slices table; do not start slice N+1 until slice N is green and committed
-- `contract.yaml` (`specs/<feature-name>/contract.yaml`) grows with the slices: amend it for each slice, record changes to earlier-slice definitions in its change notes, and confirm the slice's entity fields, action names, state names, time behavior, storage choices, design expectations, and required tests are explicit before implementation
-- do not let `dream-implementer` write slice code until the contract covers that slice
+- the feature's module READMEs (`.opencode/guidance/templates/module-readme-template.md`) grow with the slices: update them for each slice, record changes to earlier-slice definitions under `## Changes`, and confirm the slice's entity fields, action names, state names, time behavior, storage choices, design expectations, and required tests are explicit before implementation
+- do not let `dream-implementer` write slice code until the module READMEs cover that slice
 - update `specs/decisions.yaml` with any new architecture decisions, storage choices, or cross-feature reuse exceptions
 - for each slice:
   - if the slice needs a new dependency or API, delegate to `dream-research`

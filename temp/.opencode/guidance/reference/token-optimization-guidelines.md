@@ -98,7 +98,7 @@ Use 5 files instead of 10:
 
 | File | Combines |
 |------|----------|
-| `contract.yaml` | app-contract + decisions + feature contract |
+| `<module>/README.md` | what the module holds and uses |
 | `spec.md` | ui-spec + test-plan |
 | `report.md` | implementation-report + verification-report + retrospective |
 

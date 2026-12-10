@@ -19,9 +19,8 @@ Read first:
 - `.opencode/guidance/opencode-agent-map.md`
 - `AGENTS.md`
 - relevant graph-backed rules for the failing module or runtime surface
-- `specs/app-contract.yaml`
 - `specs/decisions.yaml`
-- `specs/<feature-name>/contract.yaml` if feature-specific
+- the feature's module READMEs if feature-specific
 - `.opencode/guidance/templates/verification-report-template.md`
 
 Required verification for local-only MVPs:
@@ -34,18 +33,18 @@ Required verification for local-only MVPs:
 - `xcodebuild build -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO` plus `xcrun simctl` install, launch, log, and crash capture for iOS (bundle id `com.dream.template.ios`)
 
 Required behavior:
- - do not report validated success until verification is green, contract behavior is implemented, required tests exist, and review status is documented
+ - do not report validated success until verification is green, README behavior is implemented, required tests exist, and review status is documented
 - preserve `Presentation -> Domain <- Data`
 - do not fix failures by collapsing module boundaries
 - do not move business logic into host apps as a shortcut
 - do not ignore hardcoded shared UI strings, direct system time access, or swallowed `CancellationException`
-- do not treat green build commands alone as proof that the generated feature matches its contract
+- do not treat green build commands alone as proof that the generated feature matches its module READMEs
 
 Required parity checks before validated success:
-- every contract state is implemented in code and represented in the UI state model
-- every contract entity field maps to domain models and data mappings without silent renames
-- every contract action maps to a concrete handling path
-- every required contract test appears in the test plan and is backed by code-level coverage
+- every README screen state is implemented in code and represented in the UI state model
+- every README entity field maps to domain models and data mappings without silent renames
+- every README action maps to a concrete handling path
+- every README test appears in the test plan and is backed by code-level coverage
 - multi-word feature folders and packages use one consistent naming convention
 - `feature/<name>-api` contains only `NavKey` route types and minimal public contracts; no Koin definitions
 - `feature/<name>-impl` is not imported by any other feature or by shared navigation; cross-feature navigation goes through `feature/<name>-api`
@@ -94,7 +93,7 @@ Repair loop:
 
 If `dream-inspector` fails at the tool level:
 1. record the delegated review failure and the error message
-2. run a manual review fallback against the contract, tests, and architecture rules
+2. run a manual review fallback against the module READMEs, tests, and architecture rules
 3. report status as `partial` or `blocked` if review defects remain
 4. do not claim `validated` from verification results alone
 

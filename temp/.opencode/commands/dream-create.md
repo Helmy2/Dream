@@ -7,8 +7,8 @@ Use Dream's OpenCode-first workflow to create a new MVP from the user's request.
 
 Treat `$ARGUMENTS` as the product request.
 
-Do not require the user to precreate app contracts or feature contracts.
-Dream must derive those artifacts from the prompt as part of the workflow.
+Do not require the user to precreate any spec files.
+Dream derives the plan and module READMEs from the prompt as part of the workflow.
 
 Read:
 - `.opencode/knowledge-graph/PRODUCT.md`
@@ -37,14 +37,13 @@ Then:
 - run `./.opencode/scripts/dream-preflight.sh` from the project root when it exists
 - verify the destination project is a git repository and `git status`, `git diff`, and `git log --oneline -10` work, or record a precise git blocker
 - verify Android SDK readiness through `ANDROID_HOME` or the configured SDK path, or record a precise Android environment blocker
-### Contract & Implementation
-- generate or update `specs/app-contract.yaml` (do not overwrite if it already exists with content)
+### Implementation
 - generate or update `specs/decisions.yaml`
 - instantiate the appropriate Dream template (this command handles its own initialization — `/dream-init` is a prerequisite for `/dream-feature` and `/dream-verify` only)
-- generate the first feature contract (`specs/<feature>/contract.yaml`) before any feature code is written; it covers slice 1 first and grows with each later slice
+- write each new module's `README.md` (`.opencode/guidance/templates/module-readme-template.md`) before any of its code is written; it covers slice 1 first and grows with each later slice
 - if the product request names several features, treat each as its own feature in plan order, and run the Slice Loop for each one
 - build each feature **one slice at a time** using the Slice Loop in `.opencode/agents/dream-general.md`, in the order of the plan's Slices table; do not start slice N+1 until slice N is green and committed
-- before each slice's implementation, amend the contract (record changes to earlier-slice definitions in its change notes) and confirm the slice's entity fields, actions, states, time behavior, storage choices, and required tests are explicit
+- before each slice's implementation, update the module READMEs (record changes to earlier-slice definitions under `## Changes`) and confirm the slice's entity fields, actions, states, time behavior, storage choices, and required tests are explicit
 - for each slice:
   - if the slice needs a new dependency or API, delegate to `dream-research`
   - for new or changed screens, delegate to `dream-designer` to update `specs/<feature>/ui-spec.md`

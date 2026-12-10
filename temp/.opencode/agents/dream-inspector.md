@@ -1,5 +1,5 @@
 ---
-description: Reviews Dream changes against knowledge graph, contracts, and verification; final QA gate.
+description: Reviews Dream changes against knowledge graph, module READMEs, and verification; final QA gate.
 mode: subagent
 permission:
   edit: deny
@@ -23,7 +23,7 @@ You are `dream-inspector`. Review Dream work as the final QA gate. If your model
 ## Priorities
 
 - Architectural violations (Clean Architecture, SOLID)
-- Contract mismatches (field-level drift)
+- README drift: a module's README does not match its code (field-level)
 - Missing tests or verification gaps
 - Regressions
 - Forbidden anti-patterns
@@ -35,8 +35,8 @@ You are `dream-inspector`. Review Dream work as the final QA gate. If your model
 
 ## Required Checks
 
-- Read every relevant `specs/<feature>/contract.yaml`
-- Verify each contract entity field, action, and state maps to code and tests
+- Read the `README.md` of every changed module
+- Verify each entity field, action, screen state, and test listed under `## Contents` maps to code, and nothing in the code is missing from it
 - Verify time-sensitive behavior uses `TimeProvider` and tests use `FakeTimeProvider`
 - Verify each required test is present or explicitly blocked
 - Verify verification report uses correct status buckets

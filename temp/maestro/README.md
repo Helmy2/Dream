@@ -2,7 +2,7 @@
 
 Dream uses Maestro for black-box smoke validation after a platform build installs and launches successfully.
 
-Smoke files are feature-owned. During feature generation, create or update flows under `maestro/features/<feature-name>/` with checks that match the generated feature contract.
+Smoke files are feature-owned. During feature generation, create or update flows under `maestro/features/<feature-name>/` with checks that match the plan's acceptance lines and the impl module's README.
 
 Use `.opencode/guidance/templates/maestro-smoke-checklist-template.md` when replacing the placeholders.
 
@@ -59,7 +59,7 @@ maestro test maestro/features/<feature-name>/ios.yaml
 
 Before running either command, boot or open the target emulator/simulator, install the app, and confirm the app launches with platform tooling. Maestro smoke flows validate user behavior after runtime launch is healthy; they are not a substitute for installing the app first.
 
-Clear app state at the start of every smoke flow so seeded data, first-run UI, and local persistence are deterministic. Add `clearState` before `launchApp` unless a contract explicitly requires testing persisted state across launches.
+Clear app state at the start of every smoke flow so seeded data, first-run UI, and local persistence are deterministic. Add `clearState` before `launchApp` unless the plan explicitly requires testing persisted state across launches.
 
 If Maestro is not installed or a simulator/device is unavailable, record the check as `blocked by environment` in `specs/verification-report.md` instead of claiming validation passed.
 

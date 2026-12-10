@@ -13,9 +13,8 @@ Read:
 - `.opencode/guidance/dream-agent-operating-guide.md`
 - relevant `.opencode/knowledge-graph/best-practices/*.md`
 - `.opencode/guidance/new-feature-checklist.md`
-- `specs/app-contract.yaml`
 - `specs/decisions.yaml`
-- relevant feature contracts
+- the `README.md` of each module involved
 
 Then:
 
@@ -53,7 +52,7 @@ Use the following techniques based on the bug type:
 
 **For runtime/logic bugs (wrong data, wrong state, wrong navigation):**
 - run `./gradlew :feature:<name>-domain:testAndroidHostTest` and `./gradlew :feature:<name>-data:testAndroidHostTest` for targeted test feedback
-- if tests pass but behavior is wrong, inspect the feature's contract and trace the data flow
+- if tests pass but behavior is wrong, compare the behavior with the module READMEs and trace the data flow
 - use `dream-research` for cryptic error messages, unfamiliar exceptions, or dependency issues
 
 **For build/compilation bugs:**

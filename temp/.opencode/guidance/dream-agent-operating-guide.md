@@ -38,7 +38,7 @@ See `.opencode/guidance/reference/complexity-routing.md` for full details and ex
 
 | Role | Agent | Owns |
 |------|-------|------|
-| Orchestrator | `dream-general` | Workflow, contracts, delegation, verification coordination |
+| Orchestrator | `dream-general` | Workflow, plans, module READMEs, delegation, verification coordination |
 | Discovery | `dream-discovery` | Fast codebase exploration + context building |
 | Research | `dream-research` | External research + focused context packs |
 | Design | `dream-designer` | UI/UX specs (no code) |
@@ -61,7 +61,7 @@ Do not assume a model can read images. Check whether the active model accepts im
 - New feature generation
 - Repair changing >2 files
 - Changes to shared modules (`shared/core-*`, `shared/designsystem`, `shared/navigation`, `shared/umbrella-*`)
-- Changes to contracts, specs, or architecture rules
+- Changes to plans, specs, or architecture rules
 
 Optional for: single-line corrections, documentation updates, typo fixes.
 
@@ -114,11 +114,11 @@ Should not: move logic to app shells, bypass shared infrastructure, introduce cr
 
 **Scope**: Any layer — domain, data, api, presentation, bridge, or wiring. Fix is minimal: fix the bug, don't refactor.
 
-## Plan & Contract Rules
+## Plan & Module README Rules
 
-Plans must exist and be confirmed by the user before any implementation phase begins. Feature contracts must exist before implementation. See `.opencode/knowledge-graph/rules-condensed.md` for contract structure rules ([feat-1] through [feat-7]) and architecture rules ([arch-1] through [arch-5]).
+Plans must exist and be confirmed by the user before any implementation phase begins. Every module has a `README.md` saying what is in it and what it uses (`.opencode/guidance/templates/module-readme-template.md`); a feature module's README is written or updated before its code. See `.opencode/knowledge-graph/rules-condensed.md` for feature module rules ([feat-1] through [feat-7]) and architecture rules ([arch-1] through [arch-5]).
 
-Implementation must map each contract item to code and tests explicitly. Green commands alone are not sufficient stop conditions.
+Implementation must match each module's README (entities, actions, states, tests) explicitly. Green commands alone are not sufficient stop conditions.
 
 ## Slice Rules
 
@@ -199,7 +199,7 @@ Flow stops when: work implemented and verified, real blocker documented, skip co
 | File | Author | Template |
 |------|--------|----------|
 | `specs/<feature>/plan.md` | dream-general | `plan-template.md` |
-| `specs/<feature>/contract.yaml` | dream-general | `feature-contract-template.md` |
+| `<module>/README.md` | dream-general, then implementers | `module-readme-template.md` |
 | `specs/<feature>/spec.md` | dream-designer | `feature-spec-template.md` |
 | `specs/<feature>/report.md` | dream-general | `feature-report-template.md` |
 

@@ -100,7 +100,7 @@ Every slice runs the same steps (see `dream-general`, "Slice Loop"):
 
 | Step | Scope | Agent |
 |------|-------|-------|
-| a | Contract amendment for this slice (record changes, never silently drift) | dream-general |
+| a | Module README updates for this slice (record changes under `## Changes`, never silently drift) | dream-general |
 | b | External research, only if the slice needs a new dependency or API | dream-research |
 | c | UI spec for new or changed screens | dream-designer |
 | d | Domain, data, api changes + tests | dream-implementer |

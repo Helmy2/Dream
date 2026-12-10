@@ -17,7 +17,7 @@ Defines which OpenCode agent owns each Dream workflow stage.
 
 ### Spec-Generation Subagent
 
-- `dream-designer`: Translates feature contracts into cross-platform UI/UX specs. Writes spec files, not code.
+- `dream-designer`: Translates feature plans and module READMEs into cross-platform UI/UX specs. Writes spec files, not code.
 
 ### Code-Writing Subagents
 
@@ -58,7 +58,7 @@ Run `opencode models` to see all available models.
 
 ### `dream-general`
 
-Owns: workflow orchestration, contracts, **plan generation**, delegation, verification coordination.
+Owns: workflow orchestration, module READMEs, **plan generation**, delegation, verification coordination.
 
 Should do:
 - Interpret user request
@@ -86,7 +86,7 @@ Use when: locating something, building context before implementation or repair, 
 
 Owns: UI/UX specification generation.
 
-Use when: feature contract exists and UI implementation is about to start.
+Use when: the plan is confirmed, the impl module's README lists the slice's screens, and UI implementation is about to start.
 
 Output: `specs/<feature>/ui-spec.md`
 
@@ -131,7 +131,7 @@ Output: `APPROVED` or itemized defect list.
 1. `dream-general` interprets the request.
 2. `dream-research` gathers relevant context if needed.
 3. **Phase 0: `dream-general` produces `specs/<feature>/plan.md`, presents it to the user, and gets explicit confirmation before proceeding.**
-4. `dream-general` generates contracts.
+4. `dream-general` writes the module READMEs.
 5. `dream-implementer` instantiates template.
 6. The first real feature replaces the placeholder home screen (see the First Feature section of `new-feature-checklist.md`).
 
@@ -147,7 +147,7 @@ Output: `APPROVED` or itemized defect list.
    - **Complex**: Full `/dream-feature` workflow
 4. For complex: `dream-research` gathers context (deep mode).
 5. For complex: **Phase 0: `dream-general` produces `specs/<feature>/plan.md`, presents it to the user, and gets explicit confirmation.**
-6. For complex: `dream-general` produces feature contract.
+6. For complex: `dream-general` writes the feature's module READMEs.
 7. For complex: `dream-research` if external research needed.
 8. For complex: `dream-designer` produces UI spec.
 9. For complex: `dream-implementer` generates KMP business layer.

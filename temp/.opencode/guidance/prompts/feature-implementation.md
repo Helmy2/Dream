@@ -8,7 +8,7 @@ Intended OpenCode agent: varies by layer — use `dream-implementer` for KMP fou
 You are implementing a feature layer inside a Dream Kotlin Multiplatform project.
 
 Your task:
-Implement the requested feature layer using the existing Dream modular template, the feature contract, and the UI spec (when applicable).
+Implement the requested feature layer using the existing Dream modular template, the module READMEs, and the UI spec (when applicable).
 
 Read first:
 - `.opencode/knowledge-graph/PRODUCT.md`
@@ -17,8 +17,8 @@ Read first:
 - `AGENTS.md`
 - relevant files in `.opencode/knowledge-graph/best-practices/`
 - template README and relevant modules
-- `specs/app-contract.yaml`
-- `specs/<feature-name>/contract.yaml`
+- `specs/<feature-name>/plan.md`
+- the `README.md` of every module being changed
 
 Inputs from the orchestrator:
 - approved feature objective
@@ -53,8 +53,8 @@ Implementation rules:
 - add or update tests for the feature
 - prefer minimal correct changes
 - keep shared infrastructure in shared modules
-- map every contract action, state, and required test to code and test coverage explicitly
-- map every contract entity field to domain models, persistence models, mapping code, and tests where applicable
+- map every README action, state, and test to code and test coverage explicitly
+- map every README entity field to domain models, persistence models, mapping code, and tests where applicable
 - do not generate placeholder states unless they are implemented and testable
 - do not instantiate repositories, use cases, or ViewModels directly inside recomposing composables
 - do not let feature UI own routing infrastructure when callbacks or events are sufficient
@@ -62,9 +62,9 @@ Implementation rules:
 - for editable forms, make the primary action reachable while the software keyboard may be open; do not depend on `imePadding()` alone
 - for responsive forms, use compact single-column layout on narrow screens, grouped fields on wider screens, and adaptive chip wrapping for categories/tags/filters
 - prefer existing design-system components for buttons, text fields, cards, dialogs, sheets, lists, navigation chrome, progress, snackbar/banner feedback, and common selection controls before importing raw Material3 equivalents
-- when the contract marks time-sensitive behavior, inject `TimeProvider`; use `nowMillis()` for persisted timestamps, `today()` for current-date behavior, `currentYearMonth()` for period filters, and `formatDate(...)` or `formatDateTime(...)` for shared UI display
-- include loading, empty, content, and error state handling when the contract requires them
-- do not rename contract fields during implementation; if a field name is wrong, update the contract first and then implement from the updated contract
+- when the domain README marks time-sensitive behavior, inject `TimeProvider`; use `nowMillis()` for persisted timestamps, `today()` for current-date behavior, `currentYearMonth()` for period filters, and `formatDate(...)` or `formatDateTime(...)` for shared UI display
+- include loading, empty, content, and error state handling when the README lists them
+- do not rename README fields during implementation; if a field name is wrong, update the README first (with a `## Changes` line) and then implement from it
 - keep native iOS files organized under `Core`, `Models`, `ViewModels`, and `Views`; keep the Swift-to-Kotlin bridge in `Core` and keep Kotlin-to-Swift mapping out of views
 - expose new shared capabilities to Swift through the bridge layer or narrow iOS-facing factory APIs instead of starting shared Compose-oriented DI from native views
 - prefer bridge protocols or other narrow seams so native ViewModels do not depend on Swift-exported Kotlin types directly (Kotlin Swift export; no SKIE or KMP-NativeCoroutines)
@@ -72,7 +72,7 @@ Implementation rules:
 Mandatory checks before writing any Compose code:
 1. **Shared strings**: Create or update `shared/core-strings/src/commonMain/composeResources/values/strings.xml` with ALL user-visible strings for the feature BEFORE writing Compose UI. Every label, title, button, and message must use `stringResource(R.string.key)` in Compose code. No hardcoded text literals.
 2. **iOS SwiftUI strings**: Create or update `iosApp/src/Localizable.xcstrings` with matching entries for every user-visible string key used in SwiftUI views. Keys and English values must match `strings.xml`. iOS-only keys use `ios_` infix. Use `Text("key")` for localized lookup and `String(localized:)` for computed properties. No hardcoded user-visible strings in SwiftUI views.
-3. **TimeProvider injection**: Identify all time-sensitive behavior in the contract. Inject `TimeProvider` (from `shared/core-domain`) via constructor in repositories and ViewModels. Use `nowMillis()`, `today()`, `currentYearMonth()`, `formatDate(...)`, or `formatDateTime(...)` based on the behavior. After implementation, grep the feature for `Clock.System.now()` — the only allowed occurrence is inside `SystemTimeProvider`. Any other `Clock.System.now()` call is a defect.
+3. **TimeProvider injection**: Identify all time-sensitive behavior in the domain README. Inject `TimeProvider` (from `shared/core-domain`) via constructor in repositories and ViewModels. Use `nowMillis()`, `today()`, `currentYearMonth()`, `formatDate(...)`, or `formatDateTime(...)` based on the behavior. After implementation, grep the feature for `Clock.System.now()` — the only allowed occurrence is inside `SystemTimeProvider`. Any other `Clock.System.now()` call is a defect.
 4. **No JVM-only APIs in common code**: grep for `String.format`, `java.*`, `SimpleDateFormat` in common source sets. Replace with KMP-safe alternatives like custom `formatCurrency()` or `kotlin.uuid.Uuid.random()`.
 5. **No deprecated APIs**: Verify `ExposedDropdownMenuBox.menuAnchor()` is not used. Use `MenuAnchorType` from Material3 instead.
 6. **Stable composition roots**: Verify that repositories, use cases, ViewModels are assembled through DI (Koin modules) or stable `remember` blocks, never inside a `@Composable` function body.
@@ -86,7 +86,7 @@ Test requirements:
 - **Domain tests**: Create `feature/<name>-domain/src/commonTest/kotlin/.../ModelTest.kt` — verify entity construction, enum values, default factory methods. Create `RepositoryContractTest.kt` — verify the repository interface contract is defined and documented.
 - **Data tests**: When Room is the storage layer, create `feature/<name>-data/src/commonTest/kotlin/.../EntityMappingTest.kt` — verify entity-to-domain and domain-to-entity mapping. Do not require Android-only in-memory Room from the `commonTest` source set; use fake DAO/database interfaces for repository behavior unless a real KMP Room test setup is already proven in the template.
 - **Repository tests**: Create `feature/<name>-data/src/commonTest/kotlin/.../RepositoryImplTest.kt` — verify the repository implementation(s) using fake DAO/database boundaries or reliable KMP in-memory storage.
-- **Room migrations**: For first-pass local MVP iteration, the shared Room builder may use destructive migration fallback to recover from stale local test schemas. If the contract requires preserving existing local data, add real migrations and document why destructive recovery is not acceptable.
+- **Room migrations**: For first-pass local MVP iteration, the shared Room builder may use destructive migration fallback to recover from stale local test schemas. If the plan requires preserving existing local data, add real migrations and document why destructive recovery is not acceptable.
 - **Presentation mapper tests**: Create `feature/<name>-impl/src/commonTest/kotlin/.../PresentationMapperTest.kt` — verify each format/map method produces the expected UI output. Test edge cases (zero values, negative values, locale-independent formatting).
 - **Presentation tests**: Create `feature/<name>-impl/src/commonTest/kotlin/.../ViewModelTest.kt` — verify loading → content, loading → empty, loading → error transitions, action handling, and event emission. Verify that ViewModel state exposes UI model types (not domain types) in content states.
 - **Presentation tests**: Use reusable main dispatcher setup with `@BeforeTest` and `@AfterTest` when `Dispatchers.Main` is needed. Prefer Turbine or an explicit flow-testing pattern for ordered state transition assertions.
@@ -101,7 +101,7 @@ Output requirements:
 
 Before finishing:
 - summarize which modules changed
-- provide a contract mapping table with one row per action, state, and required test
+- provide a README mapping table with one row per action, state, and test; confirm every changed module's README matches its code
 - include entity-field mapping rows for domain and data fields when the feature has persisted or user-entered entities
 - mark each mapped item as `implemented`, `partial`, or `blocked`
 - identify the code location and test coverage for each mapped item

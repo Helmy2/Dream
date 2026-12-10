@@ -32,7 +32,7 @@ These commands explicitly request a complete Dream feature with full artifacts, 
 
 **Workflow:** `/dream-quick-fix`
 - No plan.md
-- No contract.yaml
+- README updated only if the module's contents or dependencies change
 - No ui-spec.md
 - No feature branch
 - No inspector review
@@ -59,7 +59,7 @@ These commands explicitly request a complete Dream feature with full artifacts, 
 
 **Workflow:** Lightweight feature workflow
 - Brief plan in conversation (no plan.md file)
-- No contract.yaml (or minimal inline contract)
+- Module READMEs updated for every new or changed module
 - No ui-spec.md (or minimal inline spec)
 - Feature branch created
 - Inspector review skipped (unless >2 files changed)
@@ -83,13 +83,13 @@ These commands explicitly request a complete Dream feature with full artifacts, 
 
 **Workflow:** Full feature workflow
 - Full plan.md with all sections
-- Full contract.yaml
+- Module READMEs for every new or changed module
 - Full ui-spec.md
 - Feature branch created
 - Inspector review required
-- All artifacts created (plan, contract, spec, report, retrospective, verification-report, checkpoints)
+- All artifacts created (plan, module READMEs, spec, report, retrospective, verification-report, checkpoints)
 
-**Artifacts:** 7+ (plan.md, contract.yaml, ui-spec.md, report.md, retrospective.md, verification-report.md, checkpoints.md)
+**Artifacts:** 7+ (plan.md, module READMEs, ui-spec.md, report.md, retrospective.md, verification-report.md, checkpoints.md)
 
 ## Evaluation Algorithm
 
@@ -153,7 +153,7 @@ When evaluating complexity, `dream-general` outputs:
 
 **Artifacts to create:**
 - [ ] plan.md
-- [ ] contract.yaml
+- [ ] module READMEs
 - [ ] ui-spec.md
 - [ ] verification-report.md
 - [ ] retrospective.md

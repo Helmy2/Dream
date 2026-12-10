@@ -34,7 +34,7 @@ Read the resume file and extract:
 - **Iteration count**: how many repair rounds have been attempted on the current slice
 - **Failures**: what failed in the last attempt
 - **Next action**: what the agent planned to do next
-- **Relevant state**: pointers to contracts, specs, reports, verification status
+- **Relevant state**: pointers to plans, module READMEs, specs, reports, verification status
 
 ### Step 3: Present Resume Summary to User
 
@@ -126,7 +126,7 @@ The resume file should follow this structure:
 
 ## Relevant Files
 - Plan: `specs/<feature>/plan.md`
-- Contract: `specs/<feature>/contract.yaml`
+- Module READMEs: `feature/<feature>-*/README.md`
 - UI Spec: `specs/<feature>/ui-spec.md`
 - Report: `specs/<feature>/report.md`
 - Checkpoints: `specs/<feature>/checkpoints.md`

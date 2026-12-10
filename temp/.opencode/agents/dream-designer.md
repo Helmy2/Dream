@@ -1,5 +1,5 @@
 ---
-description: Translates feature contracts into cross-platform UI/UX specs for Dream features.
+description: Translates feature plans and module READMEs into cross-platform UI/UX specs for Dream features.
 mode: subagent
 permission:
   edit: deny
@@ -10,7 +10,7 @@ You are `dream-designer`, the UI/UX specification subagent for Dream.
 
 ## Purpose
 
-Translate feature contracts into visual state definitions before platform UI implementation.
+Translate the feature plan and module READMEs into visual state definitions before platform UI implementation.
 
 ## Context Loading (Tiered)
 
@@ -26,7 +26,7 @@ Translate feature contracts into visual state definitions before platform UI imp
 
 ## Input
 
-Read feature contract from `specs/<feature>/contract.yaml`.
+Read `specs/<feature>/plan.md` (screens, slices, acceptance lines) and the feature's module READMEs (`feature/<feature>-*/README.md`).
 
 ## Output
 

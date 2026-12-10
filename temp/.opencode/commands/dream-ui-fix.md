@@ -13,9 +13,8 @@ Read:
 - `.opencode/guidance/dream-agent-operating-guide.md`
 - relevant `.opencode/knowledge-graph/best-practices/*.md`
 - `.opencode/guidance/new-feature-checklist.md`
-- `specs/app-contract.yaml`
 - `specs/decisions.yaml`
-- relevant feature contracts and UI specs
+- the impl module's README and UI specs
 
 Then:
 

@@ -168,7 +168,7 @@
         "endLine": 31
       },
       "summary": "Defines state-specific UX expectations, shared-token usage, and intentional loading, empty, content, and error state quality.",
-      "text": "Dream should define user-facing expectations for loading, empty, content, and error states in the contract and review them before approval. Feature screens should use shared tokens instead of ad hoc sizing, and state handling should feel intentional rather than placeholder-level."
+      "text": "Dream should define user-facing expectations for loading, empty, content, and error states in the impl module's README and review them before approval. Feature screens should use shared tokens instead of ad hoc sizing, and state handling should feel intentional rather than placeholder-level."
     },
     {
       "id": "chunk.feature.boundary_reuse",
@@ -201,7 +201,7 @@
         "endLine": 80
       },
       "summary": "Defines feature-owned Maestro coverage, editable form patterns, detail assertions, platform brittleness, and environment fallback reporting.",
-      "text": "Maestro smoke flows should prove user-visible outcomes without depending on brittle internals. Smoke coverage is owned by features, not by one global app file. Every user-visible generated or touched feature should have Android and iOS smoke flows when supported and reliable, stored under maestro/features/<feature-name>/android.yaml and maestro/features/<feature-name>/ios.yaml. App-level startup smoke checks are optional and do not replace feature-level coverage. Maestro is a smoke validator, not the platform install step: boot or open the target emulator, device, or simulator, install the app with platform tooling, and confirm launch before running maestro test. Start every smoke flow with clearState before launchApp unless the contract explicitly tests persisted state across launches. If the runtime is unavailable or the app is not installed, mark the smoke flow blocked by environment or not run. For iOS single-line text replacement, prefer tapOn, eraseText, inputText, pressKey: Enter, then save when hideKeyboard is unreliable. Detail screens should assert rendered content and full-row regex selectors such as Occurred: .* or Created: .* instead of standalone labels."
+      "text": "Maestro smoke flows should prove user-visible outcomes without depending on brittle internals. Smoke coverage is owned by features, not by one global app file. Every user-visible generated or touched feature should have Android and iOS smoke flows when supported and reliable, stored under maestro/features/<feature-name>/android.yaml and maestro/features/<feature-name>/ios.yaml. App-level startup smoke checks are optional and do not replace feature-level coverage. Maestro is a smoke validator, not the platform install step: boot or open the target emulator, device, or simulator, install the app with platform tooling, and confirm launch before running maestro test. Start every smoke flow with clearState before launchApp unless the plan explicitly tests persisted state across launches. If the runtime is unavailable or the app is not installed, mark the smoke flow blocked by environment or not run. For iOS single-line text replacement, prefer tapOn, eraseText, inputText, pressKey: Enter, then save when hideKeyboard is unreliable. Detail screens should assert rendered content and full-row regex selectors such as Occurred: .* or Created: .* instead of standalone labels."
     },
     {
       "id": "chunk.ios.project_structure",

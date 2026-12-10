@@ -76,6 +76,12 @@ PY
   local appid; appid="$(sed -nE 's/.*applicationId = "([^"]+)".*/\1/p' "$W/androidApp/build.gradle.kts")"
   put maestro/features/demo/android.yaml <<<"appId: $appid"
   put maestro/features/demo/ios.yaml <<<'appId: com.dream.template.ios'
+  local l
+  printf -- '- `:feature:demo-data`\n- `:feature:demo-domain`\n' >> "$W/shared/umbrella-core/README.md"
+  printf -- '- `:feature:demo-api`\n- `:feature:demo-impl`\n' >> "$W/shared/umbrella-ui/README.md"
+  for l in domain data api impl; do
+    printf '# :feature:demo-%s\n\n## Contents\n\n- demo\n\n## Uses\n\n- `:shared:core-domain`\n- `:feature:demo-domain`\n- `:feature:demo-api`\n' "$l" > "$W/feature/demo-$l/README.md"
+  done
 }
 
 fresh() {
@@ -119,6 +125,8 @@ expect "hardcoded UI text in impl"                             warning S1   "d=\
 expect "iOS string key missing"                                FAILED  S4   "python3 -I -c \"import json;p='iosApp/src/Localizable.xcstrings';d=json.load(open(p));del d['strings']['${F}_add'];json.dump(d,open(p,'w'))\""
 expect "iOS-only string key without an ios_ infix"             FAILED  S4   "python3 -I -c \"import json;p='iosApp/src/Localizable.xcstrings';d=json.load(open(p));d['strings']['${F}_orphan']=d['strings']['${F}_add'];json.dump(d,open(p,'w'))\""
 expect "iOS string value differs from Android"                 FAILED  S4   "python3 -I -c \"import json;p='iosApp/src/Localizable.xcstrings';d=json.load(open(p));d['strings']['${F}_add']['localizations']['en']['stringUnit']['value']='Changed';json.dump(d,open(p,'w'))\""
+expect "module README missing"                                FAILED  R1   "rm $DATA/README.md"
+expect "README does not list a project dependency"            FAILED  R2   "perl -ni -e 'print unless m{:shared:core-domain}' $DOM/README.md"
 expect "Maestro appId mismatch"                                FAILED  E1   "perl -pi -e 's/^appId:.*/appId: com.wrong.app/' maestro/features/$F/android.yaml"
 expect "Swift tests removed"                                   FAILED  I3   "rm -f iosApp/test/*.swift"
 expect "data module not exported to Swift"                     FAILED  I4   "perl -ni -e 'print unless m{api\(projects.feature.demoData\)}' shared/umbrella-core/build.gradle.kts"

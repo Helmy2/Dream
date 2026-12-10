@@ -28,9 +28,9 @@
 #### Wiring
 - [File]: [What was added/changed]
 
-### Contract Parity
+### README Parity
 
-| Contract Item | Implementation | Status |
+| README Item | Implementation | Status |
 |---------------|----------------|--------|
 | [Entity.Field] | [File:Line] | ✅/❌ |
 | [Action] | [File:Line] | ✅/❌ |

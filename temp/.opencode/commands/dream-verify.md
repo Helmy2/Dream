@@ -10,15 +10,14 @@ Read:
 - `.opencode/guidance/opencode-agent-map.md`
 - `.opencode/guidance/dream-agent-operating-guide.md`
 - `AGENTS.md`
-- `specs/app-contract.yaml`
 - `specs/decisions.yaml`
-- relevant feature contracts
+- the `README.md` of each module involved
 
 Then:
 
 ### Phase 0: Verification Plan (show user what will be verified)
 
-- gather context: review `specs/app-contract.yaml`, `specs/decisions.yaml`, relevant feature contracts
+- gather context: review `specs/decisions.yaml` and the relevant module READMEs
 - create a brief verification plan inline or in `specs/verification-plan.md`:
   - what test suites will be run
   - what platform builds will be attempted

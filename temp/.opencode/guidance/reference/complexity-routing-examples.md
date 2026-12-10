@@ -130,7 +130,7 @@ Add expense tracker with list, detail, add screens — domain/data/api/impl, Roo
 
 **Artifacts to create:**
 - [x] plan.md
-- [x] contract.yaml
+- [x] module READMEs
 - [x] ui-spec.md
 - [x] report.md
 - [x] retrospective.md
@@ -209,7 +209,7 @@ Build a complete expense tracking feature with 3 screens, Room database persiste
 
 ### Artifacts Created
 - plan.md
-- contract.yaml
+- module READMEs
 - ui-spec.md
 - report.md
 - retrospective.md

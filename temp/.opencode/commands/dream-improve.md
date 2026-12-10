@@ -185,9 +185,9 @@ Check and apply the following token optimization guidelines:
 
 ### 5.5 Output Structure
 
-- [ ] Combined templates exist (contract, spec, report)
+- [ ] Combined templates exist (spec, report)
 - [ ] Operating guide references streamlined outputs (5 files instead of 10)
-- [ ] Feature contracts use combined format
+- [ ] Every module has a README.md (`verify-feature.sh` R1/R2)
 
 ### 5.6 Verification
 

@@ -57,7 +57,7 @@ Present as a clean terminal-friendly summary:
 │ /dream-bug-fix   │ Fix logic, crash, runtime, data, state bugs     │
 │ /dream-verify    │ Verification and repair workflow                │
 │ /dream-e2e       │ Run Maestro end-to-end smoke flows for features │
-│ /dream-review    │ Architecture and contract compliance review     │
+│ /dream-review    │ Architecture and module README compliance review│
 │ /dream-improve   │ Apply unapplied retrospectives to template      │
 │ /dream-resume    │ Resume a Dream session from saved state         │
 │ /dream-init      │ Initialize specs/ directory structure       │
@@ -77,7 +77,7 @@ Present as a clean terminal-friendly summary:
 │ dream-general        │ Orchestrator: interprets requests, delegates   │
 │ dream-discovery      │ Fast codebase discovery + context packs        │
 │ dream-research       │ External technical research                    │
-│ dream-designer       │ Translates contracts to UI specs               │
+│ dream-designer       │ Translates plans and READMEs to UI specs       │
 │ dream-implementer    │ KMP business foundation (domain/data/api)      │
 │ dream-implementer-ui │ Android Compose + iOS SwiftUI (platform param) │
 │ dream-tester         │ Full verification ladder                       │

@@ -36,7 +36,7 @@ You are `dream-implementer`. Implement pure Kotlin Multiplatform business logic.
 - Pure Kotlin domain, `Presentation -> Domain <- Data`
 - Koin compiler plugin DSL (no `@KoinViewModel`, `@Module`, `@ComponentScan`)
 - `TimeProvider` for all time behavior (no direct `Clock.System.now()`)
-- Implement from feature contract; stop if no contract exists
+- Implement from the module READMEs; stop if a module you are about to write has no README covering the slice
 - Wire modules into umbrella imports after creating them
 - After wiring, run `.opencode/scripts/verify-feature.sh <name> --quick` and fix every `FAILED` line before handing off
 

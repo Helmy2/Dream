@@ -232,18 +232,6 @@ ok "✓ Directory structure updated."
 # ──────────────────────────────────────────────
 info "📝 Resetting specs/ metadata..."
 
-cat > "$DEST/specs/app-contract.yaml" <<- YAMLEOF
-name: ${DISPLAY_NAME}
-goal: Generated Kotlin Multiplatform MVP application.
-templateArchitecture: modular-hybrid
-platforms:
-  - android
-  - ios
-iosUiStrategy: swiftui
-backend:
-  enabled: false
-YAMLEOF
-
 cat > "$DEST/specs/decisions.yaml" <<- YAMLEOF
 template: dream-kmp-base
 architecture: modular-hybrid

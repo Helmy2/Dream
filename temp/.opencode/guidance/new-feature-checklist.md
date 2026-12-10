@@ -38,7 +38,7 @@ Every line is `passed`, `FAILED`, `warning`, `not applicable`, or `not run`, mat
 | E1-E2 | Maestro flows exist and use the real `applicationId` |
 | B1-B5 | `./gradlew assemble`, `testAndroidHostTest`, `iosSimulatorArm64Test`, `:androidApp:assembleDebug`, `xcodebuild test` (iOS app build + Swift tests) |
 
-The script cannot judge contract parity, UI quality, or runtime behavior. The items below that it does not cover still apply, along with device launch, log inspection, and `/dream-e2e`.
+The script checks that READMEs exist and name their dependencies (R1, R2) but cannot judge whether their contents match the code, UI quality, or runtime behavior. The items below that it does not cover still apply, along with device launch, log inspection, and `/dream-e2e`.
 
 `.opencode/scripts/test-verify-feature.sh` breaks a scratch copy of the project in 19 ways and checks the gate catches each one. Run it after editing `verify-feature.sh`.
 
@@ -54,12 +54,13 @@ The script cannot judge contract parity, UI quality, or runtime behavior. The it
 - [ ] On **Edit**: update plan and re-present; loop until confirmed or denied.
 - [ ] On **Deny**: stop and document in `specs/<feature>/report.md`.
 
-## Contract First (Always)
+## Module READMEs First (Always)
 
-- [ ] Create or update `specs/<feature-name>/contract.yaml` before implementation starts.
-- [ ] Define entity fields, action inputs, screen states, design expectations, and tests by layer.
+- [ ] Write or update each feature module's `README.md` before its code (`.opencode/guidance/templates/module-readme-template.md`).
+- [ ] List entity fields, actions, screen states, design expectations, and tests in the layer they belong to.
 - [ ] Use meaningful timestamp field names with units (e.g., `createdAtMillis`).
-- [ ] Mark `timeSensitiveBehavior.usesTimeProvider: true` if feature uses time-sensitive logic (see Time section).
+- [ ] Note time-sensitive behavior and the `TimeProvider` method it uses in the domain README (see Time section).
+- [ ] Add the feature's modules to the `## Uses` list of `shared/umbrella-core/README.md` and `shared/umbrella-ui/README.md` when wiring them.
 
 ## Feature Modules (Always)
 
@@ -118,7 +119,7 @@ The script cannot judge contract parity, UI quality, or runtime behavior. The it
 
 ## Slice Loop (Always, COMPLEX features)
 
-- [ ] Amend `contract.yaml` for the slice before implementing it; record changes to earlier-slice definitions in the change notes.
+- [ ] Update the module READMEs for the slice before implementing it; record changes to earlier-slice definitions under `## Changes`.
 - [ ] Iterate with focused module tests and `verify-feature.sh --quick`; run the full `verify-feature.sh <feature-name>` once per slice when those pass, plus device install/launch on Android and iOS if the slice changed UI. Android-only does not count.
 - [ ] Commit the green slice on the feature branch (`<feature>: slice N - <title>`), update the slice status in `plan.md`, then continue without asking the user.
 - [ ] Stop and report only on failure.
@@ -127,7 +128,7 @@ The script cannot judge contract parity, UI quality, or runtime behavior. The it
 
 - [ ] Run `.opencode/scripts/verify-feature.sh <feature-name>` (full, not `--quick`) and fix every `FAILED` line. Add UI inspection, device install/launch and log inspection, or document precise blockers.
 - [ ] Record verification in explicit buckets: passed, blocked by environment, not run, not applicable.
-- [ ] Run `dream-inspector` or manual review fallback against contract parity and architecture rules.
+- [ ] Run `dream-inspector` or manual review fallback against the module READMEs and architecture rules.
 - [ ] Run `git status`, `git diff`, and `git log --oneline -10`.
 - [ ] Stage only intended files.
 - [ ] Green slices are committed on the feature branch as they finish; present the merge summary (slices and commit hashes) and get explicit approval before merging to main.
