@@ -79,7 +79,7 @@ The builds, tests, and device launches that follow these checks are listed under
 - [ ] Install Navigation 3 entry providers in `feature/<feature-name>-impl` Koin module.
 - [ ] Keep shared navigation centralized in `shared/navigation`.
 - [ ] Import feature `impl` Koin modules in `shared/umbrella-ui`.
-- [ ] Register data/domain dependencies in `shared/umbrella-core`.
+- [ ] Add the feature's data `*Module()` to `initKoin` in `shared/umbrella-ui`; for Swift, add `api(...)` and a `configure(...)` line in `shared/umbrella-core/build.gradle.kts` (I4).
 - [ ] Use Koin compiler plugin DSL; no `@KoinViewModel`, `@Module`, or `@ComponentScan`.
 - [ ] Apply the Koin compiler plugin (`alias(libs.plugins.koin.compiler)`) in `build.gradle.kts` of modules using compiler DSL.
 - [ ] Add all user-visible strings to `shared/core-strings` before writing UI text.
@@ -113,9 +113,9 @@ The builds, tests, and device launches that follow these checks are listed under
 
 ## Verification And Commit (Always)
 
-- [ ] Run the full Gate (`.claude/agents/dream-general.md`) and fix every failure, or record a precise environment blocker.
-- [ ] Report each check as `passed`, `blocked by environment`, `not run`, or `not applicable`; never report an unrun check as passed.
-- [ ] Run `dream-checker` in review mode, or review manually, against the module READMEs and architecture rules.
+- [ ] Run the full Gate (`.claude/agents/dream-checker.md`) and fix every failure, or record a precise environment blocker.
+- [ ] Report each check as `passed`, `FAILED`, `blocked by environment`, `not run`, or `not applicable`; never report an unrun check as passed.
+- [ ] Run `dream-checker` in review mode against the module READMEs and architecture rules.
 - [ ] Run `git status` and `git diff --cached --stat`; stage only intended files.
 
 ---
@@ -130,7 +130,7 @@ Apply when the feature has an iOS screen:
 - [ ] Add the feature's own bridge under `iosApp/src/<FeatureName>/Bridge/` (`import FeatureXData`, Swift export). The Kotlin side (`*OrThrow` helpers and the `ios<Feature>Repository()` factory) lives in `feature/<name>-data` (`src/iosMain/kotlin` for the factory), not in `umbrella-core`. Expose it with `api(projects.feature.<x>Data)` (+ domain) and a `configure(projects.feature.<x>Data) { rootPackage = "<pkg>.feature.<x>.data" }` line in `shared/umbrella-core/build.gradle.kts`. Generic bridge types such as `BridgeError` stay in `iosApp/src/Core/`.
 - [ ] Add string keys to `iosApp/src/Localizable.xcstrings` matching `strings.xml`.
 - [ ] New `.swift` files in `iosApp/src` are picked up automatically (no project sync script).
-- [ ] Build with `xcodebuild build -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO` and install/launch with `xcrun simctl`.
+- [ ] Build, install, and launch with the iOS commands in Gate step 4 of `.claude/agents/dream-checker.md` (`-derivedDataPath build/xcode`).
 - [ ] Run the Swift unit tests: `xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=<an available simulator>' CODE_SIGNING_ALLOWED=NO` (tests in `iosApp/test`, target `appTests`; list simulators with `xcrun simctl list devices available`). The tests also build the app.
 
 ## Responsive Forms And IME (Forms)
@@ -161,6 +161,6 @@ Apply only when adding the first real feature to the empty starter. The starter 
 - [ ] Remove the `placeholder_*` keys from `shared/core-strings` and `iosApp/src/Localizable.xcstrings`.
 - [ ] iOS: replace the body of `iosApp/src/ContentView.swift` with the feature's root view (the placeholder uses `DreamEmptyStateView`).
 - [ ] Keep `iosApp/test/BridgeErrorTests.swift`; it covers generic bridge code and keeps the `appTests` bundle non-empty.
-- [ ] Update `AGENTS.md`, `README.md`, and `maestro/README.md`.
+- [ ] Update `AGENTS.md` and `maestro/README.md`.
 - [ ] Run the Structure Checks and the full Gate.
 

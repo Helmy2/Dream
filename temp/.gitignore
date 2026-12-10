@@ -15,6 +15,3 @@ local.properties
 # Xcode user data
 xcuserdata/
 *.pbxproj.bak
-
-# Dream metadata (not code)
-graphify-out/

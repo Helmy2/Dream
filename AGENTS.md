@@ -19,7 +19,7 @@ Prefer linking to those documents in discussions and change summaries instead of
 - [ONBOARDING.md](ONBOARDING.md): human-readable guide to the project architecture, workflow, and validation model
 - [temp/specs/](temp/specs): `decisions.yaml`, the app's architecture decisions (Dream writes no plan, spec, or report files)
 - [temp/maestro/](temp/maestro): Android and iOS smoke-flow scaffolding
-- [temp/CLAUDE.md](temp/CLAUDE.md) and [temp/.claude/settings.json](temp/.claude/settings.json): load the starter's instructions run the main session as `dream-general`, and allow the Gate's build, device, and read-only git commands
+- [temp/CLAUDE.md](temp/CLAUDE.md) and [temp/.claude/settings.json](temp/.claude/settings.json): load the starter's instructions, run the main session as `dream-general`, and allow the Gate's build and device commands and the workflow's git branch and commit commands
 - [temp/.claude/agents/](temp/.claude/agents): Dream agent definitions (dream-general, dream-research, dream-implementer, dream-checker)
 - [temp/.claude/commands/](temp/.claude/commands): Dream slash-command workflows
   - `dream-init` — Initialize a Dream project (git, Android SDK, tooling check)
@@ -46,7 +46,7 @@ iOS interop uses Kotlin Swift export (Beta), exported from `shared/umbrella-core
 - Every module (and `iosApp`) has a `README.md` with `## Contents` (what is in it) and `## Uses` (what it depends on); write a feature module's README before its code and keep it in step with every change. Template: temp/.claude/guidance/templates/module-readme-template.md.
 - Do not simplify the template by collapsing modules just to make a task faster.
 - Treat Android and iOS as generated app product targets.
-- Use Android CLI for Android device/emulator setup, install, launch, inspection, logs, and repair loops.
+- Use `adb` for Android install, launch, logs, and inspection, and the `android` CLI (`android emulator list` / `android emulator start <avd>`) for emulators.
 - Use `xcodebuild` and `xcrun simctl` for iOS build, simulator install, launch, logs, and crash capture.
 - Do not claim success from green commands alone; match the module READMEs, tests, and review expectations in [temp/.claude/guidance/dream-agent-operating-guide.md](temp/.claude/guidance/dream-agent-operating-guide.md).
 
@@ -73,7 +73,7 @@ Dream's stricter final verification target is documented in [temp/.claude/guidan
 ./gradlew iosSimulatorArm64Test
 ./gradlew :androidApp:assembleDebug
 xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=<iPhone>' CODE_SIGNING_ALLOWED=NO
-# Android CLI install/launch/log inspection
+# adb install/launch/log inspection
 # xcrun simctl install/launch/log inspection
 ```
 
@@ -87,6 +87,8 @@ Use the lighter template commands for focused iteration, but do not report final
 - Dream ships no check scripts: verification is the agent-run Gate. If you change a check, update the Structure Checks in [temp/.claude/guidance/new-feature-checklist.md](temp/.claude/guidance/new-feature-checklist.md).
 
 ## Existing Agent Layer
+
+Start Claude Code inside [temp](temp) (or a copy made by the initializer) to use the workflow: the repository root has no `.claude/`, so a session started there gets none of the Dream agents, commands, or settings.
 
 Claude Code agents and commands live under [temp/.claude/](temp/.claude/). Work from [temp](temp) or from an initializer-created copy when exercising the packaged workflow.
 

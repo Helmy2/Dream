@@ -13,18 +13,18 @@ For every user-visible string that appears in both the Compose and SwiftUI surfa
 
 Example — XML:
 ```xml
-<string name="sample_title">Dream MVP Builder</string>
-<string name="sample_occurred_row">Occurred: %1$s</string>
+<string name="expense_title">Expenses</string>
+<string name="expense_occurred_row">Occurred: %1$s</string>
 ```
 
 Example — matching xcstrings entries:
 ```json
-"sample_title" : {
+"expense_title" : {
     "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dream MVP Builder" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Expenses" } }
     }
 },
-"sample_occurred_row" : {
+"expense_occurred_row" : {
     "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Occurred: %@" } }
     }
@@ -37,29 +37,25 @@ Example — matching xcstrings entries:
 
 Strings that are specific to the native SwiftUI host (instructional text, platform labels) do not need an XML counterpart. Document them with an `ios_` infix in the key:
 
-- `sample_ios_host_description` — host architecture text
-- `sample_ios_instruction` — template instantiation guidance
-- `sample_occurred_label` — label used alongside formatted date
-- `sample_category_label` — picker and section header label
-- `sample_details_header` — form section header
+- `<feature>_ios_<purpose>`, for example `<feature>_ios_share_hint` for an iOS-only share-sheet hint
 
 ### 29.3 Use `Text("key_name")` for localized lookup
 
 In SwiftUI, pass the xcstrings key directly to `Text`:
 
 ```swift
-Text("sample_title")
-Text("sample_retry")
+Text("expense_title")
+Text("expense_retry")
 ```
 
 For TextField placeholders and Picker labels, the same pattern works because they also accept `LocalizedStringKey`.
 
-For computed properties (like `SampleCategory.displayName`), use `String(localized:)`:
+For computed properties (like `ExpenseCategory.displayName`), use `String(localized:)`:
 
 ```swift
 var displayName: String {
     switch self {
-    case .contract: String(localized: "sample_category_contract")
+    case .food: String(localized: "expense_category_food")
     }
 }
 ```
@@ -93,21 +89,21 @@ Best practice:
 
 ### 29.7 Verify xcstrings output with plutil after build
 
-Xcode compiles `.xcstrings` into a binary `.plist` format during build. Syntax or key-reference errors are invisible at compile time and only surface at runtime as missing string lookups.
+Xcode compiles `.xcstrings` into one `<lang>.lproj/Localizable.strings` file per language during build. Syntax or key-reference errors are invisible at compile time and only surface at runtime as missing string lookups.
 
 Best practice:
 
-- after building the iOS target, locate the compiled `.plist` under the build products directory
+- after building the iOS target, locate the compiled `en.lproj/Localizable.strings` inside the built `iosApp.app` under the build products directory
 - verify its structure with `plutil -p`:
 
 ```bash
-plutil -p /path/to/build/Products/Debug-iphonesimulator/iosApp.app/Localizable.plist
+plutil -p /path/to/build/Products/Debug-iphonesimulator/iosApp.app/en.lproj/Localizable.strings
 ```
 
 - confirm expected keys are present with the correct English values
 - a missing key at runtime is most likely an xcstrings format issue (trailing comma, missing stringUnit wrapper, or encoding) — `plutil` will surface structural errors before the app runs
-- run `plutil -lint` on the source `.xcstrings` file as a pre-build sanity check:
+- check that the source `.xcstrings` file (JSON) parses as a pre-build sanity check:
 
 ```bash
-plutil -lint iosApp/src/Localizable.xcstrings
+plutil -convert xml1 -o /dev/null iosApp/src/Localizable.xcstrings
 ```

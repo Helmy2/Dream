@@ -19,8 +19,8 @@ Use this when generating or replacing a real feature.
 
 ## Android Smoke Flow
 
-- [ ] Replace `maestro/features/<feature-name>/android.yaml` `appId` with the generated Android app id.
-- [ ] Replace starter text assertions with feature-specific visible text from shared string resources.
+- [ ] Create `maestro/features/<feature-name>/android.yaml` with `appId: <id>` (the generated Android app id).
+- [ ] Assert feature-specific visible text from shared string resources.
 - [ ] Add at least one primary user journey from the plan's acceptance lines.
 - [ ] Boot an Android emulator or connect a device, install the APK, and confirm it launches before running Maestro.
 - [ ] Start the flow with `clearState` before `launchApp` unless the flow is testing persisted state across app launches.
@@ -31,8 +31,8 @@ Use this when generating or replacing a real feature.
 
 ## iOS Smoke Flow
 
-- [ ] Replace `maestro/features/<feature-name>/ios.yaml` `appId` with the generated iOS app id.
-- [ ] Replace starter text assertions with feature-specific visible text from shared string resources.
+- [ ] Create `maestro/features/<feature-name>/ios.yaml` with `appId: <id>` (the generated iOS app id).
+- [ ] Assert feature-specific visible text from shared string resources.
 - [ ] Add at least one primary user journey from the plan's acceptance lines where reliable on simulator.
 - [ ] Boot the target iOS simulator, install the app, and confirm it launches before running Maestro.
 - [ ] Start the flow with `clearState` before `launchApp` unless the flow is testing persisted state across app launches.

@@ -17,7 +17,7 @@ The starter builds with Gradle (`./gradlew`) and uses Kotlin Swift export for th
 
 ```bash
 # Create a new project from the template
-./dream-init ../my-app
+./dream-init   # prompts for destination, names, and package
 
 # Or work directly in the template
 cd temp

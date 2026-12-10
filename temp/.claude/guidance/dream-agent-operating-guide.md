@@ -8,7 +8,7 @@ Optimize for correct code and future repairability, not just speed.
 
 | Agent | Mode | Edits | Owns |
 |---|---|---|---|
-| `dream-general` | main session | `specs/decisions.yaml` only | Picks the flow, plans in the chat, delegates, runs the slice loop, commits, reports |
+| `dream-general` | main session | `specs/decisions.yaml` (plus setup files during `/dream-init`, `/dream-create`) | Picks the flow, plans in the chat, delegates, runs the slice loop, commits, reports |
 | `dream-research` | subagent | no | Codebase discovery and context packs (quick / deep), external docs and error research (external) |
 | `dream-implementer` | subagent | yes | All code: domain, data, api, wiring, Compose (`-impl`), SwiftUI (`iosApp`), tests, module READMEs. Optional `platform: android \| ios \| both` |
 | `dream-checker` | subagent | no | The Gate (structure checks, builds, tests, install and launch, Maestro, screenshots) and, in review mode, the code review |
@@ -16,8 +16,8 @@ Optimize for correct code and future repairability, not just speed.
 Handoffs:
 - Discovery and external research → `dream-research` (`dream-general` does not search broadly itself)
 - Any code change, in any layer → `dream-implementer`. For one-platform UI work pass `platform`; Compose and SwiftUI may run as two parallel calls once the shared layers exist
-- Verification, screenshots, device logs → `dream-checker` (gate mode)
-- Review → `dream-checker` (review mode) for every feature, a fix that changed more than 2 files, and any change to `shared/*` or the architecture rules. Defects go back to `dream-implementer`, max 2 rounds, then to the user
+- Verification, screenshots, device logs, diagnosis commands → `dream-checker` (gate, e2e, or run mode); `dream-general` runs no builds or device commands itself
+- Review → `dream-checker` (review mode) for every feature, a fix that changed more than 2 files, and any change to `shared/*` or the architecture rules. `critical` and `warning` defects go back to `dream-implementer` without asking, max 2 rounds, then to the user
 
 The plan is `dream-general`'s own: presented and confirmed in the conversation, never delegated, never written to a file.
 
@@ -26,7 +26,7 @@ The plan is `dream-general`'s own: presented and confirmed in the conversation, 
 | Flow | Entry | Steps |
 |---|---|---|
 | Feature | `/dream-feature`, `/dream-create` | plan in chat → confirm → branch → per slice: READMEs, implement, Gate, commit → review → merge on approval |
-| Fix | `/dream-fix` | size it → (normal: plan in chat, confirm, branch) → diagnose → implement → targeted checks (+ Gate for normal) → commit → merge on approval |
+| Fix | `/dream-fix` | size it → (normal: plan in chat, confirm, branch) → diagnose → implement → targeted checks + Structure Checks (+ full Gate for normal) → commit → merge on approval |
 | Check | `/dream-check` | Gate and review over the project (or `e2e` / `review` only) → repair on a branch on approval |
 
 Details: "Feature Flow" in `.claude/agents/dream-general.md` and `.claude/commands/dream-fix.md`.
@@ -37,8 +37,8 @@ Details: "Feature Flow" in `.claude/agents/dream-general.md` and `.claude/comman
 - `Presentation -> Domain <- Data`; domain is pure Kotlin
 - Centralized navigation; routing stays out of feature UI where practical; shared MVI primitives stay small
 - User-visible strings in `shared/core-strings` and `iosApp/src/Localizable.xcstrings`
-- iOS is native SwiftUI only (`iosApp/`); Compose is Android-only. Load the iOS best-practice files (26-29, 31) before editing iOS code
-- Android devices through Android CLI and `adb`; iOS through `xcodebuild` and `xcrun simctl`
+- iOS is native SwiftUI only (`iosApp/`); Compose is Android-only. Load the iOS best-practice files 26 and 27 before editing iOS code (28, 29, 31 when the task needs them)
+- Android devices through `adb` (and the `android` CLI for emulators); iOS through `xcodebuild` and `xcrun simctl`
 - Do not collapse the modular template; replace the placeholder home when the first real feature lands (`new-feature-checklist.md`, First Feature)
 - Never report success until the Gate is green or a blocker is stated precisely
 
@@ -46,7 +46,7 @@ The architecture rules, each with an ID, are in `.claude/best-practices/README.m
 
 ## Context Loading
 
-Every agent loads its own file and `.claude/best-practices/README.md` (every rule in one line, plus the file list). Then only the best-practice files for the layers it touches. `dream-general` reads shared files once and passes the relevant content (plan, slice, READMEs, failures) in each subagent's brief, not the whole conversation. Each repair round is a fresh subagent call; its state travels in the brief.
+`CLAUDE.md` already loads `AGENTS.md` and this guide for every agent, and each agent's own file is its system prompt; do not re-read them. Every agent loads `.claude/best-practices/README.md` (the key rules, one line each, plus the file list). Then only the best-practice files for the layers it touches. `dream-general` reads shared files once and passes the relevant content (plan, slice, READMEs, failures) in each subagent's brief, not the whole conversation. Each repair round is a fresh subagent call; its state travels in the brief.
 
 ## Module READMEs
 
@@ -54,22 +54,22 @@ Every module (and `iosApp`) has a `README.md` with `## Contents` (what is in it)
 
 ## Gate
 
-A slice, fix, or feature is green only when the Gate passes: the Structure Checks in `new-feature-checklist.md`, the Gradle builds and tests, `xcodebuild test`, and, when UI changed, install and launch on both platforms with log inspection. `dream-checker` runs it; the commands are in `.claude/agents/dream-checker.md`.
+A slice, normal fix, or feature is green only when the Gate passes: the Structure Checks in `new-feature-checklist.md`, the Gradle builds and tests, `xcodebuild test`, and, when UI changed, install and launch on both platforms with log inspection, then the Maestro flows. A small fix needs its targeted checks plus the Structure Checks. `dream-checker` runs it; the commands are in `.claude/agents/dream-checker.md`.
 
-**Status buckets**: `passed`, `blocked by environment`, `not run`, `not applicable`. Green commands alone are not enough: the code must also match its READMEs and the confirmed plan.
+**Status buckets**: `passed`, `FAILED`, `blocked by environment`, `not run`, `not applicable` (Structure Checks may also be `warning`). Green commands alone are not enough: the code must also match its READMEs and the confirmed plan.
 
 ## Git
 
-- Branch after the plan is confirmed, before any code: `dream/feature/<name>`, `dream/fix/<desc>`, `dream/repair/<desc>`. Small fixes may commit on the current branch
-- Never commit to main. Commit each green slice on the branch (`<feature>: slice N - <title>`) without asking; those commits are the checkpoints, and a failed later slice can roll back to the last one
-- Before committing: `git status`, `git diff`, `git log --oneline -10`; stage only intended files; conventional messages (`feat:`, `fix:`, `chore:`, `docs:`)
-- Never commit a red Gate, an unapproved review, or a state the user has not approved. Never amend, force push, or reset unless the user asks
-- Review defects: present them by severity, fix them through `dream-implementer` if the user agrees, re-run the review; after 2 rounds escalate. Open defects the user declines go in the merge summary
+- Branch after the plan is confirmed, before any code: `dream/feature/<name>`, `dream/fix/<desc>`, `dream/repair/<desc>`. Small fixes may commit on the current branch unless it is `main`
+- Never commit to main (the one exception is `/dream-init`'s initial scaffold commit). Commit each green slice on the branch (`<feature>: slice N - <title>`) without asking; those commits are the checkpoints, and a failed later slice can roll back to the last one
+- Before committing: `git status`, `git diff`, `git log --oneline -10`; stage only intended files; conventional messages (`feat:`, `fix:`, `chore:`, `docs:`), except slice and review commits, which use `<feature>: slice N - <title>` and `<feature>: review fixes`
+- Never commit a red Gate or a partial state, and never merge to main before the review and the user's yes. Never amend, force push, or reset unless the user asks
+- Review defects: fix `critical` and `warning` ones through `dream-implementer` without asking, re-run the Gate and the review, and commit `<feature>: review fixes`; after 2 rounds present what is left by severity. Open defects go in the merge summary
 - When the Gate and review are green, present the merge summary and wait for an explicit yes; then squash-merge to main and delete the branch. On no, keep the branch
 
 ## Models
 
-No agent pins a model: every agent uses the session's model and subagents inherit it. `/dream-init` lets the user pin one: `dream-general` runs as the main session, so its model is `"model"` in `.claude/settings.json` (or `/model`); each subagent takes a `model:` line in its frontmatter in `.claude/agents/`:
+No agent pins a model: `dream-general` uses the session's model, and subagents use Claude Code's default subagent model (normally the session's). `/dream-init` lets the user pin one per agent with a `model:` line in its frontmatter in `.claude/agents/` (for `dream-general`, which runs as the main session, this sets the session's model):
 
 ```yaml
 model: sonnet   # opus, sonnet, haiku, inherit, or a full model ID

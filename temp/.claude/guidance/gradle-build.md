@@ -86,7 +86,6 @@ kotlin {
 
 - Room (only in `-data` modules that persist): add `alias(libs.plugins.ksp)` and `alias(libs.plugins.room)`, then
   `dependencies { listOf("kspAndroid", "kspIosArm64", "kspIosSimulatorArm64").forEach { add(it, libs.androidx.room.compiler) } }` and `room { schemaDirectory("$projectDir/schemas") }`. Commit `schemas/`.
-- The Koin compiler plugin needs no per-module id under Gradle.
 - Compose resources (`core-strings`): `compose.resources { packageOfResClass = "com.dream.template.shared.core.strings"; publicResClass = true }` and `androidResources { enable = true }` in the `android {}` block.
 
 ## Platform scope rules
@@ -140,7 +139,7 @@ export {
 ## Android app
 
 - `androidApp/build.gradle.kts` (`dream.android.app`), `src/main/AndroidManifest.xml`, `src/main/kotlin/com/dream/template/android/MainActivity.kt`, `src/main/res/`. Namespace `com.dream.template.android`; `applicationId` in `defaultConfig`.
-- APK: `androidApp/build/outputs/apk/debug/androidApp-debug.apk`. Install/launch: `adb install -r <apk>` then `adb shell am start -n com.dream.template.android/.MainActivity`.
+- APK: `androidApp/build/outputs/apk/debug/androidApp-debug.apk`. Install/launch: `adb install -r <apk>` then `adb shell monkey -p <applicationId> -c android.intent.category.LAUNCHER 1` (`applicationId` can differ from the namespace).
 
 ## Versions and known caveats
 

@@ -100,13 +100,15 @@ data class SampleDetailRoute(val id: String) : NavKey
 
 **Navigator** (in `shared/navigation`):
 ```kotlin
-class Navigator {
-    private val _backStack = mutableStateListOf<NavKey>(SampleListRoute)
-    val backStack: List<NavKey> = _backStack
+class Navigator(startDestination: NavKey) {
+    val backStack: SnapshotStateList<NavKey> = mutableStateListOf(startDestination)
 
-    fun goTo(route: NavKey) { _backStack.add(route) }
-    fun goBack() { if (_backStack.size > 1) _backStack.removeLast() }
+    fun goTo(destination: NavKey) { backStack.add(destination) }
+    fun goBack() { if (backStack.size > 1) backStack.removeLastOrNull() }
 }
+
+// shared/umbrella-ui UiModule.kt
+val navigatorModule = module { single { Navigator(startDestination = SampleListRoute) } }
 ```
 
 **NavDisplay** (in `shared/navigation` or app shell):

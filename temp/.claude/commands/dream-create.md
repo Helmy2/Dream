@@ -1,6 +1,7 @@
 ---
 description: "Create a Dream MVP project"
 argument-hint: "<product request>"
+disable-model-invocation: true
 ---
 
 Use Dream's feature flow to build an MVP from the user's product request in this project.
@@ -9,7 +10,6 @@ Treat `$ARGUMENTS` as the product request. Do not ask the user for spec files; d
 
 Read:
 - `.claude/guidance/new-feature-checklist.md` (including "First Feature")
-- `AGENTS.md`
 - relevant `.claude/best-practices/*.md`
 
 Then:

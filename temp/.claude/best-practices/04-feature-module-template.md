@@ -173,4 +173,4 @@ Registration steps for a new feature:
    }
    ```
 3. Import and add `<name>UiModule` to the `modules(...)` call in `UiModule.kt`
-4. Verify with `./gradlew :shared:umbrella-ui:testAndroidHostTest` — the DI graph test confirms all registrations resolve without eager instantiation
+4. Run `./gradlew :shared:umbrella-core:testAndroidHostTest`; its `CoreModuleTest` only checks that `coreModule()` resolves `TimeProvider`, so it does not cover feature registrations (umbrella-ui has no tests)

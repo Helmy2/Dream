@@ -10,7 +10,7 @@ Best practice:
 
 - put Swift tests in `iosApp/test/*.swift`; that folder belongs to the `appTests` target. `KotlinInteropTests.swift` guards the Swift export path itself (sealed `.sealedType()` switch, native enum, `object.shared`); keep it
 - use `@testable import app` (the app's Swift module name is `app`, not `iosApp`), plus `import SharedCoreDomain` or a feature module when the test touches Kotlin types
-- run with `xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=iPhone 17 Pro' CODE_SIGNING_ALLOWED=NO` (or `-destination "id=<simulator-udid>"`); this also builds the app and runs the Build Kotlin phase, so no separate Gradle step is needed
+- run with `xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=<iPhone>' CODE_SIGNING_ALLOWED=NO` (pick `<iPhone>` from `xcrun simctl list devices available`, or `-destination "id=<simulator-udid>"`); this also builds the app and runs the Build Kotlin phase, so no separate Gradle step is needed
 - `./gradlew iosSimulatorArm64Test` runs only Kotlin tests, never Swift tests; cover shared logic there
 - do not add a second target carrying the Build Kotlin phase
 

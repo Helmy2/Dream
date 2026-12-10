@@ -1,6 +1,6 @@
 # Dream Best Practices
 
-Dream's architecture rules. Every agent loads this file; it holds each rule in one line with an ID, and the number in brackets after a heading is the file with the full rule, rationale, and examples. Load a full file only for the layers the task touches.
+Dream's architecture rules. Every agent loads this file; it holds the key rules, one line each with an ID, and the number in brackets after a heading is the file with the full rule, rationale, and examples. Load a full file only for the layers the task touches.
 
 When a rule changes, edit its file and its line here together.
 
@@ -63,12 +63,12 @@ When a rule changes, edit its file and its line here together.
 
 ## Dependency Rules [03]
 
-- [dep-1] `feature/x-domain` depends only on `shared/core-domain`
-- [dep-2] `feature:x:data` depends on its own `domain` + shared runtime
-- [dep-3] `feature:x:api` depends only on shared navigation (NavKey)
-- [dep-4] `feature:x:impl` depends on its own `api`, `domain`, shared presentation, design system
-- [dep-5] No module outside a feature depends on `feature:x:impl`
-- [dep-6] Other features navigate via `feature:x:api` only
+- [dep-1] `:feature:x-domain` depends only on `shared/core-domain`
+- [dep-2] `:feature:x-data` depends on its own `domain` + shared runtime
+- [dep-3] `:feature:x-api` depends only on shared navigation (NavKey)
+- [dep-4] `:feature:x-impl` depends on its own `api`, `domain`, shared presentation, design system
+- [dep-5] No module outside a feature depends on `:feature:x-impl`
+- [dep-6] Other features navigate via `:feature:x-api` only
 - [dep-7] Aggregator exception: dashboard may depend on other features' `domain` only, never `impl`
 - [dep-8] Cross-feature data coupling is an exception, not standard
 
@@ -122,13 +122,13 @@ When a rule changes, edit its file and its line here together.
 
 ## Dependency Injection [15]
 
-- [di-1] `startKoin` only from top-level app init (Android: `Application.onCreate()`)
+- [di-1] Start Koin only through the guarded `initKoin`, called once from the host app (the starter calls it in `MainActivity.onCreate`)
 - [di-2] Koin compiler plugin DSL — no `@KoinViewModel`, `@Module`, `@ComponentScan`
 - [di-3] `viewModel<T>()` syntax — not `viewModel { }` lambda (unsupported by compiler plugin)
 - [di-4] `factory { }` for stateless helpers (mappers), `single { }` for repositories
 - [di-5] Feature `impl` Koin modules install Navigation 3 entry providers
 - [di-6] `shared/umbrella-ui` aggregates all feature Koin modules before `NavDisplay` renders
-- [di-7] Verify DI graph: `./gradlew :shared:umbrella-ui:testAndroidHostTest`
+- [di-7] Verify DI resolution: `./gradlew :shared:umbrella-core:testAndroidHostTest` (`CoreModuleTest` checks that `coreModule()` resolves `TimeProvider`)
 
 ## Composition Root [16]
 
@@ -147,8 +147,8 @@ When a rule changes, edit its file and its line here together.
 
 ## iOS Project Structure [26]
 
-- [ios-1] Native SwiftUI: group by feature bucket (`Sample/Views/`, `Sample/ViewModels/`)
-- [ios-2] `Core/` for bridge code and app-level dependency assembly only
+- [ios-1] Native SwiftUI: group by feature bucket (`<Feature>/Views/`, `<Feature>/ViewModels/`, `<Feature>/Bridge/`)
+- [ios-2] Each feature's bridge lives in `iosApp/src/<Feature>/Bridge/`; its Kotlin `*OrThrow` helpers and `ios<Feature>Repository()` factory live in `feature/<name>-data`; `Core/` keeps only generic bridge types such as `BridgeError`
 - [ios-3] No Compose on iOS: iOS UI is native SwiftUI only; Compose modules are Android-only
 
 ## iOS KMP Bridge [27]
@@ -170,8 +170,8 @@ When a rule changes, edit its file and its line here together.
 
 ## First Feature and Gate [34]
 
-- [arc-3] The starter has no features; the first feature replaces the placeholder home (New Feature Checklist, First Feature)
-- [arc-4] Run the Gate (Structure Checks in the New Feature Checklist, Gradle builds and tests, `xcodebuild test`, launch on both platforms) before reporting a feature complete; any failed or unrun check blocks success
+- [arch-6] The starter has no features; the first feature replaces the placeholder home (New Feature Checklist, First Feature)
+- [arch-7] Run the Gate (Structure Checks in the New Feature Checklist, Gradle builds and tests, `xcodebuild test`, launch on both platforms) before reporting a feature complete; any failed or unrun check blocks success
 
 ## Anti-Patterns
 

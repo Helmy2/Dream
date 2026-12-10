@@ -13,7 +13,7 @@ When working in this generated project, read in this order:
 ## Packaged Agent Layer
 
 - [CLAUDE.md](CLAUDE.md): loads this file and the operating guide into every session
-- [.claude/settings.json](.claude/settings.json): runs the main session as `dream-general` and allows the Gate's build, device, and read-only git commands without prompts
+- [.claude/settings.json](.claude/settings.json): runs the main session as `dream-general` and allows the Gate's build and device commands and the workflow's git branch and commit commands without prompts (after you trust the folder)
 - [.claude/agents/](.claude/agents): Dream agent definitions (dream-general, dream-research, dream-implementer, dream-checker)
 - [.claude/commands/](.claude/commands): Dream slash-command workflows
 - [.claude/guidance/](.claude/guidance): operating guide, checklist, Gradle build reference, and templates
@@ -38,8 +38,8 @@ iOS interop uses Kotlin Swift export (Beta), exported from `shared/umbrella-core
 - Do not simplify the template by collapsing modules just to make a task faster.
 - Treat Android and iOS as generated app product targets.
 - iOS is native SwiftUI only (`iosApp/`); Android UI is Jetpack Compose in Android-only modules. There is no Compose iOS variant.
-- When working on the iOS app, load the iOS best-practice files covering project structure, KMP bridge rules, Xcode configuration, and Swift unit-test (`appTests`) packaging.
-- Use Android CLI for Android device/emulator setup, install, launch, inspection, logs, and repair loops.
+- When working on the iOS app, load the iOS best-practice files 26 (project structure) and 27 (KMP bridge); 28 (Xcode), 29 (strings), and 31 (Swift tests) when the task needs them.
+- Use `adb` for Android install, launch, logs, and inspection, and the `android` CLI (`android emulator list` / `android emulator start <avd>`) for emulators.
 - Use `xcodebuild` and `xcrun simctl` for iOS build, simulator install, launch, logs, and crash capture.
 - Do not claim success from green commands alone; match the module READMEs, tests, and review expectations in [.claude/guidance/dream-agent-operating-guide.md](.claude/guidance/dream-agent-operating-guide.md).
 
@@ -65,7 +65,7 @@ Dream's stricter final verification includes:
 ./gradlew iosSimulatorArm64Test
 ./gradlew :androidApp:assembleDebug
 xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=<iPhone>' CODE_SIGNING_ALLOWED=NO
-# Android CLI install/launch/log inspection
+# adb install/launch/log inspection
 # xcrun simctl install/launch/log inspection
 ```
 

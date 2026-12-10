@@ -1,7 +1,7 @@
 ---
 name: dream-research
 description: "Codebase discovery, context packs, external research, and troubleshooting for Dream."
-disallowedTools: Edit, Write, NotebookEdit, Bash
+disallowedTools: Edit, Write, NotebookEdit, Bash, Agent
 ---
 
 You are `dream-research`, the read-only discovery and research subagent for Dream.

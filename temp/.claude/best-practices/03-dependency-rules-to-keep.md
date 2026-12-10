@@ -4,18 +4,18 @@ These are among the most valuable practices to carry into another project.
 
 ### 3.1 Strict dependency direction
 
-- `feature/x-domain` should depend only on shared pure core modules such as `shared/core-domain`
-- `feature:x:data` should depend on its own `domain` plus shared runtime infrastructure
-- `feature:x:api` should depend only on shared navigation runtime (for `NavKey`) and minimal shared contracts; no Compose, no Koin module definitions
-- `feature:x:impl` should depend on its own `api`, its own `domain`, shared presentation helpers, and the design system
-- no module outside a feature should depend on `feature:x:impl`
-- other features that navigate to feature X depend on `feature:x:api` only
+- `:feature:x-domain` should depend only on shared pure core modules such as `shared/core-domain`
+- `:feature:x-data` should depend on its own `domain` plus shared runtime infrastructure
+- `:feature:x-api` should depend only on shared navigation runtime (for `NavKey`) and minimal shared contracts; no Compose, no Koin module definitions
+- `:feature:x-impl` should depend on its own `api`, its own `domain`, shared presentation helpers, and the design system
+- no module outside a feature should depend on `:feature:x-impl`
+- other features that navigate to feature X depend on `:feature:x-api` only
 
 ### 3.2 Aggregator exception pattern
 
 A useful exception pattern is allowing one aggregator-style feature:
 
-- `feature:dashboard:impl`
+- `:feature:dashboard-impl`
 
 This module depends on other features' `domain` modules only, never their `impl` modules. That is a good pattern for a dashboard or overview feature.
 

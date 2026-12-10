@@ -115,7 +115,7 @@ Non-negotiable rules:
 
 ```mermaid
 flowchart TD
-    Presentation[feature/name-presentation] --> Domain[feature/name-domain]
+    Presentation[feature/name-impl] --> Domain[feature/name-domain]
     Data[feature/name-data] --> Domain
     Presentation --> SharedPresentation[shared/core-presentation]
     Presentation --> Strings[shared/core-strings]
@@ -222,10 +222,10 @@ flowchart TD
         Android[androidApp MainActivity] --> InitUI[shared/umbrella-ui initKoin]
     end
     subgraph iOS Native Flow
-        IOSS[iosApp SwiftUI] --> InitNative[Native Swift initKoin]
+        IOSS[iosApp SwiftUI view] --> Bridge[iosApp/src/Feature/Bridge]
+        Bridge --> Factory["iosFeatureRepository() in feature/name-data, no Koin"]
     end
     InitUI --> Guard[one-time startup guard]
-    InitNative --> Guard
     Guard --> Modules[Koin modules]
     Modules --> Core[shared/umbrella-core data/domain]
     Modules --> UI[feature impl Koin modules]
@@ -261,13 +261,12 @@ Dream treats verification as a ladder, not a single build command.
 
 ```mermaid
 flowchart TD
-    Structure[Structure Checks, agent-run] --> Tests[./gradlew testAndroidHostTest + iosSimulatorArm64Test]
-    Tests --> AndroidBuild[./gradlew :androidApp:assembleDebug]
-    AndroidBuild --> AndroidRuntime[Android CLI install/launch/log inspection]
-    AndroidRuntime --> IOSBuild[xcodebuild test -scheme iosApp]
-    IOSBuild --> IOSRuntime[xcrun simctl install/launch/log inspection]
-    IOSRuntime --> Inspect[maestro hierarchy element tree + screenshot on failure]
-    Inspect --> Report[status per check, in chat]
+    Structure[Structure Checks, agent-run] --> Gradle[./gradlew assemble, testAndroidHostTest, iosSimulatorArm64Test, :androidApp:assembleDebug]
+    Gradle --> IOSBuild[xcodebuild test -scheme iosApp]
+    IOSBuild --> AndroidRuntime[adb install/launch/log inspection, android CLI for emulators]
+    AndroidRuntime --> IOSRuntime[xcrun simctl install/launch/log inspection]
+    IOSRuntime --> Maestro[Maestro flows, maestro hierarchy + screenshot on failure]
+    Maestro --> Report[status per check, in chat]
 ```
 
 Run from `temp/` or from a generated copy:

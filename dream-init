@@ -37,7 +37,7 @@ error() { printf "${RED}%s${NC}\n" "$*"; }
 # Escape a string for literal use in a sed pattern (BRE).
 # ──────────────────────────────────────────────
 escape_sed_pattern() {
-    printf '%s\n' "$1" | sed 's/[.[\*^$\/&+?(){}|#-]/\\&/g'
+    printf '%s\n' "$1" | sed 's|[].[*^$/\]|\\&|g'
 }
 
 # ──────────────────────────────────────────────
@@ -50,7 +50,7 @@ escape_sed_replacement() {
 # ──────────────────────────────────────────────
 # Locate the template directory
 # ──────────────────────────────────────────────
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 TEMPLATE_DIR="$SCRIPT_DIR/temp"
 
 if [ ! -d "$TEMPLATE_DIR" ]; then
@@ -74,6 +74,21 @@ while true; do
         error "Destination cannot be empty."
         continue
     fi
+    # Resolve the real path (parent must exist) so the overwrite guard below is reliable.
+    if [ -d "$DEST" ]; then
+        REAL_DEST="$(cd "$DEST" && pwd -P)"
+    elif DEST_PARENT="$(cd "$(dirname "$DEST")" 2>/dev/null && pwd -P)"; then
+        REAL_DEST="${DEST_PARENT%/}/$(basename "$DEST")"
+    else
+        error "Parent directory does not exist: $(dirname "$DEST")"
+        continue
+    fi
+    R="${REAL_DEST%/}/"
+    if [[ "$R" == "$SCRIPT_DIR/"* || "$SCRIPT_DIR/" == "$R"* || "$TEMPLATE_DIR/" == "$R"* ]]; then
+        error "Destination overlaps the Dream repo or template ($REAL_DEST). Choose another path."
+        continue
+    fi
+    DEST="$REAL_DEST"
     if [ -e "$DEST" ]; then
         warn "Already exists: $DEST"
         read -r -p "$(info "Overwrite? (y/N): ")" CONFIRM
@@ -94,8 +109,16 @@ if [[ ! "$PROJECT_NAME" =~ ^[a-zA-Z_][a-zA-Z0-9_-]*$ ]]; then
 fi
 
 DEFAULT_DISPLAY_NAME="$PROJECT_NAME"
-read -r -p "$(info "App display name [${DEFAULT_DISPLAY_NAME}]: ")" DISPLAY_NAME
-DISPLAY_NAME="${DISPLAY_NAME:-$DEFAULT_DISPLAY_NAME}"
+while true; do
+    read -r -p "$(info "App display name [${DEFAULT_DISPLAY_NAME}]: ")" DISPLAY_NAME
+    DISPLAY_NAME="${DISPLAY_NAME:-$DEFAULT_DISPLAY_NAME}"
+    # Written unescaped into XML and plists, so reject XML/shell-special characters.
+    if [[ "$DISPLAY_NAME" == *[\'\"\&\<\>\\]* ]]; then
+        error "Display name cannot contain any of: ' \" & < > \\"
+        continue
+    fi
+    break
+done
 
 DEFAULT_PACKAGE="com.$(echo "$PROJECT_NAME" | tr '[:upper:]' '[:lower:]' | tr '-' '_')"
 read -r -p "$(info "Package root [${DEFAULT_PACKAGE}]: ")" PACKAGE_ROOT
@@ -133,8 +156,8 @@ ESCAPED_OLD_PROJ="$(escape_sed_pattern "DreamKmpBase")"
 ESCAPED_NEW_PROJ="$(escape_sed_replacement "$PROJECT_NAME")"
 ESCAPED_OLD_DISP="$(escape_sed_pattern "Dream Template")"
 ESCAPED_NEW_DISP="$(escape_sed_replacement "$DISPLAY_NAME")"
-ESCAPED_OLD_SAMP="$(escape_sed_pattern "Dream MVP Builder")"
-ESCAPED_NEW_SAMP="$(escape_sed_replacement "$DISPLAY_NAME")"
+ESCAPED_OLD_PKG_PATH="$(escape_sed_pattern "com/dream/template")"
+ESCAPED_NEW_PKG_PATH="$(escape_sed_replacement "$PACKAGE_PATH")"
 
 # ──────────────────────────────────────────────
 # Step 1: Copy
@@ -173,14 +196,14 @@ sed_replace() {
 info "  Package root: com.dream.template -> ${PACKAGE_ROOT}"
 sed_replace "$ESCAPED_OLD_PKG" "$ESCAPED_NEW_PKG"
 
+info "  Package path: com/dream/template -> ${PACKAGE_PATH}"
+sed_replace "$ESCAPED_OLD_PKG_PATH" "$ESCAPED_NEW_PKG_PATH"
+
 info "  Project name: DreamKmpBase -> ${PROJECT_NAME}"
 sed_replace "$ESCAPED_OLD_PROJ" "$ESCAPED_NEW_PROJ"
 
 info "  Display name: Dream Template -> ${DISPLAY_NAME}"
 sed_replace "$ESCAPED_OLD_DISP" "$ESCAPED_NEW_DISP"
-
-info "  Sample title: Dream MVP Builder -> ${DISPLAY_NAME}"
-sed_replace "$ESCAPED_OLD_SAMP" "$ESCAPED_NEW_SAMP"
 
 # Apply the Android application ID (namespace stays tied to the Kotlin package).
 if [ "$ANDROID_APP_ID" != "${PACKAGE_ROOT}.android" ]; then
@@ -296,11 +319,6 @@ check_install() {
     fi
 }
 
-# mobilecli
-check_install "mobilecli" \
-    "command -v mobilecli" \
-    "npm install -g @mobilenext/mobilecli" || true
-
 # Maestro
 check_install "maestro" \
     "command -v maestro" \
@@ -340,6 +358,7 @@ check() {
 }
 
 check "com.dream.template" "com\.dream\.template"
+check "com/dream/template" "com/dream/template"
 check "DreamKmpBase" "DreamKmpBase"
 check "Dream Template" "Dream Template"
 

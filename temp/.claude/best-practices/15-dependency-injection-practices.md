@@ -9,11 +9,11 @@ Dream-generated modules should use the Koin compiler plugin with Koin DSL regist
 Best practice:
 
 - call `startKoin` only from top-level app initialization paths
-- on Android, initialize Koin in a custom `Application.onCreate()`, not in `MainActivity.onCreate()` — this ensures DI is available before any Activity, Service, or BroadcastReceiver starts
+- call the guarded `initKoin` once from the host (the starter does it in `MainActivity.onCreate`); its `if (hasStartedKoin) return` guard makes repeated calls harmless
 - expose a shared guarded startup helper for host apps so repeated Android, iOS, preview, or test entry points do not accidentally start Koin twice
 - let modules contribute registrations, but do not let features bootstrap DI themselves
 
-Rationale for `Application` over `Activity`: navigation graph resolution, Koin ViewModel injection, and early-lifecycle hooks all depend on the Koin container being available before the first Activity's `onCreate`. Starting Koin in an Activity causes non-deterministic failures when navigation is resolved during Activity construction or when a custom `ContentProvider` (e.g., WorkManager init) needs DI before the Activity exists.
+Move the call to a custom `Application.onCreate()` only if a Service, BroadcastReceiver, or `ContentProvider` (e.g., WorkManager init) needs DI before the first Activity starts.
 
 ### 15.2 Split DI by layer and platform
 
@@ -57,17 +57,13 @@ Best practice:
 
 > **See also:** [22. Navigation Practices](22-navigation-practices.md) for the full Navigation 3 architecture and [4.6 Feature DI Module boilerplate](04-feature-module-template.md) for the Koin module template.
 
-### 15.6 iOS bridge injection is explicit
+### 15.6 iOS gets dependencies without Koin
 
-`initializeKoin(...)` accepts Swift-provided implementations such as:
-
-- encryptor
-- location provider
-- notification provider
+iOS never starts Koin. Each feature's `-data` module exposes an `ios<Feature>Repository()` factory (`src/iosMain/kotlin`) that builds the repository and its dependencies; the SwiftUI bridge calls it (see [27](27-ios-kmp-bridge-practices.md)).
 
 Best practice:
 
-- inject platform services through shared interfaces instead of reaching across boundaries directly
+- pass platform services (encryptor, location, notifications) into the factory through shared interfaces instead of reaching across boundaries directly
 
 ### 15.7 Koin compiler plugin setup reference
 
@@ -103,7 +99,7 @@ val featureModule = module {
     single<FeatureRepository> { FeatureRepositoryImpl(get(), get()) }
 
     // ViewModel (lifecycle-backed)
-    viewModel { FeatureViewModel(get(), get()) }
+    viewModel<FeatureViewModel> { FeatureViewModel(get(), get()) }
 
     // PresentationMapper (factory — new instance per injection)
     factory { FeaturePresentationMapper(get()) }
@@ -127,11 +123,11 @@ val UiModule = module {
 
 Best practice:
 
-- use `viewModel { }` for ViewModels (provides lifecycle-aware scoping)
+- use `viewModel<T> { }` for ViewModels (lifecycle-aware scoping; the bare `viewModel { }` lambda is unsupported by the compiler plugin, [di-3])
 - use `factory { }` for stateless helpers like mappers (new instance per injection)
 - use `single { }` for repositories and shared services (one instance per app)
 - import from `org.koin.plugin.module.dsl.*` for compile-safe registrations
 - do not use `@KoinViewModel`, `@Module`, `@ComponentScan`, or `@ComponentWithoutAnnotation` unless the user explicitly requests annotation style
-- verify DI graph resolves with `./gradlew :shared:umbrella-ui:testAndroidHostTest`
+- run `./gradlew :shared:umbrella-core:testAndroidHostTest`; `CoreModuleTest` checks that `coreModule()` resolves `TimeProvider` (umbrella-ui has no tests, so feature registrations are not covered by it)
 
 > **Reference:** [Koin KMP documentation](https://insert-koin.io/docs/reference/koin-mp/kmp/)
