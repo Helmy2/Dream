@@ -1,6 +1,6 @@
 ---
-description: Initialize a Dream project (git, Android SDK, tooling check)
-agent: dream-general
+description: "Initialize a Dream project (git, Android SDK, tooling check)"
+argument-hint: "[app or package hints]"
 ---
 
 Initialize the project environment for Dream development. Run this once after copying the template.
@@ -58,11 +58,11 @@ Treat `$ARGUMENTS` as optional override hints (e.g., app name, package name).
     | Models                   | current session model / custom |
     ```
 
-7. **Model configuration** — Ask the user which models Dream should use. Use the `question` tool with these two options, recommended first:
-   - **Current model (recommended, default)**: every agent uses the model selected in this session. Write nothing to `opencode.json`; subagents without a pinned model inherit the model of the agent that called them.
-   - **Custom**: ask for a model per agent, and use `opencode models` to list valid IDs
-   - Only for custom: write the choice to `.opencode/opencode.json` under the `agent` key, and confirm every model ID exists in `opencode models` first
-   - Never overwrite an existing `agent` block without showing it to the user and getting a yes
+7. **Model configuration** — Ask the user which models Dream should use. Use the `AskUserQuestion` tool with these two options, recommended first:
+   - **Current model (recommended, default)**: every agent uses the model selected in this session. Write nothing; subagents without a `model:` line inherit the session's model.
+   - **Custom**: ask for a model per agent: an alias (`opus`, `sonnet`, `haiku`) or a full model ID
+   - Only for custom: write `dream-general`'s model as `"model"` in `.claude/settings.json` and each subagent's as a `model:` line in its frontmatter in `.claude/agents/`
+   - Never overwrite an existing model setting without showing it to the user and getting a yes
    - Report "models: current session model" or "models: custom" in the readiness table
    - If the chosen model has no image input, warn that `dream-checker` cannot read screenshots; it must rely on the `maestro hierarchy` element tree and crash logs, and the report must say which visual checks were not run
 

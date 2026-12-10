@@ -4,7 +4,7 @@ Dream uses Maestro for black-box smoke validation after a platform build install
 
 Smoke files are feature-owned. During feature generation, create or update flows under `maestro/features/<feature-name>/` with checks that match the plan's acceptance lines and the impl module's README.
 
-Use `.opencode/guidance/templates/maestro-smoke-checklist-template.md` when replacing the placeholders.
+Use `.claude/guidance/templates/maestro-smoke-checklist-template.md` when replacing the placeholders.
 
 Required structure:
 
@@ -48,7 +48,7 @@ If Maestro `launchApp` fails on a physical Android device but `adb install` and 
 
 If iOS simulator keyboard behavior makes a flow unreliable, use the `pressKey: Enter` fallback for single-line fields and verify the completed user outcome rather than the keyboard state itself.
 
-App IDs: Android `com.dream.template.android`, iOS `com.dream.template.ios`. Build the apps with `./gradlew :androidApp:assembleDebug` and `xcodebuild build -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO` (see `.opencode/guidance/gradle-build.md` for the artifact paths).
+App IDs: Android `com.dream.template.android`, iOS `com.dream.template.ios`. Build the apps with `./gradlew :androidApp:assembleDebug` and `xcodebuild build -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO` (see `.claude/guidance/gradle-build.md` for the artifact paths).
 
 Recommended use:
 

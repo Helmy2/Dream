@@ -6,11 +6,11 @@ The starter has no feature modules. Features are built from the architecture rul
 
 - The starter ships a placeholder home screen: `HomeRoute` and `placeholderHomeModule` in `shared/umbrella-ui` on Android, and an empty state in `ContentView.swift` on iOS.
 - The first real feature replaces the placeholder: point `navigatorModule` at the feature's route, add the feature's Koin modules to `initKoin`, delete `PlaceholderHome.kt`, and remove the `placeholder_*` strings on both platforms.
-- The "First Feature" section of `.opencode/guidance/new-feature-checklist.md` lists every step.
+- The "First Feature" section of `.claude/guidance/new-feature-checklist.md` lists every step.
 
 ### 34.2 Finish with the Gate
 
-- Before reporting a feature complete, the agent runs the Gate itself (there is no check script): the Structure Checks in `.opencode/guidance/new-feature-checklist.md`, then the Gradle builds and tests, `xcodebuild test`, and install and launch on both platforms.
+- Before reporting a feature complete, the agent runs the Gate itself (there is no check script): the Structure Checks in `.claude/guidance/new-feature-checklist.md`, then the Gradle builds and tests, `xcodebuild test`, and install and launch on both platforms.
 - The Structure Checks cover module structure, module READMEs, layer rules, Koin wiring, tests per layer, strings, iOS files, and Maestro flows; each is reported by its ID.
 - A failed check blocks success. A check that could not run is reported as `not run` or `blocked by environment`, never as passed.
 - Focused module tests are for iteration only; they are not a verification result.

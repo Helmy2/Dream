@@ -67,7 +67,7 @@ Detail-screen rendered-row assertion examples:
 
 ## Deep UI Inspection
 
-After Maestro flows complete, validate the rendered UI against the impl module's README (commands: "Acceptance Check" in `.opencode/agents/dream-checker.md`):
+After Maestro flows complete, validate the rendered UI against the impl module's README (commands: "Acceptance Check" in `.claude/agents/dream-checker.md`):
 
 - [ ] Capture a screenshot of the current screen state.
 - [ ] Run `maestro hierarchy` to inspect the element tree and accessibility labels.

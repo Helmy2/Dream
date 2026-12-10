@@ -1,6 +1,6 @@
 ---
-description: Generate or update a Dream feature
-agent: dream-general
+description: "Generate or update a Dream feature"
+argument-hint: "<feature request>"
 ---
 
 Use Dream's feature flow to add or update a feature in the current project.
@@ -8,12 +8,12 @@ Use Dream's feature flow to add or update a feature in the current project.
 Treat `$ARGUMENTS` as the feature request.
 
 Read:
-- `.opencode/guidance/new-feature-checklist.md`
-- relevant `.opencode/best-practices/*.md`
+- `.claude/guidance/new-feature-checklist.md`
+- relevant `.claude/best-practices/*.md`
 - `specs/decisions.yaml`
 - the `README.md` of every module the feature will touch
 
-Then run the **Feature Flow** in `.opencode/agents/dream-general.md`:
+Then run the **Feature Flow** in `.claude/agents/dream-general.md`:
 
 1. **Plan in the chat**: goal, modules, screens with states, storage and time behavior, dependencies, and slices with acceptance lines. Ask **questions? edits? confirm? deny?** No code and no files until the user confirms.
 2. **Branch** `dream/feature/<feature-name>` from main. Check first that `git status` works and the Android SDK is found (`ANDROID_HOME` or `local.properties`); report a precise blocker otherwise.

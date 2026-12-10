@@ -8,7 +8,7 @@ Optimize for correct code and future repairability, not just speed.
 
 | Agent | Mode | Edits | Owns |
 |---|---|---|---|
-| `dream-general` | primary | `specs/decisions.yaml` only | Picks the flow, plans in the chat, delegates, runs the slice loop, commits, reports |
+| `dream-general` | main session | `specs/decisions.yaml` only | Picks the flow, plans in the chat, delegates, runs the slice loop, commits, reports |
 | `dream-research` | subagent | no | Codebase discovery and context packs (quick / deep), external docs and error research (external) |
 | `dream-implementer` | subagent | yes | All code: domain, data, api, wiring, Compose (`-impl`), SwiftUI (`iosApp`), tests, module READMEs. Optional `platform: android \| ios \| both` |
 | `dream-checker` | subagent | no | The Gate (structure checks, builds, tests, install and launch, Maestro, screenshots) and, in review mode, the code review |
@@ -29,7 +29,7 @@ The plan is `dream-general`'s own: presented and confirmed in the conversation, 
 | Fix | `/dream-fix` | size it → (normal: plan in chat, confirm, branch) → diagnose → implement → targeted checks (+ Gate for normal) → commit → merge on approval |
 | Check | `/dream-check` | Gate and review over the project (or `e2e` / `review` only) → repair on a branch on approval |
 
-Details: "Feature Flow" in `.opencode/agents/dream-general.md` and `.opencode/commands/dream-fix.md`.
+Details: "Feature Flow" in `.claude/agents/dream-general.md` and `.claude/commands/dream-fix.md`.
 
 ## Rules Every Agent Keeps
 
@@ -42,19 +42,19 @@ Details: "Feature Flow" in `.opencode/agents/dream-general.md` and `.opencode/co
 - Do not collapse the modular template; replace the placeholder home when the first real feature lands (`new-feature-checklist.md`, First Feature)
 - Never report success until the Gate is green or a blocker is stated precisely
 
-The architecture rules, each with an ID, are in `.opencode/best-practices/README.md`.
+The architecture rules, each with an ID, are in `.claude/best-practices/README.md`.
 
 ## Context Loading
 
-Every agent loads its own file and `.opencode/best-practices/README.md` (every rule in one line, plus the file list). Then only the best-practice files for the layers it touches. `dream-general` reads shared files once and passes the relevant content (plan, slice, READMEs, failures) in each subagent's brief, not the whole conversation. Each repair round is a fresh subagent call; its state travels in the brief.
+Every agent loads its own file and `.claude/best-practices/README.md` (every rule in one line, plus the file list). Then only the best-practice files for the layers it touches. `dream-general` reads shared files once and passes the relevant content (plan, slice, READMEs, failures) in each subagent's brief, not the whole conversation. Each repair round is a fresh subagent call; its state travels in the brief.
 
 ## Module READMEs
 
-Every module (and `iosApp`) has a `README.md` with `## Contents` (what is in it) and `## Uses` (what it depends on), per `.opencode/guidance/templates/module-readme-template.md`. A feature module's README is written or updated before its code for each slice, and must match the code when the slice is done. Changes to things an earlier slice defined go under `## Changes` with the reason.
+Every module (and `iosApp`) has a `README.md` with `## Contents` (what is in it) and `## Uses` (what it depends on), per `.claude/guidance/templates/module-readme-template.md`. A feature module's README is written or updated before its code for each slice, and must match the code when the slice is done. Changes to things an earlier slice defined go under `## Changes` with the reason.
 
 ## Gate
 
-A slice, fix, or feature is green only when the Gate passes: the Structure Checks in `new-feature-checklist.md`, the Gradle builds and tests, `xcodebuild test`, and, when UI changed, install and launch on both platforms with log inspection. `dream-checker` runs it; the commands are in `.opencode/agents/dream-checker.md`.
+A slice, fix, or feature is green only when the Gate passes: the Structure Checks in `new-feature-checklist.md`, the Gradle builds and tests, `xcodebuild test`, and, when UI changed, install and launch on both platforms with log inspection. `dream-checker` runs it; the commands are in `.claude/agents/dream-checker.md`.
 
 **Status buckets**: `passed`, `blocked by environment`, `not run`, `not applicable`. Green commands alone are not enough: the code must also match its READMEs and the confirmed plan.
 
@@ -69,14 +69,14 @@ A slice, fix, or feature is green only when the Gate passes: the Structure Check
 
 ## Models
 
-No agent pins a model: every agent uses the session's model and subagents inherit it. `/dream-init` lets the user pin a model per agent in `opencode.json`:
+No agent pins a model: every agent uses the session's model and subagents inherit it. `/dream-init` lets the user pin one: `dream-general` runs as the main session, so its model is `"model"` in `.claude/settings.json` (or `/model`); each subagent takes a `model:` line in its frontmatter in `.claude/agents/`:
 
-```json
-{ "agent": { "dream-general": { "model": "<provider>/<model>" } } }
+```yaml
+model: sonnet   # opus, sonnet, haiku, inherit, or a full model ID
 ```
 
-Agents that read screenshots (`dream-general`, `dream-checker`, and `dream-implementer` for UI work) need image input. Without it, use the `maestro hierarchy` element tree and crash logs and report visual checks as `not run`. `opencode models` lists the available models.
+Agents that read screenshots (`dream-general`, `dream-checker`, and `dream-implementer` for UI work) need image input. Without it, use the `maestro hierarchy` element tree and crash logs and report visual checks as `not run`.
 
 ## Stop Conditions
 
-The flow stops when the work is implemented and the Gate is green, a real blocker is reported, a repair limit is hit ("Repair Limits" in `.opencode/agents/dream-general.md`), or the user changes the task.
+The flow stops when the work is implemented and the Gate is green, a real blocker is reported, a repair limit is hit ("Repair Limits" in `.claude/agents/dream-general.md`), or the user changes the task.

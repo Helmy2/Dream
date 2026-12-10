@@ -1,6 +1,6 @@
 # Dream Onboarding
 
-Dream is a local-first AI production-app builder for Kotlin Multiplatform apps. It packages a reusable starter project, OpenCode agents, architecture guidance, verification rules, and smoke-test scaffolding so a natural-language product request can become a modular Android and iOS app.
+Dream is a local-first AI production-app builder for Kotlin Multiplatform apps. It packages a reusable starter project, Claude Code agents, architecture guidance, verification rules, and smoke-test scaffolding so a natural-language product request can become a modular Android and iOS app.
 
 Use this document when you are new to the repository and need to understand how Dream is built, how the workflow runs, and why the template is shaped this way.
 
@@ -10,7 +10,7 @@ Dream is not a single generated app. Dream is the tool and starter baseline that
 
 The repository centers on `temp/`, which is the canonical starter project copied by the initializer. Generated app work should happen in `temp/` or in a copy created from `temp/`, not in unrelated root-level surfaces.
 
-**Build system: Gradle + Kotlin Swift export.** The starter builds with Gradle (wrapper `./gradlew`, Gradle 9.9.3, Kotlin 2.5.0, AGP 9.5.3, JDK 17+). Versions live in the `gradle/libs.versions.toml` catalog, shared build settings in convention plugins under `build-logic/`, and modules are included in `settings.gradle.kts`. iOS is native SwiftUI only (`iosApp/`); Android UI is Jetpack Compose in Android-only modules. iOS reaches Kotlin through Swift export (Beta): the hand-owned `iosApp/iosApp.xcodeproj` (iOS 18) has an `app` target whose Build Kotlin phase runs `./gradlew :shared:umbrella-core:embedSwiftExportForXcode`, plus a hosted `appTests` unit-test target (Swift tests in `iosApp/test`, run via `xcodebuild test`; the Gradle test tasks run Kotlin tests only). See `temp/.opencode/guidance/gradle-build.md` for commands, layout, convention plugins, Swift export, and iOS/Android rules.
+**Build system: Gradle + Kotlin Swift export.** The starter builds with Gradle (wrapper `./gradlew`, Gradle 9.9.3, Kotlin 2.5.0, AGP 9.5.3, JDK 17+). Versions live in the `gradle/libs.versions.toml` catalog, shared build settings in convention plugins under `build-logic/`, and modules are included in `settings.gradle.kts`. iOS is native SwiftUI only (`iosApp/`); Android UI is Jetpack Compose in Android-only modules. iOS reaches Kotlin through Swift export (Beta): the hand-owned `iosApp/iosApp.xcodeproj` (iOS 18) has an `app` target whose Build Kotlin phase runs `./gradlew :shared:umbrella-core:embedSwiftExportForXcode`, plus a hosted `appTests` unit-test target (Swift tests in `iosApp/test`, run via `xcodebuild test`; the Gradle test tasks run Kotlin tests only). See `temp/.claude/guidance/gradle-build.md` for commands, layout, convention plugins, Swift export, and iOS/Android rules.
 
 ```mermaid
 flowchart TD
@@ -29,13 +29,13 @@ flowchart TD
 - `AGENTS.md`: repository-level working rules for agents and contributors.
 - `ONBOARDING.md`: this entry-level guide.
 - `temp/`: canonical Kotlin Multiplatform starter project.
-- `temp/.opencode/`: packaged OpenCode config, agents (4: dream-general, dream-research, dream-implementer, dream-checker), commands, and guidance.
-- `temp/.opencode/best-practices/`: reusable architecture rules.
+- `temp/.claude/`: packaged Claude Code settings, agents (4: dream-general, dream-research, dream-implementer, dream-checker), commands, and guidance.
+- `temp/.claude/best-practices/`: reusable architecture rules.
 - `temp/specs/`: `decisions.yaml` only. Dream writes no plan, spec, or report files.
 - `temp/maestro/`: Android and iOS smoke-flow scaffolding.
 - `temp/build-logic/`: Gradle convention plugins (`dream.kmp.library`, `dream.kmp.android`, `dream.compose`, `dream.feature.impl`, `dream.android.app`).
 - `temp/gradle/libs.versions.toml`: version catalog for libraries, plugins and SDK levels.
-- `temp/.opencode/guidance/new-feature-checklist.md`: the Structure Checks the agent runs itself as the first part of the Gate (Dream ships no check scripts).
+- `temp/.claude/guidance/new-feature-checklist.md`: the Structure Checks the agent runs itself as the first part of the Gate (Dream ships no check scripts).
 
 ```mermaid
 flowchart LR
@@ -44,14 +44,14 @@ flowchart LR
     Temp --> Apps[androidApp / iosApp]
     Temp --> Shared[shared/*]
     Temp --> Features[feature/*]
-    Temp --> Agents[.opencode agents and commands]
-    Temp --> Rules[.opencode/best-practices rules]
+    Temp --> Agents[.claude agents and commands]
+    Temp --> Rules[.claude/best-practices rules]
     Temp --> Smoke[maestro smoke flows]
 ```
 
 ## Why `temp/` Exists
 
-`temp/` is a complete starter app plus the agent layer needed to evolve it. The initializer should only copy `temp/`, rename it, apply deterministic identity rewrites, and hand the result to OpenCode. Feature generation, repair, verification, and review happen after the copy exists.
+`temp/` is a complete starter app plus the agent layer needed to evolve it. The initializer should only copy `temp/`, rename it, apply deterministic identity rewrites, and hand the result to Claude Code. Feature generation, repair, verification, and review happen after the copy exists.
 
 This keeps Dream local-first and reproducible:
 
@@ -62,7 +62,7 @@ This keeps Dream local-first and reproducible:
 
 ## Generation Workflow
 
-Dream is a development flow. It writes code, tests, module READMEs, and commits; it writes no plan, spec, or report files. Every module has a `README.md` saying what is in it and what it uses (template: `temp/.opencode/guidance/templates/module-readme-template.md`). A feature module's README is written or updated before its code, and the Structure Checks fail when a README is missing or does not name a project dependency (checks R1, R2).
+Dream is a development flow. It writes code, tests, module READMEs, and commits; it writes no plan, spec, or report files. Every module has a `README.md` saying what is in it and what it uses (template: `temp/.claude/guidance/templates/module-readme-template.md`). A feature module's README is written or updated before its code, and the Structure Checks fail when a README is missing or does not name a project dependency (checks R1, R2).
 
 ```mermaid
 sequenceDiagram
@@ -310,21 +310,21 @@ Dream runs feature work through `dream-general`. When adding or replacing a feat
 
 Check a whole project (Gate, Maestro flows, review) with `/dream-check`.
 
-Use `temp/.opencode/guidance/new-feature-checklist.md` as the operational checklist.
+Use `temp/.claude/guidance/new-feature-checklist.md` as the operational checklist.
 
 ## Placeholder And The First Feature
 
-The starter has no feature modules. `shared/umbrella-ui` provides a placeholder home screen on Android and `ContentView` shows an empty state on iOS, so the app always builds and launches. The first real feature replaces both; the "First Feature" section of `temp/.opencode/guidance/new-feature-checklist.md` lists the steps.
+The starter has no feature modules. `shared/umbrella-ui` provides a placeholder home screen on Android and `ContentView` shows an empty state on iOS, so the app always builds and launches. The first real feature replaces both; the "First Feature" section of `temp/.claude/guidance/new-feature-checklist.md` lists the steps.
 
-Finish every feature with the Gate: the Structure Checks in `temp/.opencode/guidance/new-feature-checklist.md`, then builds, tests, and launch on both platforms.
+Finish every feature with the Gate: the Structure Checks in `temp/.claude/guidance/new-feature-checklist.md`, then builds, tests, and launch on both platforms.
 
 ## Updating Dream Itself
 
 When changing Dream rather than a generated app:
 
-- update `temp/.opencode/guidance/dream-agent-operating-guide.md` if workflow, priorities, or success criteria change
-- update the agents and commands under `temp/.opencode/` when the flow changes, and the Structure Checks in `new-feature-checklist.md` when a check changes
-- update `temp/.opencode/best-practices/` when architecture rules change
+- update `temp/.claude/guidance/dream-agent-operating-guide.md` if workflow, priorities, or success criteria change
+- update the agents and commands under `temp/.claude/` when the flow changes, and the Structure Checks in `new-feature-checklist.md` when a check changes
+- update `temp/.claude/best-practices/` when architecture rules change
 - update `temp/AGENTS.md` when starter structure or validation commands change
 - keep root docs compact and link to detailed guidance rather than duplicating every rule
 
