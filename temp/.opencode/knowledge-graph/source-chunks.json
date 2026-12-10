@@ -266,8 +266,8 @@
         "startLine": 1,
         "endLine": 21
       },
-      "summary": "Defines how the first feature replaces the placeholder home and how every feature is finished with the verify-feature gate.",
-      "text": "The starter has no feature modules; features are built from the architecture rules. The first real feature replaces the placeholder home: point navigatorModule at its route, add its Koin modules to initKoin, delete PlaceholderHome.kt, and remove placeholder_* strings on both platforms. Run verify-feature.sh <feature-name> in full before reporting a feature complete: FAILED blocks success, a full run with not-run checks is INCOMPLETE (exit 1), and --quick is not a verification result. Run test-verify-feature.sh after editing the gate. Keeping placeholder content after the first feature is a defect."
+      "summary": "Defines how the first feature replaces the placeholder home and how every feature is finished with the Gate.",
+      "text": "The starter has no feature modules; features are built from the architecture rules. The first real feature replaces the placeholder home: point navigatorModule at its route, add its Koin modules to initKoin, delete PlaceholderHome.kt, and remove placeholder_* strings on both platforms. Run the Gate before reporting a feature complete: the Structure Checks in the New Feature Checklist, then builds, tests, and launch on both platforms. A failed check blocks success, and an unrun check is reported as not run, never as passed. Keeping placeholder content after the first feature is a defect."
     }
   ]
 }

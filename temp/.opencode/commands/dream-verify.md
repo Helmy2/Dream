@@ -3,52 +3,20 @@ description: Verify and repair a Dream project
 agent: dream-general
 ---
 
-Use Dream's verification and repair workflow on the current project.
+Use Dream's verify-and-repair flow on the current project.
 
 Read:
 - `.opencode/knowledge-graph/PRODUCT.md`
-- `.opencode/guidance/opencode-agent-map.md`
-- `.opencode/guidance/dream-agent-operating-guide.md`
-- `AGENTS.md`
+- `.opencode/guidance/new-feature-checklist.md`
 - `specs/decisions.yaml`
 - the `README.md` of each module involved
 
 Then:
 
-### Phase 0: Verification Plan (show user what will be verified)
+1. **Preflight**: `git status` works, the Android SDK is found (`ANDROID_HOME` or `local.properties`), an Android device/emulator and an iOS simulator are available. Record any blocker precisely.
+2. **Gate**: have `dream-tester` run the full Gate (`.opencode/agents/dream-general.md`) for every feature in `settings.gradle.kts`: Structure Checks, Gradle builds and tests, `xcodebuild test`, install and launch on both platforms with log inspection.
+3. **Repair** each failure: diagnose from the tester output, then on a branch `dream/repair/<desc>` from main, delegate to `dream-implementer` (`platform: android` or `ios` for one-platform UI failures) with the failure, what was already tried, and the iteration number. Re-run the failed checks after each round, and check the skip conditions (`.opencode/guidance/reference/skip-conditions.md`).
+4. **Review**: `dream-inspector` when the repairs changed more than 2 files or a shared module.
+5. **Report in the chat**: every check with `passed`, `blocked by environment`, `not run`, or `not applicable`, the repairs made, and their commits. Ask before squash-merging the repair branch to main.
 
-- gather context: review `specs/decisions.yaml` and the relevant module READMEs
-- create a brief verification plan inline or in `specs/verification-plan.md`:
-  - what test suites will be run
-  - what platform builds will be attempted
-  - what device launch/log inspection steps will be performed
-- present the verification plan to the user
-- ask: **does this verification plan match your expectations?**
-- get explicit confirmation before running the verification ladder
-- if repairs are needed, create branch `dream/repair/<desc>` from main
-
-### Preflights
-- run early preflights before verification depends on the environment:
-- run `./.opencode/scripts/dream-preflight.sh` from the project root when it exists
-- verify the project is a git repository and `git status`, `git diff`, and `git log --oneline -10` work, or record a precise git blocker
-- verify Android SDK readiness through `ANDROID_HOME` or the configured SDK path, or record a precise Android environment blocker
-
-### Verification Ladder
-- delegate to `dream-tester` for the verification ladder: unit tests, platform builds, device install/launch, log inspection
-- diagnose any failures from tester output
-- before each repair round, write iteration state to `specs/verification-report.md` (current iteration, failures, past attempts, next module to fix)
-- delegate fixes to the layer-appropriate implementer based on the failing surface:
-  - `dream-implementer` for domain, data, api, or wiring failures
-  - `dream-implementer-ui` (platform: android) for Compose UI or `impl` failures
-  - `dream-implementer-ui` (platform: ios) for SwiftUI or bridge failures
-- delegate reverification to `dream-tester` after each repair
-- check skip conditions after each round: iteration ≤ 5? failure count decreased? no regressions? environment blocker repeated? (see Skip Conditions in dream-agent-operating-guide.md)
-- use `dream-inspector` as the final QA gate for substantial work
-- write phase checkpoints to `specs/<feature>/checkpoints.md` after each phase completes
-- run `git status`, `git diff`, and `git log --oneline -10` after a completed feature flow
-- if this command is part of a completed feature generation and review is approved, present the merge summary to the user and request explicit confirmation
-- on confirm: squash merge feature branch to main, delete feature branch
-- on deny: keep branch, document reason in report
-- update `specs/verification-report.md` with the final validated or blocked result using `.opencode/guidance/templates/verification-report-template.md`
-
-Do not commit blocked, partial, unreviewed, or unsafe worktree states. Do not commit until the user explicitly approves the commit after Dream reports verification and review are green.
+Never commit a red, partial, or unreviewed state, and never report a `not run` or `blocked` check as passed.

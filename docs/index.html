@@ -621,16 +621,16 @@
       '<h2>One agent isn\'t enough for real work</h2>' +
       '<p class="lede">A single agent juggling an entire feature drifts: it forgets earlier constraints, blurs layers together, and reviews its own work with the same blind spots that wrote it. A flow gives each concern to a specialist and makes the handoff between them explicit.</p>' +
       '<figure class="diagram">' +
-        '<svg viewBox="0 0 700 300" role="img" aria-label="An orchestrator agent delegates to five specialist agents: discovery, design, implement, test, and review.">' +
+        '<svg viewBox="0 0 700 300" role="img" aria-label="An orchestrator agent delegates to four specialist agents: research, implement, test, and review.">' +
           '<defs><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><polygon points="0,0 10,5 0,10" fill="var(--ink-dim)"/></marker></defs>' +
           '<rect x="270" y="16" width="160" height="52" rx="10" class="dg-node-accent"/>' +
           '<text x="350" y="47" class="dg-text-accent" text-anchor="middle">orchestrator</text>' +
           '<text x="350" y="88" class="dg-text-dim" text-anchor="middle">delegates →</text>' +
           (function(){
-            var labels = ['discovery','design','implement','test','review'];
+            var labels = ['research','implement','test','review'];
             var out = '';
-            for (var i=0;i<5;i++) {
-              var x = 20 + i*136;
+            for (var i=0;i<4;i++) {
+              var x = 50 + i*160;
               out += '<path d="M 350 70 L ' + (x+60) + ' 190" class="dg-arrow" marker-end="url(#a2)"/>';
               out += '<rect x="' + x + '" y="192" width="120" height="52" rx="10" class="dg-node"/>';
               out += '<text x="' + (x+60) + '" y="223" class="dg-text" text-anchor="middle">' + labels[i] + '</text>';
@@ -638,7 +638,7 @@
             return out;
           })() +
         '</svg>' +
-        '<figcaption>dream-general never edits code itself — it interprets the request and routes each phase to the agent built for it.</figcaption>' +
+        '<figcaption>dream-general never edits code itself — it plans with you in the chat and routes each step to the agent built for it.</figcaption>' +
       '</figure>' +
     '</div>'
   });
@@ -649,7 +649,7 @@
       '<ul class="checklist">' +
         '<li><span><b>Phases</b> — plan, build, verify, review, each with a clear exit condition, <span class="dim">not "keep going until it feels done."</span></span></li>' +
         '<li><span><b>Handoffs</b> — one agent\'s output is the next agent\'s input, <span class="dim">nothing carried as unwritten shared context.</span></span></li>' +
-        '<li><span><b>Artifacts, not memory</b> — a plan, a README in every module, a report, <span class="dim">not a conversation you\'d have to re-read to reconstruct intent.</span></span></li>' +
+        '<li><span><b>Artifacts next to the code</b> — a README in every module and a commit per slice, <span class="dim">not documents that drift from what was built.</span></span></li>' +
         '<li><span><b>Gates</b> — a phase can\'t be marked done by the agent that did the work, <span class="dim">only by the one that checks it.</span></span></li>' +
       '</ul>' +
     '</div>'
@@ -703,22 +703,19 @@
       '<h2>Dream: this isn\'t hypothetical</h2>' +
       '<p class="lede">Dream is a local-first AI app builder for Kotlin Multiplatform — Android and iOS — built on OpenCode, living in this repository right now. <code class="mono">temp/</code> is the starter template it copies and renames into every project it generates.</p>' +
       '<p class="lede">Everything in the rest of this deck is a real file you can open today, not a slide-only diagram.</p>' +
-      '<div class="code-block" style="max-width: 46ch; margin-top: 0.6em;">temp/.opencode/\n  agents/       — 8 subagent definitions\n  commands/     — /dream-feature, /dream-e2e, /dream-review…\n  guidance/     — operating rules, agent map\n  knowledge-graph/ — architecture rules + anti-patterns</div>' +
+      '<div class="code-block" style="max-width: 46ch; margin-top: 0.6em;">temp/.opencode/\n  agents/       — 5 agent definitions\n  commands/     — /dream-feature, /dream-e2e, /dream-review…\n  guidance/     — operating rules, agent map\n  knowledge-graph/ — architecture rules + anti-patterns</div>' +
     '</div>'
   });
 
   slides.push({ section: 'C', html:
     '<div class="slide-body">' +
-      '<h2>Eight agents, eight jobs</h2>' +
+      '<h2>Five agents, five jobs</h2>' +
       '<div class="table-wrap"><table class="deck-table">' +
         '<tr><th>Agent</th><th>Role</th></tr>' +
-        '<tr><td class="mono">dream-general</td><td>Orchestrator — interprets the request, plans, delegates. Never edits code.</td></tr>' +
-        '<tr><td class="mono">dream-discovery</td><td>Fast, read-only exploration — locates files and symbols.</td></tr>' +
-        '<tr><td class="mono">dream-research</td><td>Codebase + external research (docs, APIs, troubleshooting).</td></tr>' +
-        '<tr><td class="mono">dream-designer</td><td>Turns the feature plan and module READMEs into a UI/UX spec. No code.</td></tr>' +
-        '<tr><td class="mono">dream-implementer</td><td>KMP business layer: domain, data, api, wiring.</td></tr>' +
-        '<tr><td class="mono">dream-implementer-ui</td><td>Compose (Android) + SwiftUI (iOS).</td></tr>' +
-        '<tr><td class="mono">dream-tester</td><td>Full verification ladder: tests, builds, device, logs.</td></tr>' +
+        '<tr><td class="mono">dream-general</td><td>Orchestrator — plans in the chat, delegates, runs the slice loop, commits. Never edits code.</td></tr>' +
+        '<tr><td class="mono">dream-research</td><td>Read-only: finds files and symbols, builds context packs, researches docs and errors.</td></tr>' +
+        '<tr><td class="mono">dream-implementer</td><td>All code: domain, data, api, wiring, Compose, SwiftUI, tests, and module READMEs.</td></tr>' +
+        '<tr><td class="mono">dream-tester</td><td>The Gate: structure checks, tests, builds, device, logs.</td></tr>' +
         '<tr><td class="mono">dream-inspector</td><td>Final QA gate — read-only. Approves, or lists defects.</td></tr>' +
       '</table></div>' +
     '</div>'
@@ -736,8 +733,8 @@
   slides.push({ section: 'C', html:
     '<div class="slide-body">' +
       '<h2>Nothing gets built without a plan you\'ve approved</h2>' +
-      '<div class="quote-block"><p>"Should not: edit implementation files, run verification directly, skip inspector for substantial work, skip Phase 0 (Plan &amp; User Review)."</p><span class="cite">— dream-general\'s rules, opencode-agent-map.md</span></div>' +
-      '<p class="lede" style="margin-top: 1.6em; max-width: 56ch;">On <b>Confirm</b>: proceed to the next phase. On <b>Edit</b>: update the plan, re-present it. On <b>Deny</b>: stop the workflow and document why.</p>' +
+      '<div class="quote-block"><p>"Do not write code before the user confirms the plan in the chat."</p><span class="cite">— dream-general\'s rules, agent-constraints.md</span></div>' +
+      '<p class="lede" style="margin-top: 1.6em; max-width: 56ch;">The plan lives in the conversation, not in a file. On <b>Confirm</b>: branch and start slice 1. On <b>Edit</b>: re-present it. On <b>Deny</b>: stop.</p>' +
     '</div>'
   });
 
@@ -745,16 +742,16 @@
     '<div class="slide-body">' +
       '<h2>One feature, start to finish</h2>' +
       '<figure class="diagram">' +
-        '<svg viewBox="0 0 1070 260" role="img" aria-label="Interpret and plan, research and module READMEs, design, implement business logic, implement UI, verify, review, then ship, with a repair loop from review back to implementation.">' +
+        '<svg viewBox="0 0 1070 260" role="img" aria-label="Plan in the chat, research, module READMEs, implement every layer, run the Gate, commit the slice, review, then ship, with a repair loop from review back to implementation.">' +
           '<defs><marker id="a4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><polygon points="0,0 10,5 0,10" fill="var(--ink-dim)"/></marker></defs>' +
           (function(){
             var nodes = [
-              {t:'Plan', sub:'gate · Phase 0', accent:true},
-              {t:'Research', sub:'+ READMEs'},
-              {t:'Design', sub:'ui-spec.md'},
-              {t:'Implement', sub:'business layer'},
-              {t:'Implement UI', sub:'Compose + SwiftUI'},
-              {t:'Verify', sub:'tester ladder'},
+              {t:'Plan', sub:'gate · in chat', accent:true},
+              {t:'Research', sub:'on demand'},
+              {t:'READMEs', sub:'before code'},
+              {t:'Implement', sub:'KMP + Compose + SwiftUI'},
+              {t:'Gate', sub:'per slice'},
+              {t:'Commit', sub:'per slice'},
               {t:'Review', sub:'gate · inspector', accent:true},
               {t:'Ship', sub:''}
             ];
@@ -774,7 +771,7 @@
           '<path d="M 780 148 C 780 210, 500 210, 460 158" class="dg-arrow" marker-end="url(#a4)" fill="none"/>' +
           '<text x="620" y="228" class="dg-text-dim" text-anchor="middle" font-size="10">defects → repair, max 2 rounds</text>' +
         '</svg>' +
-        '<figcaption>The real "Feature Generation" workflow from opencode-agent-map.md, condensed to its checkpoints.</figcaption>' +
+        '<figcaption>The Feature flow from opencode-agent-map.md. READMEs through Commit repeat once per slice.</figcaption>' +
       '</figure>' +
     '</div>'
   });
@@ -784,11 +781,9 @@
       '<h2>More than one road in</h2>' +
       '<div class="table-wrap"><table class="deck-table">' +
         '<tr><th>Command</th><th>What it\'s for</th></tr>' +
-        '<tr><td class="mono">/dream-quick-fix</td><td>Skips Phase 0 and the UI spec entirely for trivial 1–3 file fixes. Commits straight to the current branch.</td></tr>' +
-        '<tr><td class="mono">/dream-bug-fix</td><td>Root-causes crashes using real device data — adb logcat, xcrun simctl log stream, simulator crash reports — routed to a layer by error pattern.</td></tr>' +
-        '<tr><td class="mono">/dream-ui-fix</td><td>Before/after screenshot diff, scoped strictly to the presentation layer — never touches domain or data.</td></tr>' +
-        '<tr><td class="mono">/dream-resume</td><td>Recovers an interrupted session from a git checkpoint: continue, roll back, restart, or abort.</td></tr>' +
-        '<tr><td class="mono">/dream-info</td><td>Read-only dashboard — agents, commands, scripts, and which retrospectives are still unapplied.</td></tr>' +
+        '<tr><td class="mono">/dream-fix</td><td>Bugs, crashes, visual problems, small changes. Small fixes go straight to diagnose and commit; bigger ones are planned in the chat first. Crashes are root-caused from adb logcat and simulator crash reports.</td></tr>' +
+        '<tr><td class="mono">/dream-verify</td><td>Runs the Gate over every feature and repairs what fails, on its own branch.</td></tr>' +
+        '<tr><td class="mono">/dream-info</td><td>Read-only dashboard — commands, agents, and the features in the project.</td></tr>' +
         '<tr><td class="mono">/dream-init</td><td>One-time bootstrap: checks git, JDK 17+, Android SDK and tooling, picks a model preset.</td></tr>' +
       '</table></div>' +
     '</div>'
@@ -953,51 +948,17 @@
 
   slides.push({ section: 'G', html:
     '<div class="slide-body">' +
-      '<p class="statement">dream-inspector\'s defects don\'t rewrite the rules by themselves. Something has to close that loop.</p>' +
-      '<p class="statement-sub">That something is two stages deep, and a human signs off on both — not because the AI can\'t act alone, but because a permanent rule change deserves a second look before it applies to every future feature.</p>' +
+      '<p class="statement">Dream keeps no diary. What it learns lives next to the code.</p>' +
+      '<p class="statement-sub">No plans, specs, or reports on disk. The next feature reads the module READMEs, decisions.yaml, the known-failure list, and the knowledge graph — and only a person changes the graph.</p>' +
     '</div>'
   });
 
   slides.push({ section: 'G', html:
     '<div class="slide-body">' +
-      '<h2>Every feature ends with a retrospective</h2>' +
-      '<p class="lede">/dream-feature and /dream-create both close by writing one: what didn\'t work, what was brittle, what the template itself should learn.</p>' +
-      '<div class="quote-block"><p>"What Did Not Work Well" · "Brittle Smoke Patterns" · "Recommended Template Improvements"</p><span class="cite">— guidance/templates/template-improvement-retrospective-template.md</span></div>' +
-      '<div class="pill-row" style="margin-top: 1.2em;"><span class="pill bad">Applied: not yet</span></div>' +
-      '<p class="lede" style="margin-top: 0.8em;">It stays that way until a human runs <code class="mono">/dream-improve</code>.</p>' +
-    '</div>'
-  });
-
-  slides.push({ section: 'G', html:
-    '<div class="slide-body">' +
-      '<h2>dream-tester keeps its own list of past mistakes</h2>' +
-      '<div class="quote-block"><p>"Before reporting a failure as \'new\', check if it matches any pattern in verification-patterns.md."</p><span class="cite">— guidance/reference/verification-patterns.md</span></div>' +
+      '<h2>A short list of known failures</h2>' +
+      '<div class="quote-block"><p>"When a check fails, match the symptoms here and apply the mitigation before inventing a new fix."</p><span class="cite">— guidance/reference/verification-patterns.md</span></div>' +
       '<div class="pill-row" style="margin: 1.2em 0;"><span class="pill">di-resolution</span><span class="pill">ios-bridge-export</span><span class="pill">string-resource-missing</span><span class="pill">navigation-entry-missing</span><span class="pill">test-mock-missing</span></div>' +
-      '<p class="lede">Real, but narrow: dream-tester reads and updates this list itself. No planning or implementation step reads it forward — today it changes what gets <em>recognized</em>, not yet what gets <em>written</em>.</p>' +
-    '</div>'
-  });
-
-  slides.push({ section: 'G', html:
-    '<div class="slide-body">' +
-      '<h2>/dream-improve: where retrospectives actually change the template</h2>' +
-      '<div class="quote-block"><p>"Use this when you want the AI to learn from past feature generations and improve the template."</p><span class="cite">— commands/dream-improve.md</span></div>' +
-      '<figure class="diagram">' +
-        '<svg viewBox="0 0 820 380" role="img" aria-label="Retrospectives feed dream-improve, which groups suggestions and asks a human to decide; applying writes into best-practices and the knowledge graph, skipping leaves it unapplied.">' +
-          '<defs><marker id="a8" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><polygon points="0,0 10,5 0,10" fill="var(--ink-dim)"/></marker>' +
-          '<marker id="a8b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><polygon points="0,0 10,5 0,10" fill="var(--accent)"/></marker></defs>' +
-          '<rect x="320" y="20" width="180" height="50" rx="9" class="dg-node"/><text x="410" y="50" class="dg-text" text-anchor="middle">retrospectives</text>' +
-          '<line x1="410" y1="70" x2="410" y2="100" class="dg-arrow" marker-end="url(#a8)"/>' +
-          '<rect x="300" y="102" width="220" height="50" rx="9" class="dg-node"/><text x="410" y="132" class="dg-text" text-anchor="middle" font-size="10.5">/dream-improve: scan + group</text>' +
-          '<line x1="410" y1="152" x2="410" y2="182" class="dg-arrow" marker-end="url(#a8)"/>' +
-          '<polygon points="410,180 500,240 410,300 320,240" class="dg-node-accent"/>' +
-          '<text x="410" y="236" class="dg-text-accent" text-anchor="middle">human</text><text x="410" y="250" class="dg-text-accent" text-anchor="middle">decides</text>' +
-          '<line x1="500" y1="240" x2="600" y2="240" class="dg-arrow-accent" marker-end="url(#a8b)"/>' +
-          '<rect x="605" y="205" width="190" height="70" rx="9" class="dg-node"/><text x="700" y="230" class="dg-text" text-anchor="middle" font-size="10.5">apply →</text><text x="700" y="246" class="dg-text" text-anchor="middle" font-size="10.5">best-practices /</text><text x="700" y="262" class="dg-text" text-anchor="middle" font-size="10.5">knowledge graph</text>' +
-          '<line x1="410" y1="300" x2="410" y2="330" class="dg-arrow" marker-end="url(#a8)"/>' +
-          '<rect x="330" y="332" width="160" height="42" rx="9" class="dg-node"/><text x="410" y="358" class="dg-text" text-anchor="middle" font-size="10.5">skip · stays unapplied</text>' +
-        '</svg>' +
-        '<figcaption>Applying is permanent — it shapes every feature generated after it, not just this one. Skipping leaves the retrospective marked "not yet" for next time.</figcaption>' +
-      '</figure>' +
+      '<p class="lede">dream-tester names the match and its mitigation in every failure report. A failure that recurs and is not listed gets added in the same change that fixes it.</p>' +
     '</div>'
   });
 
@@ -1005,16 +966,16 @@
     '<div class="slide-body">' +
       '<h2>Three levels of memory, three different scopes</h2>' +
       '<figure class="diagram">' +
-        '<svg viewBox="0 0 900 220" role="img" aria-label="Module READMEs remember for this feature, decisions.yaml remembers for this app, and retrospective.md plus dream-improve remembers for every future app, gated by human approval.">' +
+        '<svg viewBox="0 0 900 220" role="img" aria-label="Module READMEs remember for each module, decisions.yaml remembers for this app, and the knowledge graph remembers for every future app, changed only by a person.">' +
           '<defs><marker id="a9" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><polygon points="0,0 10,5 0,10" fill="var(--ink-dim)"/></marker>' +
           '<marker id="a9b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><polygon points="0,0 10,5 0,10" fill="var(--accent)"/></marker></defs>' +
-          '<rect x="20" y="95" width="200" height="65" rx="10" class="dg-node"/><text x="120" y="122" class="dg-text" text-anchor="middle">module READMEs</text><text x="120" y="140" class="dg-text-dim" text-anchor="middle">this feature</text>' +
+          '<rect x="20" y="95" width="200" height="65" rx="10" class="dg-node"/><text x="120" y="122" class="dg-text" text-anchor="middle">module READMEs</text><text x="120" y="140" class="dg-text-dim" text-anchor="middle">each module</text>' +
           '<line x1="220" y1="127" x2="255" y2="125" class="dg-arrow" marker-end="url(#a9)"/>' +
           '<rect x="260" y="90" width="260" height="70" rx="10" class="dg-node"/><text x="390" y="118" class="dg-text" text-anchor="middle">decisions.yaml</text><text x="390" y="136" class="dg-text-dim" text-anchor="middle" font-size="9.5">this app · actively appended</text>' +
           '<line x1="520" y1="125" x2="555" y2="125" class="dg-arrow-accent" marker-end="url(#a9b)"/>' +
-          '<rect x="560" y="80" width="320" height="90" rx="10" class="dg-node-accent"/><text x="720" y="112" class="dg-text-accent" text-anchor="middle" font-size="10.5">retrospective.md + /dream-improve</text><text x="720" y="132" class="dg-text-dim" text-anchor="middle" font-size="9.5">every future app · human-approved</text>' +
+          '<rect x="560" y="80" width="320" height="90" rx="10" class="dg-node-accent"/><text x="720" y="112" class="dg-text-accent" text-anchor="middle" font-size="10.5">knowledge graph</text><text x="720" y="132" class="dg-text-dim" text-anchor="middle" font-size="9.5">every future app · changed by a person</text>' +
         '</svg>' +
-        '<figcaption>Each level remembers for a wider audience. Only the widest one — the one that changes the template for every future app — needs a human\'s yes.</figcaption>' +
+        '<figcaption>Each level remembers for a wider audience. Only the widest one — the rules every future app is built from — is changed by hand.</figcaption>' +
       '</figure>' +
     '</div>'
   });
@@ -1025,14 +986,14 @@
     '<div class="slide-body">' +
       '<h2>The whole shape, together</h2>' +
       '<figure class="diagram">' +
-        '<svg viewBox="0 0 1070 300" role="img" aria-label="The full Dream lifecycle: plan gate, research, design, implement guided by the knowledge graph, verify with Maestro, review gate, ship, with a repair loop." >' +
+        '<svg viewBox="0 0 1070 300" role="img" aria-label="The full Dream lifecycle: plan gate in the chat, research, module READMEs, implement guided by the knowledge graph, the Gate with devices, commit per slice, review gate, ship, with a repair loop." >' +
           '<defs><marker id="a7" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><polygon points="0,0 10,5 0,10" fill="var(--ink-dim)"/></marker></defs>' +
           '<rect x="225" y="20" width="260" height="40" rx="8" class="dg-node"/><text x="355" y="45" class="dg-text-dim" text-anchor="middle" font-size="10.5">knowledge graph</text>' +
           '<rect x="560" y="20" width="170" height="40" rx="8" class="dg-node"/><text x="645" y="45" class="dg-text-dim" text-anchor="middle" font-size="10.5">Maestro (device)</text>' +
           (function(){
             var nodes = [
-              {t:'Plan', accent:true},{t:'Research'},{t:'Design'},{t:'Implement'},
-              {t:'Implement UI'},{t:'Verify'},{t:'Review', accent:true},{t:'Ship'}
+              {t:'Plan', accent:true},{t:'Research'},{t:'READMEs'},{t:'Implement'},
+              {t:'Gate'},{t:'Commit'},{t:'Review', accent:true},{t:'Ship'}
             ];
             var out = '';
             var w = 112, gap = 20, x0 = 15, y = 152, h = 56;
@@ -1064,9 +1025,9 @@
         '<li><span><b>Rules and codebase truth available before the first line is written</b> — <span class="dim">not corrected after</span></span></li>' +
         '<li><span><b>A second, independent, edit-denied reviewer</b> — <span class="dim">on every substantial change</span></span></li>' +
         '<li><span><b>A human gate that never disappears</b> — <span class="dim">bounded repair loops, and stuck work escalates to a person</span></span></li>' +
-        '<li><span><b>Mistakes get written down and folded back in</b> — <span class="dim">deliberately, on a human\'s approval, not automatically</span></span></li>' +
+        '<li><span><b>The spec lives next to the code</b> — <span class="dim">a README per module, checked on every slice, instead of documents that drift</span></span></li>' +
       '</ul>' +
-      '<p class="lede" style="margin-top: 1.4em;">The specific agents are Dream\'s. The pattern — plan, delegate, verify independently, gate before shipping, learn on approval — is what\'s worth taking into our own workflow.</p>' +
+      '<p class="lede" style="margin-top: 1.4em;">The specific agents are Dream\'s. The pattern — plan, delegate, verify independently, gate before shipping, keep the spec next to the code — is what\'s worth taking into our own workflow.</p>' +
     '</div>'
   });
 

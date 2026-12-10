@@ -1020,8 +1020,8 @@
     {
       "id": "rule.verify_feature_gate",
       "type": "Rule",
-      "name": "Finish a feature with the verify-feature gate",
-      "statement": "Run verify-feature.sh <feature-name> in full before reporting a feature complete. A FAILED line blocks success, and a full run with checks not run is INCOMPLETE (exit 1), never a pass. --quick is not a verification result.",
+      "name": "Finish a feature with the Gate",
+      "statement": "Run the Gate before reporting a feature complete: the Structure Checks in the New Feature Checklist, Gradle builds and tests, xcodebuild test, and launch on both platforms. A failed check blocks success, and a check that could not run is reported as not run, never as passed.",
       "scope": "verification",
       "classification": "project_specific",
       "strength": "non_negotiable",

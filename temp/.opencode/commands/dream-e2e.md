@@ -8,12 +8,10 @@ Use Dream's Maestro end-to-end workflow to run feature-owned smoke flows.
 Treat `$ARGUMENTS` as the feature name(s) to test, or leave blank to run all available flows.
 
 Read:
-- `.opencode/guidance/opencode-agent-map.md`
-- `.opencode/guidance/dream-agent-operating-guide.md`
 - `.opencode/guidance/templates/maestro-smoke-checklist-template.md`
 - `.opencode/knowledge-graph/best-practices/34-maestro-smoke-verification-practices.md`
 - `AGENTS.md`
-- `specs/<feature>/plan.md` and the feature's module READMEs for features being tested
+- the module READMEs of the features being tested (the impl README lists screens and states)
 
 Then:
 
@@ -27,7 +25,7 @@ Then:
 ### Flow Generation (if needed)
 
 If a feature has no Maestro flow yet:
-- read the plan's acceptance lines and the impl README's screens to identify key user journeys
+- read the impl README's screens and states, and the slice acceptance lines from the conversation if available, to identify key user journeys
 - create `maestro/features/<feature-name>/android.yaml` with `clearState` before `launchApp`
 - create `maestro/features/<feature-name>/ios.yaml` when the feature is supported on iOS
 - use stable selectors (content-desc, accessibility labels, text) — avoid brittle index-based selectors
@@ -45,11 +43,11 @@ For each feature being tested:
    maestro test maestro/features/<feature-name>/ios.yaml
    ```
 
-Run Maestro only after platform launch is verified. Start flows with `clearState` before `launchApp` unless the plan explicitly tests persisted state across launches.
+Run Maestro only after platform launch is verified. Start flows with `clearState` before `launchApp` unless the journey explicitly tests persisted state across launches.
 
 ### Reporting
 
-- record Maestro status in `specs/verification-report.md`
+- report Maestro status in the chat, per feature and platform
 - status buckets: `passed`, `blocked by environment`, `not run`, `not applicable`
 - if Maestro `launchApp` fails on a physical Android device but `adb install` and `adb shell am start` work, record a Maestro/device-driver blocker and try emulator-backed Maestro when feasible
 

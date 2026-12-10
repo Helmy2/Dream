@@ -1,90 +1,13 @@
 ---
-description: Display Dream tool overview, available commands, scripts, agents, and implemented features
+description: Display Dream tool overview, available commands, agents, and implemented features
 agent: dream-general
 ---
 
-Display a comprehensive overview of the Dream tool for the user.
+Display a concise overview of Dream for the user. Read the sources below and present them as terminal-friendly tables.
 
-## Instructions
+1. **Overview**: the project description from the first 25 lines of `ONBOARDING.md` (one paragraph).
+2. **Commands**: every `.opencode/commands/*.md`, with its `description:` and `agent:` frontmatter.
+3. **Agents**: every `.opencode/agents/*.md`, with its `description:` frontmatter.
+4. **Features**: every `include(":feature:...")` in `settings.gradle.kts`, grouped by feature name, with the first line under the title of its domain module's `README.md`. If there are none, say "No features yet: the starter shows the placeholder home screen."
 
-You are to gather and display the following information about Dream. Read the specified sources and present a concise, well-organized summary.
-
-### 1. Dream Overview
-
-Read `ONBOARDING.md` (first 25 lines) to extract the project description and mental model.
-
-### 2. Available Commands
-
-Read all `.opencode/commands/*.md` files. For each, extract the `description:` from the frontmatter and the agent field. Present as a table.
-
-### 3. Available Scripts
-
-From the repository map in `ONBOARDING.md` and `AGENTS.md`, list:
-- `.opencode/scripts/dream-preflight.sh` — local readiness check for git, Android SDK, and tooling
-
-### 4. Agents
-
-Read `.opencode/guidance/opencode-agent-map.md` to list all agents with their one-line role summary. Present as a table.
-
-### 5. Implemented Features
-
-Read all `specs/*/retrospective.md` files in the target project. For each, extract:
-- Feature name (from directory name)
-- Short one-line description of what was implemented/improved
-- Application status (Applied / Not Applied)
-
-If no retrospective files exist, report: "No feature retrospectives applied yet."
-
----
-
-## Output Format
-
-Present as a clean terminal-friendly summary:
-
-```
-╔════════════════════════════════════════════════════════════════════╗
-║                           DREAM OVERVIEW                           ║
-╠════════════════════════════════════════════════════════════════════╣
-<one-paragraph description from ONBOARDING.md>
-╚════════════════════════════════════════════════════════════════════╝
-
-┌──────────────────┬─────────────────────────────────────────────────┐
-│ COMMAND          │ DESCRIPTION                                      │
-├──────────────────┼─────────────────────────────────────────────────┤
-│ /dream-create    │ Create a Dream MVP project from user request    │
-│ /dream-feature   │ Add or update a feature in existing project     │
-│ /dream-ui-fix    │ Fix visual, layout, and rendering issues        │
-│ /dream-bug-fix   │ Fix logic, crash, runtime, data, state bugs     │
-│ /dream-verify    │ Verification and repair workflow                │
-│ /dream-e2e       │ Run Maestro end-to-end smoke flows for features │
-│ /dream-review    │ Architecture and module README compliance review│
-│ /dream-improve   │ Apply unapplied retrospectives to template      │
-│ /dream-resume    │ Resume a Dream session from saved state         │
-│ /dream-init      │ Initialize specs/ directory structure       │
-│ /dream-info      │ Display this overview                           │
-└──────────────────┴─────────────────────────────────────────────────┘
-
-┌──────────────────────────────────────┬──────────────────────────────────────────────────┐
-│ SCRIPT                               │ PURPOSE                                          │
-├──────────────────────────────────────┼──────────────────────────────────────────────────┤
-│ .opencode/scripts/dream-preflight.sh │ git, Android SDK, tooling readiness              │
-│ .opencode/scripts/verify-feature.sh  │ Check a feature's structure, then build and test │
-└──────────────────────────────────────┴──────────────────────────────────────────────────┘
-
-┌──────────────────────┬────────────────────────────────────────────────┐
-│ AGENT                │ ROLE                                           │
-├──────────────────────┼────────────────────────────────────────────────┤
-│ dream-general        │ Orchestrator: interprets requests, delegates   │
-│ dream-discovery      │ Fast codebase discovery + context packs        │
-│ dream-research       │ External technical research                    │
-│ dream-designer       │ Translates plans and READMEs to UI specs       │
-│ dream-implementer    │ KMP business foundation (domain/data/api)      │
-│ dream-implementer-ui │ Android Compose + iOS SwiftUI (platform param) │
-│ dream-tester         │ Full verification ladder                       │
-│ dream-inspector      │ Final QA and architecture review gate          │
-└──────────────────────┴────────────────────────────────────────────────┘
-
-Implemented Template Improvements:
-  • <feature-name> — <short description> [Applied/Not Applied]
-  ...
-```
+Read-only: do not change any file.

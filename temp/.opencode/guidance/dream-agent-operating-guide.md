@@ -2,205 +2,78 @@
 
 ## Purpose
 
-Defines default behavior for OpenCode agents generating, reviewing, verifying, or repairing Dream projects.
+Defines default behavior for OpenCode agents developing Dream projects.
 
-**Use with**: `opencode-agent-map.md`, `PRODUCT.md`, `README.md`, `best-practices/`, `AGENTS.md`, `specs/` metadata.
+**Use with**: `opencode-agent-map.md`, `new-feature-checklist.md`, `.opencode/knowledge-graph/`, `AGENTS.md`.
 
 ## Default Mission
 
-Produce KMP MVPs that are: runnable, verifiable, readable, repairable, aligned with Dream architecture.
+Dream is a development flow: it turns a request into working, tested Kotlin Multiplatform code on Android and iOS that follows the Dream architecture. It produces code, tests, module READMEs, and commits. It writes no plan, spec, or report files: plans are confirmed in the conversation, each module's `README.md` is its spec, and git history is the record. The only file under `specs/` is `specs/decisions.yaml`.
 
-Optimize for correct generation + future repairability, not just speed.
+Optimize for correct code and future repairability, not just speed.
 
-## Complexity-Based Workflow Routing
+## Flows
 
-**Before starting any workflow, `dream-general` evaluates complexity to select the right level of ceremony.**
+- **Feature** (`/dream-feature`, `/dream-create`): plan in the chat with slices, user confirms, then a slice loop on a feature branch. See "Feature Flow" in `.opencode/agents/dream-general.md`.
+- **Fix** (`/dream-fix`): bugs, crashes, build failures, visual problems, small changes. Small fixes go straight to diagnosis; normal fixes are planned in the chat first. See `.opencode/commands/dream-fix.md`.
+- **Verify** (`/dream-verify`), **End to end** (`/dream-e2e`), **Review** (`/dream-review`).
 
-### Command-Triggered COMPLEX
+Agents and handoffs: `opencode-agent-map.md`.
 
-**If the user invoked `/dream-create` or `/dream-feature`, always use the COMPLEX workflow regardless of scope.**
+## Module READMEs
 
-These commands explicitly request a complete Dream feature with full artifacts, so skip the complexity evaluation and proceed directly to the COMPLEX workflow.
+Every module (and `iosApp`) has a `README.md` with `## Contents` (what is in it) and `## Uses` (what it depends on), per `.opencode/guidance/templates/module-readme-template.md`. A feature module's README is written or updated before its code for each slice, and must match the code when the slice is done. Changes to things an earlier slice defined go under `## Changes` with the reason.
 
-### Complexity Levels
+## Gate
 
-| Level | Criteria | Workflow | Phase 0 | Artifacts | Inspector |
-|-------|----------|----------|---------|-----------|-----------|
-| **Trivial** | 1-3 files, <50 lines, no new modules/screens | `/dream-quick-fix` | 2-line conversation | 1 | No |
-| **Simple** | 1 feature, <5 screens, no new shared modules | Lightweight feature | Brief conversation | 2-3 | No (unless >2 files) |
-| **Complex** | Complete feature requiring domain/data/api/impl, tests, both platforms | Full `/dream-feature` | Full plan.md | 8+ | Yes |
+A slice, fix, or feature is green only when the Gate passes: the Structure Checks in `new-feature-checklist.md`, the Gradle builds and tests, `xcodebuild test`, and, when UI changed, install and launch on both platforms with log inspection. Details: "Gate" in `.opencode/agents/dream-general.md`. Commands: `.opencode/guidance/reference/verification-commands.md`.
 
-**Evaluation criteria**: Files to change, new screens, new modules, new dependencies, architectural changes, complete feature (domain/data/api/impl + tests + both platforms).
+**Status buckets**: `passed`, `blocked by environment`, `not run`, `not applicable`. Green commands alone are not enough: the code must also match its READMEs and the confirmed plan.
 
-See `.opencode/guidance/reference/complexity-routing.md` for full details and examples.
+## Inspector Threshold
 
-## Agent Role Model
-
-| Role | Agent | Owns |
-|------|-------|------|
-| Orchestrator | `dream-general` | Workflow, plans, module READMEs, delegation, verification coordination |
-| Discovery | `dream-discovery` | Fast codebase exploration + context building |
-| Research | `dream-research` | External research + focused context packs |
-| Design | `dream-designer` | UI/UX specs (no code) |
-| KMP Business | `dream-implementer` | Domain, data, api, wiring |
-| UI Implementation | `dream-implementer-ui` | Cross-platform UI — Compose (Android) + SwiftUI (iOS) |
-| Verification | `dream-tester` | Tests, builds, device, logs |
-| Review | `dream-inspector` | Final QA gate |
-
-**Rule**: Use smallest capable agent per subtask. `dream-general` must not edit implementation files directly.
-
-## Model Selection
-
-Agents use the model of the current session unless the project pins one. Subagents inherit the model of the agent that called them. `/dream-init` asks the user whether to keep that default, or choose per agent; see `opencode-agent-map.md` for details and overrides.
-
-Do not assume a model can read images. Check whether the active model accepts image input before relying on screenshots; if it does not, report the visual checks as `not run`.
-
-## Substantial Work Threshold
-
-`dream-inspector` review required for:
-- New feature generation
-- Repair changing >2 files
-- Changes to shared modules (`shared/core-*`, `shared/designsystem`, `shared/navigation`, `shared/umbrella-*`)
-- Changes to plans, specs, or architecture rules
-
-Optional for: single-line corrections, documentation updates, typo fixes.
+`dream-inspector` reviews:
+- every new feature
+- fixes changing more than 2 files
+- changes to shared modules (`shared/core-*`, `shared/designsystem`, `shared/navigation`, `shared/umbrella-*`) or architecture rules
 
 ## Non-Negotiable Rules
 
-See `.opencode/guidance/reference/non-negotiable-rules.md`
+See `.opencode/guidance/reference/non-negotiable-rules.md`.
 
 ## Template Usage Rules
 
 Code-writing agents should:
 - Preserve valid module boundaries
 - Reuse shared core, design system, navigation, build-logic modules
-- Avoid collapsing modular template
-- Replace the placeholder home screen when the first real feature lands (see `new-feature-checklist.md`, First Feature)
+- Avoid collapsing the modular template
+- Replace the placeholder home screen when the first real feature lands (`new-feature-checklist.md`, First Feature)
 
 Should not: move logic to app shells, bypass shared infrastructure, introduce cross-feature `impl` coupling.
 
-## Workflows
-
-### Generation Workflow
-
-1. `dream-general` reads product request → produces `specs/<feature>/plan.md` → presents plan to user → gets explicit confirmation
-2. `dream-discovery` gathers codebase context
-3. `dream-designer` produces UI spec
-4. `dream-implementer` implements KMP business layer + tests + wiring
-5. `dream-implementer-ui` implements UI layer (platform: both)
-6. `dream-tester` runs verification; implementers repair until green/blocked/skip
-7. `dream-inspector` reviews substantial work
-8. `dream-general` writes report and retrospective
-
-### UI Fix Workflow
-
-1. `dream-general` interprets the UI issue → produces fix plan → user confirms.
-2. `dream-tester` captures screenshot + `maestro hierarchy` element tree (Phase 1: Capture).
-3. `dream-discovery` identifies affected UI source files (Phase 2: Diagnose).
-4. `dream-implementer-ui` applies fix (Phase 3: Fix).
-5. `dream-tester` re-captures screenshot + element tree for before/after comparison (Phase 4: Verify).
-6. `dream-general` presents before/after evidence to user; repair loop until fixed or skip condition triggers.
-
-**Scope**: UI layer only — Compose screens, SwiftUI views, ViewModels, UI state models. Never domain, data, or api.
-
-### Bug Fix Workflow
-
-1. `dream-general` interprets the bug or crash log → produces fix plan with suspected root-cause layer → user confirms.
-2. `dream-tester` gathers diagnostics (crash logs, logcat, build output) + `dream-research` for error research (Phase 1: Diagnostics).
-3. `dream-discovery` narrows to affected files; `dream-general` identifies failing layer (Phase 2: Root Cause).
-4. Layer-appropriate implementer applies fix (Phase 3: Fix).
-5. `dream-tester` runs targeted re-verification per fixed layer (Phase 4: Verify).
-6. Repair loop until green, blocked, or skip condition triggers (max 5 iterations).
-
-**Scope**: Any layer — domain, data, api, presentation, bridge, or wiring. Fix is minimal: fix the bug, don't refactor.
-
-## Plan & Module README Rules
-
-Plans must exist and be confirmed by the user before any implementation phase begins. Every module has a `README.md` saying what is in it and what it uses (`.opencode/guidance/templates/module-readme-template.md`); a feature module's README is written or updated before its code. See `.opencode/knowledge-graph/rules-condensed.md` for feature module rules ([feat-1] through [feat-7]) and architecture rules ([arch-1] through [arch-5]).
-
-Implementation must match each module's README (entities, actions, states, tests) explicitly. Green commands alone are not sufficient stop conditions.
-
-## Slice Rules
-
-COMPLEX features are built in ordered vertical slices (see "Slice Loop" in `.opencode/agents/dream-general.md`). `dream-general` cuts the slices and shows them in the plan; the user confirms the plan, not each slice. Every slice ends with the full `verify-feature.sh` gate on Android and iOS plus a device launch on both, and a commit on the feature branch. The loop stops only on failure; iteration limits are per slice.
-
 ## Git Rules
 
-See `.opencode/knowledge-graph/rules-condensed.md` for the full Git & Workflow rules ([git-1] through [git-7], [cmt-1] through [cmt-5]).
-
-**Summary**: Create a feature branch after Phase 0, commit to the branch (not main), present merge summary to user, get explicit confirmation before squash-merging to main.
-
-## Verification Rules
-
-**Baseline**: `./gradlew testAndroidHostTest` + `./gradlew iosSimulatorArm64Test` + `./gradlew :androidApp:assembleDebug`
-
-**Final validation**:
-1. Android CLI: env check, emulator setup, APK install/launch, logs
-2. `xcodebuild build -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO` + `xcrun simctl`: build, install, launch, logs
-
-**Status buckets**: `passed`, `blocked by environment`, `not run`, `not applicable`
-
-See `.opencode/guidance/reference/verification-commands.md` for commands.
+See `.opencode/knowledge-graph/rules-condensed.md` ([git-*], [cmt-*]). Summary: work on a `dream/feature/*` or `dream/fix/*` branch (small fixes may commit on the current branch), commit green slices only, never commit to main, and squash-merge only after the user confirms the summary in the chat.
 
 ## Repair Rules
 
-1. `dream-general` identifies failing module
-2. `dream-discovery` gathers context if needed
-3. Relevant implementer loads graph rules, applies minimal fix
-4. `dream-tester` reruns verification
+1. `dream-general` identifies the failing module from the tester output
+2. `dream-research` gathers context if needed
+3. A fresh `dream-implementer` call applies the minimal fix; its brief carries the iteration number, what failed, and what was already tried
+4. `dream-tester` reruns the failed checks
 
-Repair until: green, real blocker identified, behavior impossible, or skip condition triggers.
-
-## Skip Conditions & Iteration Tracking
-
-See `.opencode/guidance/reference/skip-conditions.md`
+Repair until green, a real blocker is identified, or a skip condition triggers (`.opencode/guidance/reference/skip-conditions.md`).
 
 ## Context Management
 
-**Fresh subagent per round**: Each repair round uses fresh implementer invocation. Subagent reads state from `specs/`, not conversation history.
+- **Tiered loading**: Tier 1 is the agent file + `.opencode/knowledge-graph/rules-condensed.md`; Tier 2 the layer's best-practice files; Tier 3 only what `rules-index.md` points to for the task.
+- **Narrow briefs**: `dream-general` reads shared files once and passes the relevant content (plan, slice, READMEs, failures) in each subagent's brief instead of the whole conversation.
+- **Fresh subagent per repair round**: state travels in the brief, not in files.
 
-**State persistence**: Before delegating, write to `specs/<feature>/report.md`: iteration number, failures, past fixes, expected action, relevant rules.
+## Model Selection
 
-**Handoff**: After 3 repair rounds:
-
-1. **Write state to file** `specs/<feature>/report.md`
-2. **Create compact handoff prompt** with: iteration, what was tried, what fails, next module, relevant rules
-3. **Start fresh conversation** with handoff prompt only
-
-### Fresh Subagent Invocation
-
-Each repair round must use a fresh subagent invocation. Subagent reads current state from `specs/` files, not conversation history. Pass iteration number and pointer to state file.
-
-## Context Caching (Token Optimization)
-
-**Tiered loading**: Agents use 3-tier context loading to minimize tokens:
-- **Tier 1** (always loaded): Agent definition + condensed rules (`rules-condensed.md`)
-- **Tier 2** (load before work): Layer-specific best-practice files
-- **Tier 3** (load only if needed): Detailed files per `rules-index.md`
-
-**Orchestrator caching**: `dream-general` should read frequently-needed files once and pass content to subagents in task prompts.
-
-**Subagent handoff**: When launching subagents, include relevant file content in the task prompt instead of pointing to files.
-
-**Condensed rules**: Use `.opencode/knowledge-graph/rules-condensed.md` as the default rules reference.
-
-**Rules index**: Use `.opencode/knowledge-graph/rules-index.md` to find which file contains specific rules.
-
-## Template Self-Improvement
-
-Each feature captures retrospective at `specs/<feature>/retrospective.md`. Written automatically after every feature. Applied via `/dream-improve` command.
+Agents use the session's model unless the project pins one; see `opencode-agent-map.md`. Do not assume a model can read images; if it cannot, report visual checks as `not run`.
 
 ## Stop Conditions
 
-Flow stops when: work implemented and verified, real blocker documented, skip condition triggered, or user changed task.
-
-## Required Outputs
-
-| File | Author | Template |
-|------|--------|----------|
-| `specs/<feature>/plan.md` | dream-general | `plan-template.md` |
-| `<module>/README.md` | dream-general, then implementers | `module-readme-template.md` |
-| `specs/<feature>/spec.md` | dream-designer | `feature-spec-template.md` |
-| `specs/<feature>/report.md` | dream-general | `feature-report-template.md` |
-
-Use templates from `.opencode/guidance/templates/` for reports. Plans must be user-approved before implementation proceeds.
+The flow stops when the work is implemented and the Gate is green, a real blocker is reported, a skip condition triggers, or the user changes the task.

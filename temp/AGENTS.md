@@ -15,17 +15,15 @@ When working in this generated project, read in this order:
 ## Packaged Agent Layer
 
 - [.opencode/opencode.json](.opencode/opencode.json): OpenCode instruction injection configuration
-- [.opencode/agents/](.opencode/agents): Dream agent definitions (dream-general, dream-research, dream-designer, dream-implementer, dream-implementer-ui, dream-tester, dream-inspector)
+- [.opencode/agents/](.opencode/agents): Dream agent definitions (dream-general, dream-research, dream-implementer, dream-tester, dream-inspector)
 - [.opencode/commands/](.opencode/commands): Dream slash-command workflows
-- [.opencode/guidance/](.opencode/guidance): operating guide and prompt scaffolds
+- [.opencode/guidance/](.opencode/guidance): operating guide, agent map, checklist, references, and templates
 - [.opencode/knowledge-graph/](.opencode/knowledge-graph): architecture rules and retrieval sources
 - [maestro/](maestro): Android and iOS smoke-flow scaffolding for generated feature validation
-- [.opencode/scripts/dream-preflight.sh](.opencode/scripts/dream-preflight.sh): git, Android SDK, and tooling readiness preflight
 - [.opencode/guidance/reference/gradle-build.md](.opencode/guidance/reference/gradle-build.md): Gradle commands, project layout, convention plugins, Swift export, and iOS/Android rules
 - [build-logic/](build-logic): Gradle convention plugins (`dream.kmp.library`, `dream.kmp.android`, `dream.compose`, `dream.feature.impl`, `dream.android.app`)
 - [gradle/libs.versions.toml](gradle/libs.versions.toml): version catalog (library, plugin and SDK versions)
-- [.opencode/scripts/verify-feature.sh](.opencode/scripts/verify-feature.sh): final gate for a feature: structure, module README, architecture and wiring checks, then build and tests (`--quick` for structure only); its self-test is [test-verify-feature.sh](.opencode/scripts/test-verify-feature.sh)
-- [.opencode/guidance/new-feature-checklist.md](.opencode/guidance/new-feature-checklist.md): README-first feature wiring, verification, and git checklist
+- [.opencode/guidance/new-feature-checklist.md](.opencode/guidance/new-feature-checklist.md): Structure Checks (the agent-run gate), README-first feature wiring, verification, and git checklist
 
 ## Build system: Gradle + Kotlin Swift export
 
@@ -51,7 +49,6 @@ iOS interop uses Kotlin Swift export (Beta), exported from `shared/umbrella-core
 Run commands from this project root:
 
 ```bash
-./.opencode/scripts/dream-preflight.sh
 ./gradlew assemble
 ./gradlew testAndroidHostTest
 ./gradlew iosSimulatorArm64Test

@@ -36,7 +36,7 @@ If the same environment blocker (no Android device, missing SDK) appears in cons
 When any skip condition triggers, `dream-general` must:
 
 1. **Stop repairing immediately**
-2. **Record the skip condition** in `specs/verification-report.md`:
+2. **Report the skip condition in the chat**:
    - Skip condition type
    - Iteration count
    - Failure history
@@ -54,25 +54,23 @@ When a phase fails or skip condition triggers, present these options:
 - Continue workflow after repair
 
 #### 2. **Rollback**
-- Use `git checkout <last-checkpoint>` to revert to last good state
-- Checkpoints are in `specs/<feature>/checkpoints.md`
+- Reset the feature branch to the last green slice's commit (shown with `git log --oneline`)
 - Allows user to try a different approach
 
 #### 3. **Skip**
-- Document blocker in `verification-report.md`
-- Proceed to next phase
+- Report the blocker in the chat
+- Proceed to the next slice or step
 - Mark skipped checks as `blocked by environment` or `not run`
 
 #### 4. **Stop**
 - End workflow immediately
 - Preserve feature branch for manual fix
-- Document reason in `specs/<feature>/report.md`
-- User can resume later with `/dream-resume`
+- Summarize in the chat where the work stopped (last green slice and its commit, what fails), so a later session can pick it up from the branch
 
 ### Example Error Recovery Message
 
 ```markdown
-## Phase 3 Failed: iOS Build Error
+## Slice 3 Failed: iOS Build Error
 
 **Root cause**: Missing Swift bridge export in `iosApp/src/Core/`
 
@@ -81,12 +79,12 @@ When a phase fails or skip condition triggers, present these options:
 
 ### Recovery Options
 
-1. **Repair**: Delegate to `dream-implementer-ui` (platform: ios) with fix suggestion:
+1. **Repair**: Delegate to `dream-implementer` (platform: ios) with fix suggestion:
    - Add the missing `api(projects.feature.<x>Data)` dependency (and `configure(...)` line) to `shared/umbrella-core/build.gradle.kts` (so Swift export generates `FeatureXData`) or fix the Swift usage
 
-2. **Rollback**: `git checkout a1b2c3d` (last checkpoint: Phase 2 completed)
+2. **Rollback**: reset the branch to `a1b2c3d` (slice 2, the last green slice)
 
-3. **Skip**: Document iOS blocker, proceed to inspection with Android-only verification
+3. **Skip**: Report the iOS blocker, continue with iOS checks marked `blocked by environment`
 
 4. **Stop**: End workflow, preserve branch `dream/feature/expense-tracker` for manual fix
 
@@ -95,9 +93,9 @@ When a phase fails or skip condition triggers, present these options:
 
 ## Iteration Tracking
 
-Features are built in slices. Track iterations **per slice**: the counter starts at 0 for each slice and resets when the next slice starts, and every skip condition above applies to the current slice. A blocked slice is marked `blocked` in `specs/<feature>/plan.md`; rollback targets the previous slice's commit.
+Features are built in slices. Track iterations **per slice**: the counter starts at 0 for each slice and resets when the next slice starts, and every skip condition above applies to the current slice. A blocked slice is reported as `blocked` in the chat; rollback targets the previous slice's commit.
 
 1. Before first repair, record initial failure count and set iteration = 1
 2. After each repair, delegate `dream-tester` to run verification and record: iteration number, failure count, list of failing tests/checks, whether new failures appeared
 3. Before starting next repair, check all skip conditions against tracked data
-4. When loop ends (green or blocked), include iteration history in `specs/verification-report.md`
+4. When the loop ends (green or blocked), include the iteration history in the chat summary

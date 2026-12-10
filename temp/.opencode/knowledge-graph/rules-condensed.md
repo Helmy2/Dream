@@ -127,10 +127,10 @@ Quick-reference rules for Dream agents. Load specific files for details.
 - [ios-str-3] iOS-only strings use `ios_` infix in key
 - [ios-str-4] No hardcoded user-visible strings in SwiftUI views
 
-## First Feature and Verification Gate [file:40]
+## First Feature and Gate [file:40]
 
 - [arc-3] The starter has no features; the first feature replaces the placeholder home (New Feature Checklist, First Feature)
-- [arc-4] Run `.opencode/scripts/verify-feature.sh <name>` (full) before reporting a feature complete; `FAILED` or `INCOMPLETE` blocks success
+- [arc-4] Run the Gate (Structure Checks in the New Feature Checklist, Gradle builds and tests, `xcodebuild test`, launch on both platforms) before reporting a feature complete; any failed or unrun check blocks success
 
 ## Anti-Patterns [file:26]
 
@@ -150,39 +150,30 @@ Quick-reference rules for Dream agents. Load specific files for details.
 
 ### Branching
 
-- [git-1] Create a feature branch after Phase 0 (plan confirmed), before any code changes
-- [git-2] Branch naming: `dream/feature/<name>`, `dream/ui-fix/<desc>`, `dream/bug-fix/<desc>`, `dream/repair/<desc>`
+- [git-1] Create a feature branch after the plan is confirmed in the chat, before any code changes
+- [git-2] Branch naming: `dream/feature/<name>`, `dream/fix/<desc>`, `dream/repair/<desc>`; small fixes may commit on the current branch
 - [git-3] All commits go to the feature branch, never directly to main
 - [git-4] After verification + review are green, present merge summary to user
 - [git-5] User must explicitly confirm merge before merging to main
 - [git-6] On merge: squash merge to main, delete feature branch
-- [git-7] On deny: keep branch for manual review, document reason in report
+- [git-7] On deny: keep branch for manual review
 
-### Phase Checkpoints
+### Slice Commits
 
-- [ckpt-1] After each phase and each slice completes, write checkpoint to `specs/<feature>/checkpoints.md`
-- [ckpt-2] Checkpoint includes: phase name, git commit hash, status, timestamp
-- [ckpt-3] If a later phase fails, offer to roll back to last good checkpoint
-- [ckpt-4] Checkpoints are append-only — never overwrite previous entries
+- [ckpt-1] Each green slice is committed on the feature branch (`<feature>: slice N - <title>`); the commits are the checkpoints
+- [ckpt-2] If a later slice fails, offer to roll back to the last green slice's commit
 
 ### State Handoff
 
-- [ctx-5] After 3 repair rounds, write state to specs/ and continue with a fresh subagent
-
-### Priority
-
-- [pri-1] Plans include a priority field: `hotfix`, `high`, `normal`, `low`
-- [pri-2] `hotfix` skips Phase 0 — go straight to diagnostics, plan after root cause
-- [pri-3] `low` may skip on first pass (document in verification report)
-- [pri-4] `normal` and `high` follow the full workflow
+- [ctx-5] Each repair round uses a fresh subagent; its brief carries the iteration, what failed, and what was tried
 
 ### Commit Workflow
 
 - [cmt-1] Run `git status`, `git diff`, `git log --oneline -10` before committing
 - [cmt-2] Stage only intended files — never commit unrelated changes
-- [cmt-3] Do not commit when: verification blocked, review not approved, reports missing, user hasn't approved
+- [cmt-3] Do not commit when: the Gate is not green, review is not approved, or the user has not approved
 - [cmt-4] Use conventional commit format: `feat:`, `fix:`, `chore:`, `docs:`
-- [cmt-5] Present commit summary to user and get explicit approval before committing
+- [cmt-5] Commit green slices on the feature branch without asking; present the merge summary and get explicit approval before merging to main
 
 ### Inspector Repair Loop
 
@@ -190,4 +181,4 @@ Quick-reference rules for Dream agents. Load specific files for details.
 - [insp-2] If user confirms, delegate back to appropriate implementer
 - [insp-3] Re-run inspector after repair
 - [insp-4] Max 2 inspector repair rounds before escalating to user
-- [insp-5] If user declines repair, document defects in report and proceed
+- [insp-5] If user declines repair, list the open defects in the merge summary and proceed

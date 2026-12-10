@@ -1,121 +1,37 @@
 # Verification Patterns
 
-This file tracks common verification failure patterns across Dream features. Use this to proactively avoid failures during planning and implementation.
+Known Dream failure patterns. When a check fails, match the symptoms here and apply the mitigation before inventing a new fix. Read it before planning a slice that touches the same area.
 
-## Purpose
+### DI resolution (`di-resolution`)
 
-- Track recurring verification failures
-- Identify patterns in failure types
-- Provide mitigation strategies
-- Feed insights into planning phase
+- **Symptoms:** "No definition found for type", "KoinComponent injection failed", ViewModel creation error at launch
+- **Where:** wiring, `-impl` Koin module, `-data` `*Module()`
+- **Mitigation:** confirm every impl `module { }` and data `*Module()` is installed in `initKoin` (Structure Checks W2, W4); apply `alias(libs.plugins.koin.compiler)` where the DSL is used
 
-## Pattern Format
+### iOS bridge export missing (`ios-bridge-export`)
 
-```yaml
-patterns:
-  - type: <failure-type>
-    frequency: <count>
-    last_seen: <YYYY-MM-DD>
-    mitigation: <concrete-action>
-    affected_phases: [<phase-list>]
-    symptoms: [<observable-signs>]
-```
+- **Symptoms:** "Cannot find type in scope", "Undefined symbol", "Module not found" in Swift
+- **Where:** `shared/umbrella-core/build.gradle.kts`, `iosApp/src/<Feature>/Bridge`
+- **Mitigation:** make the feature's `-data` (and `-domain`) an `api(...)` dependency of `umbrella-core` with a `configure(...)` line, so Swift export generates its module (Structure Check I4)
 
-## Common Patterns
+### String resource missing (`string-resource-missing`)
 
-### DI Resolution Failures
+- **Symptoms:** "Resource not found", `MissingResourceException`, key shown instead of text
+- **Where:** `shared/core-strings`, `iosApp/src/Localizable.xcstrings`
+- **Mitigation:** add every string to both files before writing UI, same keys and values (Structure Check S4)
 
-```yaml
-- type: di-resolution
-  frequency: 0
-  last_seen: N/A
-  mitigation: Always verify Koin module registration in Phase 2 and Phase 4
-  affected_phases: [Phase 2, Phase 4]
-  symptoms:
-    - "No definition found for type"
-    - "KoinComponent injection failed"
-    - "ViewModel creation error"
-```
+### Navigation entry not registered (`navigation-entry-missing`)
 
-### iOS Bridge Export Missing
+- **Symptoms:** "No navigation entry for route", blank screen in `NavDisplay`, `Navigator.goTo()` has no effect
+- **Where:** `-impl` Koin module, `shared/umbrella-ui`
+- **Mitigation:** install `navigation<Route> { }` in the impl Koin module and add that module to `initKoin` (Structure Checks W2, W3)
 
-```yaml
-- type: ios-bridge-export
-  frequency: 0
-  last_seen: N/A
-  mitigation: Ensure the module is an `api(...)` dependency of `umbrella-core` so Swift export generates its Swift module
-  affected_phases: [Phase 3]
-  symptoms:
-    - "Cannot find type in scope"
-    - "Undefined symbol"
-    - "Module not found"
-```
+### Test mock missing (`test-mock-missing`)
 
-### String Resource Missing
+- **Symptoms:** "Unresolved reference" in test files, "Mock not configured", `NullPointerException` in a test
+- **Where:** `commonTest` of `-domain`, `-data`, `-impl`
+- **Mitigation:** use Mokkery for repository and interface mocks, and declare `commonTest.dependencies` before writing tests
 
-```yaml
-- type: string-resource-missing
-  frequency: 0
-  last_seen: N/A
-  mitigation: Define all strings in strings.xml before writing UI (Phase 2)
-  affected_phases: [Phase 2, Phase 3]
-  symptoms:
-    - "Resource not found"
-    - "MissingResourceException"
-    - "String key not defined"
-```
+## Adding a pattern
 
-### Navigation Entry Not Registered
-
-```yaml
-- type: navigation-entry-missing
-  frequency: 0
-  last_seen: N/A
-  mitigation: Verify Koin navigation entries in Phase 4 (umbrella wiring)
-  affected_phases: [Phase 3, Phase 4]
-  symptoms:
-    - "No navigation entry for route"
-    - "Screen not found in NavDisplay"
-    - "Navigator.goTo() fails"
-```
-
-### Test Mock Missing
-
-```yaml
-- type: test-mock-missing
-  frequency: 0
-  last_seen: N/A
-  mitigation: Use Mokkery for all repository/interface mocks in tests
-  affected_phases: [Phase 2, Phase 5]
-  symptoms:
-    - "Unresolved reference" in test files
-    - "Mock not configured"
-    - "NullPointerException in test"
-```
-
-## How to Use
-
-### During Planning (Phase 0)
-
-1. Read this file before creating plan
-2. Check if current feature type matches any pattern
-3. Add mitigation steps to plan if pattern matches
-4. Example: "DI resolution failures are common → add explicit Koin verification step in Phase 2"
-
-### During Implementation
-
-1. If you encounter a failure, check if it matches a pattern
-2. Apply the mitigation strategy
-3. If it's a new pattern, add it to this file after resolution
-
-### During Verification (Phase 5)
-
-1. After verification completes, update pattern frequencies
-2. Add new patterns if discovered
-3. Update `last_seen` dates
-
-## Pattern Maintenance
-
-- Review patterns monthly
-- Remove patterns with frequency < 2 and last_seen > 6 months ago
-- Promote high-frequency patterns to "Common Pitfalls" section in operating guide
+When a failure recurs and is not listed, `dream-general` adds it here (symptoms, where, mitigation) in the same change that fixes it.

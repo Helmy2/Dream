@@ -52,7 +52,7 @@ Maps topics to full best-practice files. Use this to find specific rules quickly
 | iOS Xcode | `37-ios-xcode-configuration-practices.md` | iosApp.xcodeproj, Build Kotlin (Swift export) phase, iOS 18 target |
 | iOS Testing | `38-ios-testing-practices.md` | Hosted appTests target, xcodebuild test, Kotlin iOS tests |
 | iOS Strings | `39-ios-string-localization-practices.md` | xcstrings sync |
-| Feature workflow | `40-feature-workflow-practices.md` | first feature replaces the placeholder; verify-feature gate |
+| Feature workflow | `40-feature-workflow-practices.md` | first feature replaces the placeholder; the Gate |
 
 ## Quick Lookup
 

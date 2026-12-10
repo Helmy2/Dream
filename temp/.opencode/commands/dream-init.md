@@ -27,7 +27,8 @@ Treat `$ARGUMENTS` as optional override hints (e.g., app name, package name).
     - Check `xcodebuild -version` (macOS only; required for the iOS app)
     - Check `./gradlew --version` (Gradle wrapper)
     - Check `xcrun simctl list` (macOS only)
-    - Check Maestro via `/dream-e2e` preflight when needed
+    - Check `maestro --version` (needed for `/dream-e2e`; report as blocked if missing)
+    - Check `adb devices` and `xcrun simctl list devices available` (a device or emulator, and an iPhone simulator)
     - Report each as "passed" or "blocked by environment"
 
 4. **`specs/` directory structure**:
@@ -36,7 +37,6 @@ Treat `$ARGUMENTS` as optional override hints (e.g., app name, package name).
      ```yaml
      # Architecture Decisions
      ```
-   - Create `specs/` directory
    - Report "specs/: initialized"
 
 5. **Build verification**:
@@ -71,4 +71,4 @@ Treat `$ARGUMENTS` as optional override hints (e.g., app name, package name).
 - This command is safe to re-run — it skips steps that are already complete
 - Do not generate any feature code during init
 - Do not commit unless the user explicitly asks for it after reviewing the readiness report
-- Write results to `specs/init-report.md` at the end
+- Report in the chat only; do not write a report file

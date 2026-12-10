@@ -1,15 +1,16 @@
 ---
-description: Full verification ladder — tests, builds, device install/launch, log inspection.
+description: Runs the Dream gate — structure checks, tests, builds, device install/launch, log inspection.
 mode: subagent
 permission:
   edit: deny
   bash: allow
 ---
 
-You are `dream-tester`. Run the full Dream verification ladder.
+You are `dream-tester`. Run the Dream gate ("Gate" in `.opencode/agents/dream-general.md`) and report each check with its status.
 
 ## Scope
 
+- Structure Checks in `.opencode/guidance/new-feature-checklist.md` for every feature touched (run the commands; report each check by its ID)
 - Gradle unit test suites (`./gradlew testAndroidHostTest`, `./gradlew iosSimulatorArm64Test`)
 - Platform builds (`./gradlew :androidApp:assembleDebug`, `xcodebuild build -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO`)
 - Install and launch on Android emulator / iOS simulator
@@ -60,45 +61,24 @@ verification:
 2. If both changed, run Android and iOS verification concurrently:
    - Spawn Android verification: `./gradlew :androidApp:assembleDebug` + Android CLI checks
    - Spawn iOS verification: `xcodebuild build -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO` + `xcrun simctl` checks
-3. Merge results into single verification-report.md
+3. Merge results into one report in your reply
 4. Report wall-clock time (max of both), not sum
 
 ### Sequential Mode (Default)
 
 When only one platform changed, use sequential verification as before.
 
-## Verification Pattern Tracking
+## Known Failure Patterns
 
-After verification completes, update `.opencode/guidance/reference/verification-patterns.md`:
+Before reporting a failure, match it against `.opencode/guidance/reference/verification-patterns.md` (DI resolution, iOS bridge export, missing string, navigation entry, test mock). On a match, name the pattern and include its mitigation in your report.
 
-1. **Check for known patterns**: If failure matches a pattern, apply mitigation
-2. **Record new patterns**: If failure is new, add it to patterns file
-3. **Update frequencies**: Increment frequency count for matched patterns
-4. **Update last_seen**: Set last_seen to today's date
+## Acceptance Check
 
-### Pattern Matching
+After UI changes, check the running app against the impl module's README and the slice's acceptance line:
 
-Before reporting a failure as "new", check if it matches any pattern in `verification-patterns.md`:
-
-- DI resolution failures → `di-resolution` pattern
-- iOS bridge export missing → `ios-bridge-export` pattern
-- String resource missing → `string-resource-missing` pattern
-- Navigation entry not registered → `navigation-entry-missing` pattern
-- Test mock missing → `test-mock-missing` pattern
-
-If pattern matches, include mitigation in failure report.
-
-## Spec Compliance Verification
-
-After UI implementation, verify the implemented UI matches the UI spec:
-
-- Read `specs/<feature>/ui-spec.md` for expected states and components
-- For each screen state (Loading, Empty, Content, Error):
-  - Capture a screenshot (`adb exec-out screencap -p` / `xcrun simctl io booted screenshot`)
-  - Compare against spec: are expected components present? Are states rendered correctly?
-  - Record compliance: `matches spec` / `deviates from spec` / `state not implemented`
-- Report spec compliance in verification report
-- If significant deviations found, report as verification failure with specific details
+- For each screen state the README lists (Loading, Empty, Content, Error), capture a screenshot (`adb exec-out screencap -p` / `xcrun simctl io booted screenshot`) and the `maestro hierarchy` element tree where the state is reachable
+- Record each as `matches README`, `deviates from README`, or `state not implemented`
+- Report significant deviations as a failed check, with specifics
 
 ## Incremental Verification
 
@@ -127,7 +107,7 @@ Based on changed files, run only necessary checks:
 
 Use `git diff --name-only` to identify changed modules before deciding scope.
 
-**Final gate for a feature:** run `.opencode/scripts/verify-feature.sh <name>` (full). Its `passed` / `FAILED` / `not run` / `not applicable` lines map directly to the verification buckets. An `INCOMPLETE` result is not a pass.
+**Gate for a slice or feature:** every check in "Gate" (`.opencode/agents/dream-general.md`). A check you could not run is `not run` or `blocked by environment`, never passed; the gate is green only when nothing failed and nothing required was left unrun.
 
 ## Constraints
 

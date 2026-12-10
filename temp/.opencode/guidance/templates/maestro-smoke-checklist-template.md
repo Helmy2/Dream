@@ -74,7 +74,7 @@ After Maestro flows complete, validate the rendered UI against the impl module's
 - [ ] Verify the UI elements the README lists appear in the element tree with matching accessibility labels.
 - [ ] Cross-reference visible text content against `shared/core-strings` string resources.
 - [ ] Verify that form save/output actions produce expected success-state content in the element tree.
-- [ ] Include screenshot descriptions and element tree excerpts in `specs/verification-report.md`.
+- [ ] Include screenshot descriptions and element tree excerpts in the result reported in the chat.
 - [ ] If no device or Maestro is available, skip UI inspection and record it as `not run`.
 
 ## Environment Fallbacks
@@ -86,4 +86,4 @@ After Maestro flows complete, validate the rendered UI against the impl module's
 
 ## Reporting
 
-- [ ] Record smoke results in `specs/verification-report.md` as `passed`, `blocked by environment`, `not run`, or `not applicable`.
+- [ ] Report smoke results in the chat as `passed`, `blocked by environment`, `not run`, or `not applicable`.

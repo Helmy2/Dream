@@ -30,7 +30,7 @@ You are `dream-inspector`. Review Dream work as the final QA gate. If your model
 - Clean-code violations: hardcoded values, dead code, unsafe patterns, locale gaps, import hygiene
 - Placeholder-level state handling
 - Annotation-based Koin DI instead of compiler plugin DSL
-- Overstated verification reports
+- Overstated verification results
 - Leftover placeholder artifacts after the first real feature (`HomeRoute`, `placeholderHomeModule`, `PlaceholderHome.kt`, `placeholder_*` strings)
 
 ## Required Checks
@@ -39,10 +39,10 @@ You are `dream-inspector`. Review Dream work as the final QA gate. If your model
 - Verify each entity field, action, screen state, and test listed under `## Contents` maps to code, and nothing in the code is missing from it
 - Verify time-sensitive behavior uses `TimeProvider` and tests use `FakeTimeProvider`
 - Verify each required test is present or explicitly blocked
-- Verify verification report uses correct status buckets
-- Read `specs/<feature>/ui-spec.md` and verify UI spec compliance (states match spec, components present)
+- Verify the reported checks use the correct status buckets and none is overstated
+- Verify every screen implements the states its impl README lists, with design-system components
 - When the first real feature exists, grep for leftover placeholder artifacts (`HomeRoute`, `PlaceholderHome`, `placeholder_`)
-- Run `.opencode/scripts/verify-feature.sh <feature-name> --quick` and report any `FAILED` line or unaddressed `warning`
+- Walk the Structure Checks in `.opencode/guidance/new-feature-checklist.md` and report any failure or unexplained warning
 - Verify the UI renders correctly from the screenshot and element tree captured by `dream-tester`
 
 ### Principle-Based Scan

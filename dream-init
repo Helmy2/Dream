@@ -240,25 +240,6 @@ iosUi: swiftui
 storage: none
 YAMLEOF
 
-cat > "$DEST/specs/verification-report.md" <<- MDEOF
-# Verification Report
-
-## Status
-
-- Overall: partial
-- Verification: not-run
-- Review: not-run
-- Review mode: delegated
-
-## Commands
-
-- none yet
-
-## Notes
-
-- Reset for a new Dream generation cycle.
-MDEOF
-
 [ -f "$DEST/specs/.gitkeep" ] && rm "$DEST/specs/.gitkeep"
 
 ok "✓ specs/ metadata reset."

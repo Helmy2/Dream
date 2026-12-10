@@ -46,7 +46,7 @@ The initial graph covers:
 - stable composition roots
 - UI quality and state design
 - iOS host structure, KMP bridge rules (Swift export), Xcode configuration, and Xcode project and testing limits
-- feature workflow: the first feature replacing the placeholder, and the verify-feature gate
+- feature workflow: the first feature replacing the placeholder, and the Gate
 
 ## Validation
 
