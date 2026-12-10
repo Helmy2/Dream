@@ -18,7 +18,7 @@ A dedicated iOS export module can aggregate domain and data modules for iOS.
 
 Best practice:
 
-- keep the iOS export framework free of Android-only UI dependencies
+- keep the Swift export surface (`umbrella-core`) free of Android-only UI dependencies
 - keep SwiftUI-facing shared core modules free of Compose, Navigation 3 UI, and Koin Compose dependencies
 - export domain/data capabilities cleanly to Swift
 
@@ -43,17 +43,17 @@ Best practice:
 
 - keep native SwiftUI hosts dependent on `umbrella-core`, not on Compose UI aggregators
 - keep the Android app dependent on `umbrella-ui`, not on SwiftUI bridge code
-- do not make the SwiftUI export framework pull in Compose, Navigation 3 UI, or Koin Compose dependencies just to simplify one host app
+- do not make the Swift export surface pull in Compose, Navigation 3 UI, or Koin Compose dependencies just to simplify one host app
 
 ### 19.5 Export transitive shared types deliberately
 
-Kotlin Multiplatform frameworks do not automatically expose every transitive dependency type to Swift.
+Swift export does not automatically expose every transitive dependency type to Swift.
 
 Best practice:
 
-- the iOS app sees code reachable from `iosApp/module.yaml` dependencies (`//shared/umbrella-core`) through the single `KotlinModules` framework
-- mark dependencies `exported` where their types appear in public signatures that Swift consumes
-- verify the generated Objective-C names after changes instead of assuming Kotlin visibility matches Swift visibility
+- the iOS app sees `umbrella-core` (Swift module `KotlinModules`) and each of its `api(...)` project dependencies as its own Swift module (`SharedCoreDomain`, `FeatureExpenseData`), with a `configure(...) { rootPackage = ... }` line per module in `shared/umbrella-core/build.gradle.kts`
+- use `api` where dependency types appear in public signatures that Swift consumes
+- verify the generated Swift names after changes instead of assuming Kotlin visibility matches Swift visibility
 
 ### 19.6 Keep the native host thin even when iOS is fully native
 

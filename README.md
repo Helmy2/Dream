@@ -11,7 +11,7 @@ Dream is a local-first AI app builder for Kotlin Multiplatform. It packages a re
 - `ONBOARDING.md` — Human-readable guide to the project architecture, workflow, and validation model
 - `AGENTS.md` — Repository-level working rules for agents and contributors
 
-The starter builds with the JetBrains Kotlin Toolchain (`./kotlin` CLI, Alpha), not Gradle. See `temp/.opencode/guidance/reference/kotlin-toolchain.md`.
+The starter builds with Gradle (`./gradlew`) and uses Kotlin Swift export for the native SwiftUI iOS app. See `temp/.opencode/guidance/reference/gradle-build.md`.
 
 ## Quick Start
 
@@ -22,7 +22,7 @@ The starter builds with the JetBrains Kotlin Toolchain (`./kotlin` CLI, Alpha), 
 # Or work directly in the template
 cd temp
 ./.opencode/scripts/dream-preflight.sh
-./kotlin build
+./gradlew assemble
 ```
 
 ## Documentation

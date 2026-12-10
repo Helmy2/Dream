@@ -34,7 +34,7 @@
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/05-feature-module-template.md",
         "startLine": 1,
-        "endLine": 62
+        "endLine": 55
       }
     },
     {
@@ -130,7 +130,7 @@
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/23-testing-oriented-practices-to-reuse.md",
         "startLine": 1,
-        "endLine": 29
+        "endLine": 31
       }
     },
     {
@@ -214,7 +214,7 @@
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/36-ios-kmp-bridge-practices.md",
         "startLine": 1,
-        "endLine": 43
+        "endLine": 208
       }
     },
     {
@@ -226,7 +226,7 @@
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/37-ios-xcode-configuration-practices.md",
         "startLine": 1,
-        "endLine": 36
+        "endLine": 56
       }
     },
     {
@@ -238,7 +238,7 @@
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/38-ios-testing-practices.md",
         "startLine": 1,
-        "endLine": 35
+        "endLine": 40
       }
     },
     {
@@ -284,8 +284,8 @@
       "pattern": "feature/<name>-domain",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/05-feature-module-template.md",
-        "startLine": 1,
-        "endLine": 30
+        "startLine": 47,
+        "endLine": 65
       }
     },
     {
@@ -295,8 +295,8 @@
       "pattern": "feature/<name>-data",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/05-feature-module-template.md",
-        "startLine": 1,
-        "endLine": 42
+        "startLine": 66,
+        "endLine": 77
       }
     },
     {
@@ -306,8 +306,8 @@
       "pattern": "feature/<name>-impl",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/05-feature-module-template.md",
-        "startLine": 1,
-        "endLine": 58
+        "startLine": 96,
+        "endLine": 132
       }
     },
     {
@@ -436,8 +436,8 @@
       "strength": "recommended",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/23-testing-oriented-practices-to-reuse.md",
-        "startLine": 21,
-        "endLine": 29
+        "startLine": 31,
+        "endLine": 45
       }
     },
     {
@@ -488,64 +488,64 @@
       "strength": "recommended",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/37-ios-xcode-configuration-practices.md",
-        "startLine": 30,
-        "endLine": 36
+        "startLine": 41,
+        "endLine": 46
       }
     },
     {
       "id": "rule.ios_export_requires_api_and_export",
       "type": "Rule",
-      "name": "Swift-visible shared types require export plus api",
-      "statement": "If Swift should see types from dependent shared modules, the framework must export those modules and the dependency chain must use api instead of implementation.",
+      "name": "Swift-visible shared types require umbrella-core api plus configure",
+      "statement": "If Swift should see types from a shared or feature module, that module must be an api(...) project dependency of shared/umbrella-core (exported as its own Swift module, such as SharedCoreDomain) with a configure(...) { rootPackage = ... } line, and intermediate modules must use api instead of implementation where those types appear in public signatures.",
       "scope": "platform",
       "classification": "kmp_oriented",
       "strength": "non_negotiable",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/36-ios-kmp-bridge-practices.md",
-        "startLine": 29,
-        "endLine": 35
+        "startLine": 37,
+        "endLine": 44
       }
     },
     {
       "id": "rule.ios_framework_search_path",
       "type": "Rule",
-      "name": "Keep iOS framework search paths deterministic",
-      "statement": "FRAMEWORK_SEARCH_PATHS should point at shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME) without duplicate or corrupted entries.",
+      "name": "Keep the required Xcode build settings for Swift export",
+      "statement": "Both configurations set IPHONEOS_DEPLOYMENT_TARGET = 18.0, ENABLE_USER_SCRIPT_SANDBOXING = NO, and EXCLUDED_ARCHS[sdk=iphonesimulator*] = x86_64, and do not set SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor; linking is automatic through the Build Kotlin phase, so no -framework flags or framework search paths are added.",
       "scope": "platform",
       "classification": "project_specific",
       "strength": "recommended",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/37-ios-xcode-configuration-practices.md",
-        "startLine": 14,
-        "endLine": 20
+        "startLine": 15,
+        "endLine": 23
       }
     },
     {
       "id": "rule.ios_xctest_packaging",
       "type": "Rule",
       "name": "Swift unit tests run in a hosted appTests target",
-      "statement": "The Xcode project has an app target (the only one with the Kotlin Toolchain integration script phase) and a hosted appTests unit-test target; Swift tests live in iosApp/test, use @testable import app, and run with xcodebuild test -scheme iosApp; ./kotlin test runs only Kotlin tests.",
+      "statement": "The hand-owned iosApp/iosApp.xcodeproj has an app target (the only one with the Build Kotlin phase, which runs ./gradlew :shared:umbrella-core:embedSwiftExportForXcode) and a hosted appTests unit-test target; Swift tests live in iosApp/test, use @testable import app, and run with xcodebuild test -scheme iosApp, which also builds the app; ./gradlew iosSimulatorArm64Test runs only Kotlin tests.",
       "scope": "platform",
       "classification": "project_specific",
       "strength": "recommended",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/38-ios-testing-practices.md",
         "startLine": 5,
-        "endLine": 11
+        "endLine": 15
       }
     },
     {
       "id": "antipattern.swift_guessing_objc_api",
       "type": "AntiPattern",
-      "name": "Guessing ObjC-shaped Swift API names",
-      "statement": "Do not guess underscore-suffixed enum cases, constructor labels, or other ObjC-shaped names in Swift because there is no SKIE: Kotlin enums and sealed classes are Swift classes, so switch needs a default branch.",
-      "replacementGuidance": "Verify the generated Objective-C API after shared changes and update Swift code to use the real class names, async signatures, and initializer labels.",
+      "name": "Guessing Swift export API names",
+      "statement": "Do not guess Swift names for exported Kotlin API: each module is its own Swift module (import SharedCoreDomain), Kotlin enums are native Swift enums (exhaustive switch, no default branch), sealed types switch on .sealedType(), objects use .shared, top-level functions have no FileNameKt class, default arguments do not exist, and properties named description or hash lose their Swift getter.",
+      "replacementGuidance": "Verify the generated Swift API after shared changes (compiler errors or shared/umbrella-core/build/SwiftExport) and update Swift code to the real module, type, and function names, async signatures, and initializer labels; add Kotlin overloads instead of relying on default arguments.",
       "classification": "kmp_oriented",
       "strength": "caution",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/36-ios-kmp-bridge-practices.md",
-        "startLine": 21,
-        "endLine": 27
+        "startLine": 23,
+        "endLine": 33
       }
     },
     {
@@ -870,15 +870,15 @@
     {
       "id": "antipattern.giant_build_templates",
       "type": "AntiPattern",
-      "name": "Giant build templates",
-      "statement": "Do not create giant module templates that hide the whole build.",
-      "replacementGuidance": "Keep templates narrow and keep real module dependencies explicit in each module.yaml.",
+      "name": "Giant convention plugins",
+      "statement": "Do not create giant convention plugins that hide the whole build.",
+      "replacementGuidance": "Keep convention plugins in build-logic narrow and keep real module dependencies explicit in each build.gradle.kts.",
       "classification": "universal",
       "strength": "caution",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/07-build-system-practices.md",
-        "startLine": 7,
-        "endLine": 23
+        "startLine": 10,
+        "endLine": 28
       }
     },
     {
@@ -1006,55 +1006,15 @@
       }
     },
     {
-      "id": "section.archetypes",
+      "id": "section.feature_workflow",
       "type": "Section",
-      "title": "Archetype Practices",
+      "title": "First Feature and Verification Gate Practices",
       "sectionNumber": "40",
       "documentId": "document.best_practices",
       "source": {
-        "file": ".opencode/knowledge-graph/best-practices/40-archetype-practices.md",
+        "file": ".opencode/knowledge-graph/best-practices/40-feature-workflow-practices.md",
         "startLine": 1,
-        "endLine": 42
-      }
-    },
-    {
-      "id": "practice.choose_archetype",
-      "type": "Practice",
-      "name": "Choose an archetype before planning a feature",
-      "statement": "Read the archetype index and each archetype.yaml, pick the closest fit by when_to_use and when_not_to_use, and record it (or none with the reason) in the plan's Archetype section.",
-      "classification": "project_specific",
-      "strength": "default",
-      "source": {
-        "file": ".opencode/knowledge-graph/best-practices/40-archetype-practices.md",
-        "startLine": 5,
-        "endLine": 9
-      }
-    },
-    {
-      "id": "rule.adapt_archetype_not_copy",
-      "type": "Rule",
-      "name": "Adapt archetypes, never copy them unchanged",
-      "statement": "Rename consistently using the archetype's naming map, drop demo content (seed data, demo enums, demo strings), and keep its pitfalls in mind. Archetypes are reference code, not templates; apply-verbatim.sh is for the archetype check only.",
-      "scope": "feature-generation",
-      "classification": "project_specific",
-      "strength": "non_negotiable",
-      "source": {
-        "file": ".opencode/knowledge-graph/best-practices/40-archetype-practices.md",
-        "startLine": 11,
-        "endLine": 17
-      }
-    },
-    {
-      "id": "practice.validate_archetypes",
-      "type": "Practice",
-      "name": "Re-validate archetypes when versions change",
-      "statement": "Archetype code lives outside the build. Run the archetype check (scratch copy outside git and outside /tmp, /var, /etc; apply-verbatim.sh; full verify-feature.sh) before releases and whenever the Toolchain or library versions change.",
-      "classification": "project_specific",
-      "strength": "recommended",
-      "source": {
-        "file": ".opencode/knowledge-graph/best-practices/40-archetype-practices.md",
-        "startLine": 25,
-        "endLine": 30
+        "endLine": 21
       }
     },
     {
@@ -1066,23 +1026,36 @@
       "classification": "project_specific",
       "strength": "non_negotiable",
       "source": {
-        "file": ".opencode/knowledge-graph/best-practices/40-archetype-practices.md",
-        "startLine": 32,
-        "endLine": 37
+        "file": ".opencode/knowledge-graph/best-practices/40-feature-workflow-practices.md",
+        "startLine": 11,
+        "endLine": 16
       }
     },
     {
-      "id": "antipattern.shipping_archetype_content",
+      "id": "practice.replace_placeholder_home",
+      "type": "Practice",
+      "name": "The first feature replaces the placeholder home",
+      "statement": "Point navigatorModule at the first feature's route, add its Koin modules to initKoin, delete PlaceholderHome.kt, and remove placeholder_* strings on both platforms (New Feature Checklist, First Feature).",
+      "classification": "project_specific",
+      "strength": "default",
+      "source": {
+        "file": ".opencode/knowledge-graph/best-practices/40-feature-workflow-practices.md",
+        "startLine": 5,
+        "endLine": 9
+      }
+    },
+    {
+      "id": "antipattern.keeping_placeholder_content",
       "type": "AntiPattern",
-      "name": "Shipping archetype content in a product feature",
-      "statement": "Leaving the sample naming, seed rows, demo categories, or demo strings in a feature, or keeping HomeRoute and placeholder_* strings after the first real feature.",
-      "replacementGuidance": "Adapt the archetype per the naming map, remove demo content, and follow the First Feature checklist to remove the placeholder before review.",
+      "name": "Keeping placeholder content after the first feature",
+      "statement": "Leaving HomeRoute, PlaceholderHome.kt, or placeholder_* strings in the app after the first real feature.",
+      "replacementGuidance": "Remove the placeholder per the First Feature checklist before review.",
       "classification": "project_specific",
       "strength": "non_negotiable",
       "source": {
-        "file": ".opencode/knowledge-graph/best-practices/40-archetype-practices.md",
-        "startLine": 39,
-        "endLine": 42
+        "file": ".opencode/knowledge-graph/best-practices/40-feature-workflow-practices.md",
+        "startLine": 18,
+        "endLine": 21
       }
     }
   ],
@@ -1104,7 +1077,7 @@
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/05-feature-module-template.md",
         "startLine": 1,
-        "endLine": 62
+        "endLine": 55
       }
     },
     {
@@ -1184,7 +1157,7 @@
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/23-testing-oriented-practices-to-reuse.md",
         "startLine": 1,
-        "endLine": 29
+        "endLine": 31
       }
     },
     {
@@ -1254,7 +1227,7 @@
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/36-ios-kmp-bridge-practices.md",
         "startLine": 1,
-        "endLine": 43
+        "endLine": 208
       }
     },
     {
@@ -1264,7 +1237,7 @@
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/37-ios-xcode-configuration-practices.md",
         "startLine": 1,
-        "endLine": 36
+        "endLine": 56
       }
     },
     {
@@ -1274,7 +1247,7 @@
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/38-ios-testing-practices.md",
         "startLine": 1,
-        "endLine": 35
+        "endLine": 40
       }
     },
     {
@@ -1323,8 +1296,8 @@
       "to": "layer.domain",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/05-feature-module-template.md",
-        "startLine": 12,
-        "endLine": 29
+        "startLine": 47,
+        "endLine": 65
       }
     },
     {
@@ -1333,8 +1306,8 @@
       "to": "layer.data",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/05-feature-module-template.md",
-        "startLine": 31,
-        "endLine": 41
+        "startLine": 66,
+        "endLine": 77
       }
     },
     {
@@ -1343,8 +1316,8 @@
       "to": "layer.presentation",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/05-feature-module-template.md",
-        "startLine": 43,
-        "endLine": 58
+        "startLine": 96,
+        "endLine": 132
       }
     },
     {
@@ -1353,8 +1326,8 @@
       "to": "layer.presentation",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/05-feature-module-template.md",
-        "startLine": 22,
-        "endLine": 29
+        "startLine": 47,
+        "endLine": 65
       }
     },
     {
@@ -1363,8 +1336,8 @@
       "to": "layer.data",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/05-feature-module-template.md",
-        "startLine": 22,
-        "endLine": 29
+        "startLine": 47,
+        "endLine": 65
       }
     },
     {
@@ -1593,8 +1566,8 @@
       "to": "section.testing_practices",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/23-testing-oriented-practices-to-reuse.md",
-        "startLine": 21,
-        "endLine": 29
+        "startLine": 31,
+        "endLine": 45
       }
     },
     {
@@ -1633,8 +1606,8 @@
       "to": "section.ios_kmp_bridge",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/36-ios-kmp-bridge-practices.md",
-        "startLine": 29,
-        "endLine": 35
+        "startLine": 37,
+        "endLine": 44
       }
     },
     {
@@ -1643,8 +1616,8 @@
       "to": "section.ios_xcode_configuration",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/37-ios-xcode-configuration-practices.md",
-        "startLine": 14,
-        "endLine": 20
+        "startLine": 15,
+        "endLine": 23
       }
     },
     {
@@ -1653,8 +1626,8 @@
       "to": "section.ios_xcode_configuration",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/37-ios-xcode-configuration-practices.md",
-        "startLine": 30,
-        "endLine": 36
+        "startLine": 41,
+        "endLine": 46
       }
     },
     {
@@ -1664,7 +1637,7 @@
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/38-ios-testing-practices.md",
         "startLine": 5,
-        "endLine": 11
+        "endLine": 15
       }
     },
     {
@@ -1673,8 +1646,8 @@
       "to": "section.ios_kmp_bridge",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/36-ios-kmp-bridge-practices.md",
-        "startLine": 21,
-        "endLine": 27
+        "startLine": 23,
+        "endLine": 33
       }
     },
     {
@@ -1733,8 +1706,8 @@
       "to": "practice.feature_based_packaging",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/07-build-system-practices.md",
-        "startLine": 16,
-        "endLine": 23
+        "startLine": 10,
+        "endLine": 28
       }
     },
     {
@@ -1820,81 +1793,51 @@
     {
       "from": "document.best_practices",
       "type": "CONTAINS",
-      "to": "section.archetypes",
+      "to": "section.feature_workflow",
       "source": {
-        "file": ".opencode/knowledge-graph/best-practices/40-archetype-practices.md",
+        "file": ".opencode/knowledge-graph/best-practices/40-feature-workflow-practices.md",
         "startLine": 1,
-        "endLine": 42
-      }
-    },
-    {
-      "from": "practice.choose_archetype",
-      "type": "APPLIES_TO",
-      "to": "section.archetypes",
-      "source": {
-        "file": ".opencode/knowledge-graph/best-practices/40-archetype-practices.md",
-        "startLine": 5,
-        "endLine": 9
-      }
-    },
-    {
-      "from": "rule.adapt_archetype_not_copy",
-      "type": "APPLIES_TO",
-      "to": "section.archetypes",
-      "source": {
-        "file": ".opencode/knowledge-graph/best-practices/40-archetype-practices.md",
-        "startLine": 11,
-        "endLine": 17
-      }
-    },
-    {
-      "from": "practice.validate_archetypes",
-      "type": "APPLIES_TO",
-      "to": "section.archetypes",
-      "source": {
-        "file": ".opencode/knowledge-graph/best-practices/40-archetype-practices.md",
-        "startLine": 25,
-        "endLine": 30
+        "endLine": 21
       }
     },
     {
       "from": "rule.verify_feature_gate",
       "type": "APPLIES_TO",
-      "to": "section.archetypes",
+      "to": "section.feature_workflow",
       "source": {
-        "file": ".opencode/knowledge-graph/best-practices/40-archetype-practices.md",
-        "startLine": 32,
-        "endLine": 37
-      }
-    },
-    {
-      "from": "antipattern.shipping_archetype_content",
-      "type": "APPLIES_TO",
-      "to": "section.archetypes",
-      "source": {
-        "file": ".opencode/knowledge-graph/best-practices/40-archetype-practices.md",
-        "startLine": 39,
-        "endLine": 42
-      }
-    },
-    {
-      "from": "antipattern.shipping_archetype_content",
-      "type": "REPLACED_BY",
-      "to": "rule.adapt_archetype_not_copy",
-      "source": {
-        "file": ".opencode/knowledge-graph/best-practices/40-archetype-practices.md",
-        "startLine": 39,
-        "endLine": 42
-      }
-    },
-    {
-      "from": "rule.adapt_archetype_not_copy",
-      "type": "REQUIRES",
-      "to": "practice.choose_archetype",
-      "source": {
-        "file": ".opencode/knowledge-graph/best-practices/40-archetype-practices.md",
+        "file": ".opencode/knowledge-graph/best-practices/40-feature-workflow-practices.md",
         "startLine": 11,
-        "endLine": 17
+        "endLine": 16
+      }
+    },
+    {
+      "from": "practice.replace_placeholder_home",
+      "type": "APPLIES_TO",
+      "to": "section.feature_workflow",
+      "source": {
+        "file": ".opencode/knowledge-graph/best-practices/40-feature-workflow-practices.md",
+        "startLine": 5,
+        "endLine": 9
+      }
+    },
+    {
+      "from": "antipattern.keeping_placeholder_content",
+      "type": "APPLIES_TO",
+      "to": "section.feature_workflow",
+      "source": {
+        "file": ".opencode/knowledge-graph/best-practices/40-feature-workflow-practices.md",
+        "startLine": 18,
+        "endLine": 21
+      }
+    },
+    {
+      "from": "antipattern.keeping_placeholder_content",
+      "type": "REPLACED_BY",
+      "to": "practice.replace_placeholder_home",
+      "source": {
+        "file": ".opencode/knowledge-graph/best-practices/40-feature-workflow-practices.md",
+        "startLine": 18,
+        "endLine": 21
       }
     }
   ]

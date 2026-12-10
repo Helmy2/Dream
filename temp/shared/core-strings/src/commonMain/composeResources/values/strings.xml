@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="placeholder_title">Your app starts here</string>
+    <string name="placeholder_body">No feature has been added yet. Build the first feature with /dream-create.</string>
+</resources>

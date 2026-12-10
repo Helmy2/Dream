@@ -38,22 +38,20 @@ Prefer linking to those documents in discussions and change summaries instead of
   - `dream-improve` — Apply unapplied feature retrospectives and token optimization
   - `dream-info` — Display Dream tool overview, commands, agents, and features
 - [temp/.opencode/guidance/](temp/.opencode/guidance): packaged operating guidance and prompt scaffolds
-- [temp/.opencode/archetypes/](temp/.opencode/archetypes/README.md): working reference features (`local-crud`) that agents read and adapt when building a similar feature
-- [plans/](plans): Dream's own change plans and baselines (not part of the starter)
 - [temp/.opencode/guidance/reference/](temp/.opencode/guidance/reference): agent constraints, non-negotiable rules, verification commands/patterns, skip conditions, and token optimization guidelines
 - [temp/.opencode/guidance/templates/](temp/.opencode/guidance/templates): feature contract, feature report, feature spec, plan, maestro smoke checklist, retrospective, and verification report templates
 - [temp/.opencode/knowledge-graph/README.md](temp/.opencode/knowledge-graph/README.md): packaged reusable architecture rules and source graph
 - [temp/.opencode/scripts/dream-preflight.sh](temp/.opencode/scripts/dream-preflight.sh): local readiness check for git, Android SDK, and tooling
-- [temp/.opencode/scripts/sync-pbxproj.rb](temp/.opencode/scripts/sync-pbxproj.rb): obsolete under the Kotlin Toolchain (the Xcode project uses a file-system-synchronized folder, so new Swift files are picked up automatically); kept only for reference
-- [temp/.opencode/scripts/fix-ios-project.sh](temp/.opencode/scripts/fix-ios-project.sh): re-applies hand-maintained `module.xcodeproj` settings (wrapper path, deployment target, bundle id) and restores the `appTests` testable in `iosApp.xcscheme` after the Toolchain regenerates the project
+- [temp/build-logic/](temp/build-logic): Gradle convention plugins (`dream.kmp.library`, `dream.kmp.android`, `dream.compose`, `dream.feature.impl`, `dream.android.app`)
+- [temp/gradle/libs.versions.toml](temp/gradle/libs.versions.toml): version catalog (library, plugin and SDK versions)
 - [temp/.opencode/scripts/verify-feature.sh](temp/.opencode/scripts/verify-feature.sh): final gate for a feature (structure, architecture, wiring, then build and tests; `--quick` for structure only), with a self-test in `test-verify-feature.sh`
 - [temp/.opencode/scripts/start-codebase-memory-mcp.sh](temp/.opencode/scripts/start-codebase-memory-mcp.sh): launches codebase-memory-mcp binary for code intelligence via persistent knowledge graph
 
-## Build system: Kotlin Toolchain (Alpha)
+## Build system: Gradle + Kotlin Swift export
 
-The starter builds with the JetBrains Kotlin Toolchain (`./kotlin` CLI, YAML config, v0.14, Alpha). There is no Gradle, `gradlew`, or `build.gradle.kts`. Modules are declared in `temp/project.yaml` and each has a `module.yaml`; module names equal directory names (for example `core-domain`, `sample-impl`). iOS is native SwiftUI only (`temp/iosApp`); Android UI is Jetpack Compose in Android-only modules.
+The starter builds with Gradle (wrapper `./gradlew`, Gradle 9.9.3, Kotlin 2.5.0, AGP 9.5.3). Versions live in `temp/gradle/libs.versions.toml`; shared build settings live in convention plugins under `temp/build-logic`. Modules are included in `temp/settings.gradle.kts` and the Gradle path mirrors the directory (`:shared:core-domain`, `:feature:<name>-data`). iOS is native SwiftUI only (`temp/iosApp`); Android UI is Jetpack Compose in Android-only modules. AGP 9.5.3 is newer than the range Kotlin 2.5.0 is tested against (up to 9.4.1); try 9.4.1 first if the Kotlin/AGP integration breaks.
 
-Not supported by Toolchain 0.14: SKIE, Swift export, and the Xcode 27 JSON project format (`project.xcproj`). The Xcode project has an `app` target (carries the Kotlin integration script phase) and a hosted `appTests` unit-test target (Swift tests in `iosApp/test`, run with `xcodebuild test`). Full reference: [temp/.opencode/guidance/reference/kotlin-toolchain.md](temp/.opencode/guidance/reference/kotlin-toolchain.md).
+iOS interop uses Kotlin Swift export (Beta), exported from `shared/umbrella-core` as the Swift modules `KotlinModules`, `SharedCoreDomain` and `SharedCoreData`. The hand-owned Xcode project `iosApp/iosApp.xcodeproj` (deployment target iOS 18) has an `app` target whose Build Kotlin phase runs `./gradlew :shared:umbrella-core:embedSwiftExportForXcode`, and a hosted `appTests` unit-test target (Swift tests in `iosApp/test`, run with `xcodebuild test`). Full reference: [temp/.opencode/guidance/reference/gradle-build.md](temp/.opencode/guidance/reference/gradle-build.md).
 
 ## MCP Servers
 
@@ -95,23 +93,23 @@ The repository root is not the main build execution surface. For starter validat
 ```bash
 cd temp
 ./.opencode/scripts/dream-preflight.sh
-./kotlin build
-./kotlin test --platform=android
-./kotlin test --platform=iosSimulatorArm64
-./kotlin build -m androidApp --platform=android
-./kotlin build -m iosApp --platform=iosSimulatorArm64
+./gradlew assemble
+./gradlew testAndroidHostTest
+./gradlew iosSimulatorArm64Test
+./gradlew :androidApp:assembleDebug
+xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=<iPhone>' CODE_SIGNING_ALLOWED=NO
 ```
 
-Focused iteration example: `./kotlin test -m sample-impl --platform=android`.
+Focused iteration example: `./gradlew :shared:core-domain:testAndroidHostTest`.
 
 Dream's stricter final verification target is documented in [temp/.opencode/guidance/dream-agent-operating-guide.md](temp/.opencode/guidance/dream-agent-operating-guide.md):
 
 ```bash
-./kotlin build
-./kotlin test --platform=android
-./kotlin test --platform=iosSimulatorArm64
-./kotlin build -m androidApp --platform=android
-./kotlin build -m iosApp --platform=iosSimulatorArm64
+./gradlew assemble
+./gradlew testAndroidHostTest
+./gradlew iosSimulatorArm64Test
+./gradlew :androidApp:assembleDebug
+xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=<iPhone>' CODE_SIGNING_ALLOWED=NO
 # Android CLI install/launch/log inspection
 # xcrun simctl install/launch/log inspection
 ```
@@ -122,7 +120,6 @@ Use the lighter template commands for focused iteration, but do not report final
 
 - If you change generation workflow or success criteria, update [temp/.opencode/guidance/dream-agent-operating-guide.md](temp/.opencode/guidance/dream-agent-operating-guide.md) and the relevant files under [temp/.opencode/guidance/prompts/](temp/.opencode/guidance/prompts/).
 - If you change reusable architecture rules, update the corresponding files in [temp/.opencode/knowledge-graph/best-practices/](temp/.opencode/knowledge-graph/best-practices/README.md), keep `graph.json` and `source-chunks.json` in step, and run `python3 temp/.opencode/knowledge-graph/test/test_graph.py`.
-- If you add or change an archetype, update its `archetype.yaml` and `wiring.md`, then run the archetype check described in [temp/.opencode/archetypes/README.md](temp/.opencode/archetypes/README.md).
 - If you change starter structure or validation commands, update [temp/AGENTS.md](temp/AGENTS.md).
 - If you add or change scripts, update the relevant files under [temp/.opencode/scripts/](temp/.opencode/scripts/) and document them in root [ONBOARDING.md](ONBOARDING.md) and [AGENTS.md](AGENTS.md).
 

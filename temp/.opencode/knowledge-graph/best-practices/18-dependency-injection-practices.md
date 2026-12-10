@@ -71,28 +71,26 @@ Best practice:
 
 ### 18.7 Koin compiler plugin setup reference
 
-**Plugin setup** (per module in `module.yaml`; there is no Gradle plugin):
-```yaml
-settings:
-  kotlin:
-    compilerPlugins:          # not platform-scopable
-      - id: io.insert-koin.compiler.plugin
-        dependency: $libs.koin.compiler.plugin
-        options:
-          moduleId: <module name>   # REQUIRED and unique per module
+**Plugin setup** (per module in `build.gradle.kts`, only in modules that declare Koin modules):
+```kotlin
+plugins {
+    id("dream.feature.impl")
+    alias(libs.plugins.koin.compiler)
+}
 ```
 
-`moduleId` must be unique per module (use the module name) to avoid duplicate generated Koin hint classes in the APK.
+The plugin needs no per-module id under Gradle.
 
-**Module dependencies** (in `feature/<name>-impl/module.yaml`):
-```yaml
-dependencies:
-  - $libs.koin.core
-  - $libs.koin.compose
-  - $libs.koin.navigation3
+**Module dependencies** (in `feature/<name>-impl/build.gradle.kts`):
+```kotlin
+commonMain.dependencies {
+    implementation(libs.koin.core)
+    implementation(libs.koin.compose)
+    implementation(libs.koin.composeNavigation3)
+}
 ```
 
-**Compiler DSL registrations** (in `feature/<name>-impl/src/.../di/FeatureModule.kt`):
+**Compiler DSL registrations** (in `feature/<name>-impl/src/commonMain/kotlin/.../di/FeatureModule.kt`):
 ```kotlin
 import org.koin.dsl.module
 import org.koin.core.module.dsl.viewModel
@@ -120,7 +118,7 @@ val featureModule = module {
 }
 ```
 
-**Umbrella import** (in `shared/umbrella-ui/src/.../UiModule.kt`):
+**Umbrella import** (in `shared/umbrella-ui/src/commonMain/kotlin/.../UiModule.kt`):
 ```kotlin
 val UiModule = module {
     includes(featureModule)
@@ -134,6 +132,6 @@ Best practice:
 - use `single { }` for repositories and shared services (one instance per app)
 - import from `org.koin.plugin.module.dsl.*` for compile-safe registrations
 - do not use `@KoinViewModel`, `@Module`, `@ComponentScan`, or `@ComponentWithoutAnnotation` unless the user explicitly requests annotation style
-- verify DI graph resolves with `./kotlin test -m umbrella-ui --platform=android`
+- verify DI graph resolves with `./gradlew :shared:umbrella-ui:testAndroidHostTest`
 
 > **Reference:** [Koin KMP documentation](https://insert-koin.io/docs/reference/koin-mp/kmp/)

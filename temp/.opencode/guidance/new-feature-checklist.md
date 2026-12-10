@@ -28,20 +28,19 @@ Every line is `passed`, `FAILED`, `warning`, `not applicable`, or `not run`, mat
 
 | Check | What it enforces |
 | --- | --- |
-| M1-M3 | the four modules exist with `module.yaml`, are listed in `project.yaml`, and module names are unique |
-| K1-K2 | Koin compiler plugin `moduleId` equals the module name and is unique across the project |
+| M1-M3 | the modules exist with `build.gradle.kts`, are `include`d in `settings.gradle.kts`, and leaf module names are unique |
 | D1-D5 | domain is pure Kotlin; api is a minimal `NavKey` contract; data does not reach into presentation; impl uses api and domain, not data |
 | X1-X2 | no other module depends on `<name>-impl`; cross-feature `-data` reuse is flagged |
 | W1-W4 | umbrella-ui depends on impl and api; impl and data Koin modules are installed; Navigation 3 entry providers exist |
 | T1 | domain, data, and impl each have tests |
 | S1-S4 | no hardcoded UI text; raw Material3 flagged; Android and iOS string keys match |
-| I1-I4 | SwiftUI views, view models, bridge, Swift tests; the `appTests` testable in `iosApp.xcscheme` is intact (repaired if the Toolchain stripped it) |
+| I1-I4 | SwiftUI views, view models, bridge, Swift tests; `umbrella-core` declares `api(projects.feature.<x>Data)` so Swift export exposes it |
 | E1-E2 | Maestro flows exist and use the real `applicationId` |
-| B1-B7 | `./kotlin build`, Android and iOS Kotlin tests, both app builds, Swift tests |
+| B1-B5 | `./gradlew assemble`, `testAndroidHostTest`, `iosSimulatorArm64Test`, `:androidApp:assembleDebug`, `xcodebuild test` (iOS app build + Swift tests) |
 
 The script cannot judge contract parity, UI quality, or runtime behavior. The items below that it does not cover still apply, along with device launch, log inspection, and `/dream-e2e`.
 
-`.opencode/scripts/test-verify-feature.sh` breaks a scratch copy of the project in 20 ways and checks the gate catches each one. Run it after editing `verify-feature.sh`.
+`.opencode/scripts/test-verify-feature.sh` breaks a scratch copy of the project in 19 ways and checks the gate catches each one. Run it after editing `verify-feature.sh`.
 
 ---
 
@@ -50,7 +49,6 @@ The script cannot judge contract parity, UI quality, or runtime behavior. The it
 - [ ] Create `specs/<feature-name>/plan.md` using the plan template before any implementation.
 - [ ] Plan must define: feature goal, priority, modules to create/modify, screens with states, architecture decisions, dependencies, and slices.
 - [ ] Slice the feature vertically (each slice runnable on both platforms, never by layer). Slice 1 is the foundation: all four modules, tests, SwiftUI, bridge, and Maestro flow. Each slice has an observable acceptance line.
-- [ ] Choose an archetype from `.opencode/archetypes/README.md` (for example `local-crud`) and say why it fits, or state that none does. Read its `archetype.yaml` and `wiring.md` before designing modules.
 - [ ] Present the plan to the user and ask: **questions? edits? confirm? deny?**
 - [ ] On **Confirm**: create feature branch (`dream/feature/<name>`) and proceed.
 - [ ] On **Edit**: update plan and re-present; loop until confirmed or denied.
@@ -65,14 +63,13 @@ The script cannot judge contract parity, UI quality, or runtime behavior. The it
 
 ## Feature Modules (Always)
 
-- [ ] Add `feature/<feature-name>-domain/module.yaml` (`kmp/lib`, pure Kotlin).
-- [ ] Add `feature/<feature-name>-data/module.yaml` when persistence or network is needed.
-- [ ] Add `feature/<feature-name>-api/module.yaml` with `NavKey` route types only; no Koin definitions.
-- [ ] Add `feature/<feature-name>-impl/module.yaml` (`platforms: [android]`, Compose) with screens, ViewModels, UI state, and Koin module.
-- [ ] Module names equal directory names and must be unique across the project (e.g. `<feature-name>-domain`, never a bare `domain`).
-- [ ] Set a unique Koin compiler plugin `moduleId` (the module name) in each module that applies the Koin plugin.
+- [ ] Add `feature/<feature-name>-domain/build.gradle.kts` (`dream.kmp.library`, pure Kotlin).
+- [ ] Add `feature/<feature-name>-data/build.gradle.kts` (`dream.kmp.library`) when persistence or network is needed.
+- [ ] Add `feature/<feature-name>-api/build.gradle.kts` (`dream.kmp.library`) with `NavKey` route types only; no Koin definitions.
+- [ ] Add `feature/<feature-name>-impl/build.gradle.kts` (`dream.feature.impl`, Android-only Compose) with screens, ViewModels, UI state, and Koin module.
+- [ ] Leaf directory names must be unique across the project (e.g. `<feature-name>-domain`, never a bare `domain`).
 - [ ] For multi-word features, keep folder names, module names, and packages aligned.
-- [ ] Add each new module to `project.yaml` (create dir + `module.yaml` + `project.yaml` entry), and add `//feature/<feature-name>-...` dependencies in the consuming `module.yaml` files.
+- [ ] Add each new module to `settings.gradle.kts` (create dir + `build.gradle.kts` + `include(":feature:<feature-name>-<layer>")`), and add `api(projects.feature.<x>Domain)` / `implementation(...)` dependencies in the consuming `build.gradle.kts` files.
 - [ ] Keep repository interfaces in domain, implementations in data.
 - [ ] Inject PresentationMapper into ViewModels via Koin `factory` — not in composables.
 - [ ] Expose UI models (not domain types) in ViewModel state.
@@ -87,7 +84,7 @@ The script cannot judge contract parity, UI quality, or runtime behavior. The it
 - [ ] Import feature `impl` Koin modules in `shared/umbrella-ui`.
 - [ ] Register data/domain dependencies in `shared/umbrella-core`.
 - [ ] Use Koin compiler plugin DSL; no `@KoinViewModel`, `@Module`, or `@ComponentScan`.
-- [ ] Configure the Koin compiler plugin (`settings.kotlin.compilerPlugins` with unique `moduleId`) in `module.yaml` of modules using compiler DSL.
+- [ ] Apply the Koin compiler plugin (`alias(libs.plugins.koin.compiler)`) in `build.gradle.kts` of modules using compiler DSL.
 - [ ] Add all user-visible strings to `shared/core-strings` before writing UI text.
 - [ ] Cross-feature navigation goes through target feature's `api` only.
 
@@ -102,7 +99,7 @@ The script cannot judge contract parity, UI quality, or runtime behavior. The it
 - [ ] Add domain tests for model construction, value rules, and repository contracts.
 - [ ] Add data tests for entity/domain mapping and repository behavior.
 - [ ] Add presentation tests for loading, empty, content, error, action handling, and event emission.
-- [ ] Ensure required `test-dependencies` are declared in each module's `module.yaml` before writing tests.
+- [ ] Ensure required `commonTest.dependencies` are declared in each module's `build.gradle.kts` before writing tests.
 
 ## Git Branching (Always)
 
@@ -151,11 +148,11 @@ Apply when the feature has an iOS screen:
 - [ ] Create SwiftUI views in `iosApp/src/<FeatureName>/Views/`.
 - [ ] Create `@Observable` ViewModels in `iosApp/src/<FeatureName>/ViewModels/`.
 - [ ] Create Swift models in `iosApp/src/<FeatureName>/Models/` when needed.
-- [ ] Add the feature's own bridge under `iosApp/src/<FeatureName>/Bridge/` (import `KotlinModules`). The Kotlin side (`*OrThrow` helpers and the `ios<Feature>Repository()` factory) lives in `feature/<name>-data` (`src@ios` for the factory), not in `umbrella-core`. Generic bridge types such as `BridgeError` stay in `iosApp/src/Core/`.
+- [ ] Add the feature's own bridge under `iosApp/src/<FeatureName>/Bridge/` (`import FeatureXData`, Swift export). The Kotlin side (`*OrThrow` helpers and the `ios<Feature>Repository()` factory) lives in `feature/<name>-data` (`src/iosMain/kotlin` for the factory), not in `umbrella-core`. Expose it with `api(projects.feature.<x>Data)` (+ domain) and a `configure(projects.feature.<x>Data) { rootPackage = "<pkg>.feature.<x>.data" }` line in `shared/umbrella-core/build.gradle.kts`. Generic bridge types such as `BridgeError` stay in `iosApp/src/Core/`.
 - [ ] Add string keys to `iosApp/src/Localizable.xcstrings` matching `strings.xml`.
 - [ ] New `.swift` files in `iosApp/src` are picked up automatically (no project sync script).
-- [ ] Run `./kotlin build -m iosApp --platform=iosSimulatorArm64` and install/launch with `xcrun simctl`. 
-- [ ] Run `.opencode/scripts/fix-ios-project.sh`, then the Swift unit tests: `xcodebuild test -project iosApp/module.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=<an available simulator>' CODE_SIGNING_ALLOWED=NO` (tests in `iosApp/test`, target `appTests`; list simulators with `xcrun simctl list devices available`). `verify-feature.sh` does both.
+- [ ] Build with `xcodebuild build -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO` and install/launch with `xcrun simctl`.
+- [ ] Run the Swift unit tests: `xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=<an available simulator>' CODE_SIGNING_ALLOWED=NO` (tests in `iosApp/test`, target `appTests`; list simulators with `xcrun simctl list devices available`). `verify-feature.sh` runs the tests (B5), which also build the app.
 
 ## Responsive Forms And IME (Forms)
 

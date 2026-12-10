@@ -82,7 +82,7 @@ When a phase fails or skip condition triggers, present these options:
 ### Recovery Options
 
 1. **Repair**: Delegate to `dream-implementer-ui` (platform: ios) with fix suggestion:
-   - Add the missing `//feature/...` dependency to `shared/umbrella-core/module.yaml` (so it is part of `KotlinModules`) or fix the Swift usage
+   - Add the missing `api(projects.feature.<x>Data)` dependency (and `configure(...)` line) to `shared/umbrella-core/build.gradle.kts` (so Swift export generates `FeatureXData`) or fix the Swift usage
 
 2. **Rollback**: `git checkout a1b2c3d` (last checkpoint: Phase 2 completed)
 

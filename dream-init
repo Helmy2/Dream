@@ -145,7 +145,7 @@ info "📦 Copying template..."
 [ -e "$DEST" ] && rm -rf "$DEST"
 
 rsync -a \
-    --exclude="build/" --exclude=".kotlin/" \
+    --exclude="build/" --exclude=".kotlin/" --exclude=".gradle/" \
     --exclude=".idea/" --exclude="local.properties" \
     --exclude=".DS_Store" --exclude="*.iml" \
     "$TEMPLATE_DIR/" "$DEST/"
@@ -161,7 +161,7 @@ FILE_TYPES=(-name "*.kt" -o -name "*.xml" -o -name "*.swift" \
            -o -name "*.xcconfig" -o -name "*.json" -o -name "*.md" \
            -o -name "*.yaml" -o -name "*.yml" -o -name "*.properties" \
            -o -name "*.xcscheme" -o -name "*.pbxproj" -o -name "*.plist" \
-           -o -name "*.xcstrings" -o -name "*.toml")
+           -o -name "*.xcstrings" -o -name "*.toml" -o -name "*.kts")
 
 sed_replace() {
     local pattern="$1" replacement="$2"
@@ -187,7 +187,7 @@ if [ "$ANDROID_APP_ID" != "${PACKAGE_ROOT}.android" ]; then
     info "  Android app ID: ${PACKAGE_ROOT}.android -> ${ANDROID_APP_ID}"
     ESC_OLD_APPID="$(escape_sed_pattern "${PACKAGE_ROOT}.android")"
     ESC_NEW_APPID="$(escape_sed_replacement "$ANDROID_APP_ID")"
-    LC_ALL=C sed -i '' "s/applicationId: ${ESC_OLD_APPID}/applicationId: ${ESC_NEW_APPID}/" "$DEST/androidApp/module.yaml"
+    LC_ALL=C sed -i '' "s/applicationId = \"${ESC_OLD_APPID}\"/applicationId = \"${ESC_NEW_APPID}\"/" "$DEST/androidApp/build.gradle.kts"
     while IFS= read -r -d '' f; do
         LC_ALL=C sed -i '' "s/appId: ${ESC_OLD_APPID}/appId: ${ESC_NEW_APPID}/g" "$f" 2>/dev/null || true
     done < <(find "$DEST/maestro" -type f \( -name "*.yaml" -o -name "*.yml" \) -print0 2>/dev/null)
@@ -280,7 +280,7 @@ ok "✓ specs/ metadata reset."
 # ──────────────────────────────────────────────
 info "🧹 Cleaning up..."
 
-rm -rf "$DEST/build" "$DEST/.kotlin" "$DEST/.idea" \
+rm -rf "$DEST/build" "$DEST/.kotlin" "$DEST/.gradle" "$DEST/.idea" \
        "$DEST/local.properties" 2>/dev/null || true
 find "$DEST" -name ".DS_Store" -delete 2>/dev/null || true
 find "$DEST" -name "*.iml" -delete 2>/dev/null || true
@@ -337,12 +337,18 @@ check_install "maestro" \
     "command -v maestro" \
     "curl -Ls https://get.maestro.mobile.dev | bash" || true
 
-# Kotlin Toolchain (the ./kotlin wrapper downloads the toolchain and its own JDK on first use)
-printf "  %-30s" "Kotlin Toolchain (./kotlin):"
-if [ -x "$DEST/kotlin" ]; then
+# Gradle wrapper (downloads Gradle on first use; needs a JDK 17+ on the machine)
+printf "  %-30s" "Gradle wrapper (./gradlew):"
+if [ -x "$DEST/gradlew" ]; then
     ok "wrapper present"
 else
-    warn "missing — run: kotlin update --create (inside $DEST)"
+    warn "missing or not executable — restore gradlew from the Dream template"
+fi
+printf "  %-30s" "JDK 17+:"
+if java -version 2>&1 | grep -Eq 'version "(1[7-9]|[2-9][0-9])'; then
+    ok "found"
+else
+    warn "not found — install a JDK 17+ (Android Studio bundles one) and set JAVA_HOME"
 fi
 
 echo ""

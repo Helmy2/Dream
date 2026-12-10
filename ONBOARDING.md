@@ -10,7 +10,7 @@ Dream is not a single generated app. Dream is the tool and starter baseline that
 
 The repository centers on `temp/`, which is the canonical starter project copied by the initializer. Generated app work should happen in `temp/` or in a copy created from `temp/`, not in unrelated root-level surfaces.
 
-**Build system: Kotlin Toolchain (Alpha).** The starter builds with the JetBrains Kotlin Toolchain (`./kotlin` CLI, YAML `project.yaml` / `module.yaml`, v0.13) instead of Gradle. iOS is native SwiftUI only (`iosApp/`); Android UI is Jetpack Compose in Android-only modules. Not supported by Toolchain 0.13: SKIE, Swift export, and the Xcode 27 JSON project format. The Xcode project has an `app` target plus a hosted `appTests` unit-test target (Swift tests in `iosApp/test`, run via `xcodebuild test`; `./kotlin test` runs Kotlin tests only). See `temp/.opencode/guidance/reference/kotlin-toolchain.md` for commands, layout, module names, and iOS/Android rules.
+**Build system: Gradle + Kotlin Swift export.** The starter builds with Gradle (wrapper `./gradlew`, Gradle 9.9.3, Kotlin 2.5.0, AGP 9.5.3, JDK 17+). Versions live in the `gradle/libs.versions.toml` catalog, shared build settings in convention plugins under `build-logic/`, and modules are included in `settings.gradle.kts`. iOS is native SwiftUI only (`iosApp/`); Android UI is Jetpack Compose in Android-only modules. iOS reaches Kotlin through Swift export (Beta): the hand-owned `iosApp/iosApp.xcodeproj` (iOS 18) has an `app` target whose Build Kotlin phase runs `./gradlew :shared:umbrella-core:embedSwiftExportForXcode`, plus a hosted `appTests` unit-test target (Swift tests in `iosApp/test`, run via `xcodebuild test`; the Gradle test tasks run Kotlin tests only). See `temp/.opencode/guidance/reference/gradle-build.md` for commands, layout, convention plugins, Swift export, and iOS/Android rules.
 
 ```mermaid
 flowchart TD
@@ -31,13 +31,12 @@ flowchart TD
 - `temp/`: canonical Kotlin Multiplatform starter project.
 - `temp/.opencode/`: packaged OpenCode config, agents (7 agents: dream-general, dream-research, dream-designer, dream-implementer, dream-implementer-ui, dream-tester, dream-inspector), commands, and prompt guidance.
 - `temp/.opencode/knowledge-graph/`: reusable architecture rules and retrieval sources.
-- `temp/.opencode/archetypes/`: working reference features for common architectures (currently `local-crud`). Agents read an archetype and adapt it; see its `README.md` for choosing, applying, and re-validating one.
-- `plans/`: Dream's own change plans and baselines (not part of the starter).
 - `temp/specs/`: generated app contracts, feature specs, decisions, reports, and retrospectives.
 - `temp/maestro/`: Android and iOS smoke-flow scaffolding.
-- `temp/.opencode/scripts/dream-preflight.sh`: local readiness check for git, Android SDK, and tooling.
-- `temp/.opencode/scripts/sync-pbxproj.rb`: obsolete under the Kotlin Toolchain (the Xcode project uses a file-system-synchronized folder, so new Swift files are picked up automatically).
-- `temp/.opencode/scripts/verify-feature.sh`: final gate for a feature. Checks module structure, layer rules, Koin ids, wiring, tests, strings, iOS files and Maestro flows, then runs the build and test ladder (`--quick` skips the ladder). `test-verify-feature.sh` is its self-test.
+- `temp/build-logic/`: Gradle convention plugins (`dream.kmp.library`, `dream.kmp.android`, `dream.compose`, `dream.feature.impl`, `dream.android.app`).
+- `temp/gradle/libs.versions.toml`: version catalog for libraries, plugins and SDK levels.
+- `temp/.opencode/scripts/dream-preflight.sh`: local readiness check for git, JDK 17+, Android SDK, and tooling.
+- `temp/.opencode/scripts/verify-feature.sh`: final gate for a feature. Checks module structure, layer rules, Koin ids, wiring, tests, strings, iOS files and Maestro flows, then runs the build and test ladder (`--quick` skips the ladder). `test-verify-feature.sh` is its self-test; it builds an inline `demo` fixture feature and checks the gate catches seeded violations.
 - `temp/.opencode/scripts/start-codebase-memory-mcp.sh`: launches codebase-memory-mcp binary for code intelligence via persistent knowledge graph.
 - `temp/.cbmignore`: excludes files from codebase-memory-mcp indexing (build artifacts, generated files, Dream metadata).
 
@@ -99,7 +98,7 @@ sequenceDiagram
     ImplUI->>Project: Compose screens, SwiftUI views, ViewModels, bridge, tests
     General->>Project: Phase 3: wiring (umbrella, DI, nav)
     General->>Tester: Phase 4: full verification ladder
-    Tester->>Project: Kotlin Toolchain tests, platform builds, device launch, logs
+    Tester->>Project: Gradle tests, platform builds, device launch, logs
     Tester->>General: Report defects
     General->>Impl: Repair failures when needed
     Impl->>Project: Fix issues
@@ -165,7 +164,7 @@ Generated features use this shape:
 - `feature/<name>-api`: public navigation contract — `NavKey` route types and any minimal public types callers need to navigate to this feature
 - `feature/<name>-impl`: full feature implementation — screens, ViewModels, UI state/actions/events, presentation mappers, and the Koin module that installs Navigation 3 entry providers
 
-For multi-word feature concepts, keep module names (equal to directory names, which must be unique under the Toolchain) and Kotlin packages aligned. Module directories are flat, such as `feature/expense-details-domain` or `feature/sample-impl`; Kotlin packages stay dotted (`feature.expense.details`).
+For multi-word feature concepts, keep module directory names (unique leaf names, because Gradle names a project after its directory) and Kotlin packages aligned. Module directories are flat, such as `feature/expense-details-domain` (Gradle path `:feature:expense-details-domain`); Kotlin packages stay dotted (`feature.expense.details`).
 
 ```mermaid
 flowchart TD
@@ -283,10 +282,10 @@ Dream treats verification as a ladder, not a single build command.
 
 ```mermaid
 flowchart TD
-    Preflight[./.opencode/scripts/dream-preflight.sh] --> Tests[./kotlin test per platform]
-    Tests --> AndroidBuild[./kotlin build -m androidApp --platform=android]
+    Preflight[./.opencode/scripts/dream-preflight.sh] --> Tests[./gradlew testAndroidHostTest + iosSimulatorArm64Test]
+    Tests --> AndroidBuild[./gradlew :androidApp:assembleDebug]
     AndroidBuild --> AndroidRuntime[Android CLI install/launch/log inspection]
-    AndroidRuntime --> IOSBuild[./kotlin build -m iosApp --platform=iosSimulatorArm64]
+    AndroidRuntime --> IOSBuild[xcodebuild test -scheme iosApp]
     IOSBuild --> IOSRuntime[xcrun simctl install/launch/log inspection]
     IOSRuntime --> MCP[mobile-mcp element tree + screenshot on failure]
     MCP --> Report[verification-report.md]
@@ -296,14 +295,14 @@ Run from `temp/` or from a generated copy:
 
 ```bash
 ./.opencode/scripts/dream-preflight.sh
-./kotlin build
-./kotlin test --platform=android
-./kotlin test --platform=iosSimulatorArm64
-./kotlin build -m androidApp --platform=android
-./kotlin build -m iosApp --platform=iosSimulatorArm64
+./gradlew assemble
+./gradlew testAndroidHostTest
+./gradlew iosSimulatorArm64Test
+./gradlew :androidApp:assembleDebug
+xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=<iPhone>' CODE_SIGNING_ALLOWED=NO
 ```
 
-Focused iteration example: `./kotlin test -m sample-impl --platform=android`. Module names equal directory names (`core-domain`, `sample-impl`, ...).
+Focused iteration example: `./gradlew :shared:core-domain:testAndroidHostTest`. Gradle paths mirror directories (`:shared:core-domain`, `:feature:<name>-impl`, ...).
 
 Feature-owned smoke flows live under `maestro/features/<feature-name>/`. Run them via `/dream-e2e`:
 
@@ -333,7 +332,7 @@ Dream orchestrates feature work in phases through `dream-general`. When adding o
 5. **Phase 4 — KMP foundation:** Use `dream-implementer` for `feature/<name>-domain` (entities, repository interfaces, use cases), `feature/<name>-data` (repo implementations, DTOs, mappers), and `feature/<name>-api` (NavKey route types only). No UI.
 6. **Phase 5 — UI:** Deploy `dream-implementer-ui` for cross-platform UI — Compose screens, ViewModels, Koin navigation installers, presentation tests, SwiftUI views, bridge code, and Swift unit tests in `iosApp/test`.
 7. **Phase 6 — Wiring:** Consolidate umbrella module imports, DI registration, and navigation entries.
-8. **Phase 7 — Verification:** Use `dream-tester` for the full verification ladder — Kotlin Toolchain unit tests, platform builds, device install/launch, log inspection. Run Maestro end-to-end flows separately via `/dream-e2e`.
+8. **Phase 7 — Verification:** Use `dream-tester` for the full verification ladder — Gradle unit tests, Swift tests, platform builds, device install/launch, log inspection. Run Maestro end-to-end flows separately via `/dream-e2e`.
 9. Write reports using the templates under `temp/.opencode/guidance/templates/`.
 10. Request `dream-inspector` QA gate for substantial work — architecture violations, contract parity, test coverage, anti-patterns.
 11. Only commit when verification and review are clean and staging is safe.
@@ -350,11 +349,9 @@ Dream agents have access to two MCP servers for enhanced capabilities:
 
 Agents should prefer MCP queries over grep/read for codebase exploration. See `temp/.opencode/guidance/reference/codebase-memory-mcp-tools.md` for the full tool reference.
 
-## Placeholder And Archetypes
+## Placeholder And The First Feature
 
 The starter has no feature modules. `shared/umbrella-ui` provides a placeholder home screen on Android and `ContentView` shows an empty state on iOS, so the app always builds and launches. The first real feature replaces both; the "First Feature" section of `temp/.opencode/guidance/new-feature-checklist.md` lists the steps.
-
-Working reference features live in `temp/.opencode/archetypes/`. The first one, `local-crud`, is the former sample feature: Room persistence, list/detail/edit screens, tests, strings, and Maestro flows on both platforms. Agents read an archetype and adapt it; they do not copy it blindly. See `temp/.opencode/archetypes/README.md` for choosing, applying, and re-validating one.
 
 Run `temp/.opencode/scripts/verify-feature.sh <feature-name>` as the final gate for any feature.
 
@@ -371,5 +368,4 @@ When changing Dream rather than a generated app:
 ## Current Follow-Ups
 
 - Run a fresh generated-project flow to verify the hardening changes eliminate first-run drift in practice.
-- Add more archetypes (`remote-list`, `settings`) and run the archetype check before releases.
 - Continue tightening identity normalization during project instantiation.

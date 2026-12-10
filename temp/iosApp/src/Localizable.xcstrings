@@ -7,7 +7,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No feature has been added yet. Choose an archetype from .opencode/archetypes and build the first feature."
+            "value" : "No feature has been added yet. Build the first feature with /dream-create."
           }
         }
       }

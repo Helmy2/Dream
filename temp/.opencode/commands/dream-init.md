@@ -24,8 +24,8 @@ Treat `$ARGUMENTS` as optional override hints (e.g., app name, package name).
 
 3. **Platform tooling verification**:
     - Check `java -version` (JDK 17+ required)
-    - Check `xcodebuild -version` (macOS only; required by the Toolchain for the iOS app)
-    - Check `./kotlin --version` (Kotlin Toolchain wrapper)
+    - Check `xcodebuild -version` (macOS only; required for the iOS app)
+    - Check `./gradlew --version` (Gradle wrapper)
     - Check `xcrun simctl list` (macOS only)
     - Check `codebase-memory-mcp --version` (optional, for code intelligence)
     - Check Maestro via `/dream-e2e` preflight when needed
@@ -47,8 +47,8 @@ Treat `$ARGUMENTS` as optional override hints (e.g., app name, package name).
    - Report "specs/: initialized"
 
 5. **Build verification**:
-   - Run `./kotlin build -m core-domain --platform=android` to verify the Kotlin Toolchain build is structurally valid
-   - If this fails, report the error as a build environment blocker (do not interpret Toolchain output as a product defect at this stage)
+   - Run `./gradlew :shared:core-domain:assemble` to verify the Gradle build is structurally valid
+   - If this fails, report the error as a build environment blocker (do not interpret Gradle output as a product defect at this stage)
    - Report "build: passed" or "build: <error summary>"
 
 6. **Readiness report** — Output a summary table:
@@ -59,10 +59,10 @@ Treat `$ARGUMENTS` as optional override hints (e.g., app name, package name).
     | Android SDK              | /path         |
     | Maestro (via `/dream-e2e`) | available/blocked | |
     | Xcode                    | passed        |
-    | JDK                      | 17.0.x        |
+    | JDK                      | 17+           |
     | codebase-memory-mcp      | passed        |
     | specs/               | initialized   |
-    | Kotlin Toolchain build   | passed        |
+    | Gradle build             | passed        |
     | Models                   | current session model / custom |
     ```
 

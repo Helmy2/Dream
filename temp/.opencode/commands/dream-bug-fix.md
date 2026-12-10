@@ -52,12 +52,12 @@ Use the following techniques based on the bug type:
 - ask the user for reproduction steps if none provided
 
 **For runtime/logic bugs (wrong data, wrong state, wrong navigation):**
-- run `./kotlin test -m <name>-domain --platform=android` and `./kotlin test -m <name>-data --platform=android` for targeted test feedback
+- run `./gradlew :feature:<name>-domain:testAndroidHostTest` and `./gradlew :feature:<name>-data:testAndroidHostTest` for targeted test feedback
 - if tests pass but behavior is wrong, inspect the feature's contract and trace the data flow
 - use `dream-research` for cryptic error messages, unfamiliar exceptions, or dependency issues
 
 **For build/compilation bugs:**
-- run `./kotlin build -m androidApp --platform=android` or `./kotlin build -m iosApp --platform=iosSimulatorArm64` and capture the error output
+- run `./gradlew :androidApp:assembleDebug` or `xcodebuild build -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO` and capture the error output
 - delegate to `dream-research` for unfamiliar compiler errors
 
 ### Phase 2: Root Cause Analysis
@@ -96,12 +96,12 @@ After the fix is applied, run targeted verification based on the fixed layer:
 
 | Fixed Layer | Verification |
 |-------------|-------------|
-| domain only | `./kotlin test -m <name>-domain --platform=android` |
-| data only | `./kotlin test -m <name>-data --platform=android` |
-| api only | `./kotlin test -m <name>-api --platform=android` |
-| impl (Android) | `./kotlin test -m <name>-impl --platform=android` + `./kotlin build -m androidApp --platform=android` |
-| iosApp | `./kotlin build -m iosApp --platform=iosSimulatorArm64` + `xcrun simctl` install/launch |
-| umbrella/wiring | `./kotlin build -m androidApp --platform=android` + platform launch |
+| domain only | `./gradlew :feature:<name>-domain:testAndroidHostTest` |
+| data only | `./gradlew :feature:<name>-data:testAndroidHostTest` |
+| api only | `./gradlew :feature:<name>-api:testAndroidHostTest` |
+| impl (Android) | `./gradlew :feature:<name>-impl:testAndroidHostTest` + `./gradlew :androidApp:assembleDebug` |
+| iosApp | `xcodebuild build -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO` + `xcrun simctl` install/launch |
+| umbrella/wiring | `./gradlew :androidApp:assembleDebug` + platform launch |
 
 **For crash bugs:** re-launch the app and reproduce the original steps. Check logs for no new crash.
 

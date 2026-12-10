@@ -27,20 +27,21 @@ Best practice:
 
 ### 12.3 KMP DataStore setup in `shared/core-data`
 
-DataStore Preferences is multiplatform (Android and iOS here) using expect/actual. The template ships with a working implementation in `shared/core-data/src/.../datastore/`.
+DataStore Preferences is multiplatform (Android and iOS here) using expect/actual. The template ships with a working implementation in `shared/core-data/src/commonMain/kotlin/.../datastore/`.
 
-**Dependencies** (in `shared/core-data/module.yaml`):
-```yaml
-dependencies:
-  - $libs.androidx.datastore.preferences.core: exported
+**Dependencies** (in `shared/core-data/build.gradle.kts`):
+```kotlin
+commonMain.dependencies {
+    api(libs.androidx.datastore.preferences.core)
+}
 ```
 
-**Common source** (`src`):
+**Common source** (`src/commonMain/kotlin`):
 ```kotlin
 expect fun createDataStore(context: Any? = null): DataStore<Preferences>
 ```
 
-**Android** (`src@android`):
+**Android** (`src/androidMain/kotlin`):
 ```kotlin
 actual fun createDataStore(context: Any?): DataStore<Preferences> {
     val appContext = (context as Context).applicationContext
@@ -50,7 +51,7 @@ actual fun createDataStore(context: Any?): DataStore<Preferences> {
 }
 ```
 
-**iOS** (`src@ios`):
+**iOS** (`src/iosMain/kotlin`):
 ```kotlin
 actual fun createDataStore(context: Any?): DataStore<Preferences> {
     return DataStoreFactory.create(
@@ -79,5 +80,5 @@ Key points:
 - `OkioStorage` on iOS native (okio is transitively included by DataStore)
 - Host app passes `Context` on Android; other platforms pass `null`
 - The template provides `createDataStore(context: Any?): DataStore<Preferences>` as an expect/actual factory in `shared/core-data`
-- A `DataStoreSessionStorage` implementation is available in `shared/core-data/src/.../session/` for optional auth/session token persistence
+- A `DataStoreSessionStorage` implementation is available in `shared/core-data/src/commonMain/kotlin/.../session/` for optional auth/session token persistence
 - Both DataStore and SessionStorage are wired into the Koin DI module in `shared/umbrella-core`

@@ -4,7 +4,7 @@ build/
 .opencode/
 
 # Generated Xcode / Compose resource output
-**/module.xcodeproj/
+**/*.xcodeproj/
 **/xcuserdata/
 **/*.cvr
 
@@ -15,4 +15,5 @@ graphify-out/
 .codebase-memory/
 
 # Lockfiles / catalogs
-libs.versions.toml
+gradle/libs.versions.toml
+.gradle/

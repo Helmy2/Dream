@@ -8,9 +8,9 @@ Before renaming project files or package roots, derive a canonical identity that
 
 - app display name
 - canonical package root
-- Android application id (`androidApp/module.yaml`)
-- Android namespace values (each `module.yaml`)
-- iOS bundle id (`PRODUCT_BUNDLE_IDENTIFIER` in `iosApp/module.xcodeproj`) and `CFBundleDisplayName` in `iosApp/src/Info.plist`
+- Android application id (`applicationId` in `androidApp/build.gradle.kts`)
+- Android namespace values (`android { namespace = ... }` in each `build.gradle.kts`)
+- iOS bundle id (`PRODUCT_BUNDLE_IDENTIFIER` in `iosApp/iosApp.xcodeproj`) and `CFBundleDisplayName` in `iosApp/src/Info.plist`
 
 Generated apps should not rename these surfaces independently from one another.
 They should all flow from the same canonical identity decision.
@@ -31,11 +31,11 @@ Dream should record a rename audit for the generated project.
 
 At minimum, the audit should cover:
 
-- `project.yaml` / `module.yaml` module names and namespace values
-- Android application id values (`androidApp/module.yaml`)
+- `settings.gradle.kts` module includes and `build.gradle.kts` namespace values (plus `rootPackage` values in `shared/umbrella-core/build.gradle.kts`)
+- Android application id values (`androidApp/build.gradle.kts`)
 - Kotlin package declarations and package directories where renamed
 - Android manifest labels or other visible app-name surfaces
-- iOS bundle id and display name (`module.xcodeproj`, `Info.plist`)
+- iOS bundle id and display name (`iosApp.xcodeproj`, `Info.plist`)
 - `specs/` metadata and documentation values that still mention template identity
 - obvious sample or template-facing display strings
 
@@ -46,16 +46,14 @@ Temporary sample scaffolding may survive briefly for structural reasons, but sam
 Reusable principle:
 
 - keep structural scaffolding decisions separate from app identity decisions
-- rename archetype names (`sample`, `Sample*`) consistently using the archetype's `naming` map
-- remove demo content from the archetype (seed data, demo enums, demo strings) before review
 
 ### 29.5 Keep feature paths and packages aligned
 
-Feature module names (= directory names), `module.yaml` references, and Kotlin package declarations should tell the same story.
+Feature module names (= directory names), Gradle project paths and accessors, and Kotlin package declarations should tell the same story.
 
 Reusable principle:
 
 - choose one multi-word feature convention before generation writes code
-- module names must be unique and equal the directory name, so use a slug such as `expense-details-impl` consistently in directories, `project.yaml`, and `//feature/...` dependency paths
+- leaf directory names must be unique (Gradle names projects after them), so use a slug such as `expense-details-impl` consistently in directories, `settings.gradle.kts` includes (`:feature:expense-details-impl`), and project accessors (`projects.feature.expenseDetailsImpl`)
 - keep Kotlin packages (`feature.expense.details`) independent of directory names and document the mapping
 - do not leave reviewers to mentally translate between slugs and packages without an explicit convention

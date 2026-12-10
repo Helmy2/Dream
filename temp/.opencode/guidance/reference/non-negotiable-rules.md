@@ -27,7 +27,7 @@ All Dream agents must preserve these rules unless a higher-priority project-spec
 
 ## iOS Tooling
 
-- Use `./kotlin build -m iosApp --platform=iosSimulatorArm64` plus `xcrun simctl` for iOS build, simulator install, launch, logs, and crash capture
+- Use `xcodebuild build -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO` plus `xcrun simctl` for iOS build, simulator install, launch, logs, and crash capture
 ## iOS UI
 
 - iOS is native SwiftUI only (`iosApp/`); Compose UI is Android-only and there is no Compose-for-iOS variant

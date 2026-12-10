@@ -43,7 +43,7 @@ patterns:
 - type: ios-bridge-export
   frequency: 0
   last_seen: N/A
-  mitigation: Ensure the module is a dependency of `umbrella-core` so it is exported in `KotlinModules`
+  mitigation: Ensure the module is an `api(...)` dependency of `umbrella-core` so Swift export generates its Swift module
   affected_phases: [Phase 3]
   symptoms:
     - "Cannot find type in scope"

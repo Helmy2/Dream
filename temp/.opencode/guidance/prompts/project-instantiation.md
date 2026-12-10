@@ -45,12 +45,12 @@ Non-negotiable rules:
 Instantiation steps:
 1. Copy the selected template into the destination project location.
 2. Verify the iOS host. iOS is native SwiftUI only (`iosApp/`); there is no variant to choose.
-    - Verify `iosApp/module.xcodeproj` still has `KOTLIN_CLI_WRAPPER_PATH = ../kotlin`, the new `PRODUCT_BUNDLE_IDENTIFIER`, and `IPHONEOS_DEPLOYMENT_TARGET = 17.0` (see `.opencode/guidance/reference/kotlin-toolchain.md`).
-    - Run `./kotlin build -m iosApp --platform=iosSimulatorArm64` to confirm it compiles before proceeding to feature generation.
+    - Verify `iosApp/iosApp.xcodeproj` still has the **Build Kotlin** phase, the new `PRODUCT_BUNDLE_IDENTIFIER`, and `IPHONEOS_DEPLOYMENT_TARGET = 18.0` (see `.opencode/guidance/reference/gradle-build.md`).
+    - Run `xcodebuild build -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO` to confirm it compiles before proceeding to feature generation.
 3. Derive a canonical app identity before renaming anything.
 3. Rename app-visible template identifiers to app-specific identifiers.
 5. Rename package identifiers from template-specific values to project-specific values.
-6. Update `project.yaml`, `module.yaml` settings, application id, namespace, and framework naming where needed.
+6. Update `settings.gradle.kts` (`rootProject.name`), `build.gradle.kts` namespaces, application id, and Swift export `rootPackage` values where needed.
 7. Audit all required identity surfaces and record each rename explicitly.
 8. Replace placeholder or template display text that should not survive into the generated app baseline.
 9. Preserve reusable shared infrastructure, build logic, and architecture modules.
@@ -62,7 +62,6 @@ Instantiation steps:
 15. Run `./.opencode/scripts/dream-preflight.sh` when it exists and include the result in the instantiation summary.
 16. Check and install development dependencies interactively:
     - `mobilecli` (`command -v mobilecli`; install via `npm install -g @mobilenext/mobilecli`)
-    - `xcodeproj` Ruby gem (`gem list -i xcodeproj`; install via `gem install xcodeproj`)
     - Java JDK 17+ (`java -version`; check only — instruct manual install from https://adoptium.net if missing)
     - Ask the user before each install and respect their choice. If a tool is already installed, confirm and move on.
 17. Choose and document the generated app's feature naming convention before creating multi-word feature modules.
@@ -73,12 +72,12 @@ Canonical app identity you must derive and keep consistent:
 - Android application id
 - Android namespace values by module
 - iOS bundle or visible app identity where applicable
-- Toolchain project naming and any generated naming derived from the app identity
+- Gradle project naming and any generated naming derived from the app identity
 
 Required identity audit surfaces:
-- `project.yaml` module list where module names are affected
-- every module `module.yaml` `settings.android.namespace` and the Android application id in `androidApp/module.yaml`
-- Koin compiler plugin `moduleId` values (must stay unique per module)
+- `settings.gradle.kts` `rootProject.name` and `include(...)` list where module names are affected
+- every module `build.gradle.kts` `android { namespace = ... }` and the Android `applicationId` in `androidApp/build.gradle.kts`
+- Swift export `rootPackage` values in `shared/umbrella-core/build.gradle.kts`
 - Kotlin package declarations and directory layout where package roots are renamed
 - Android manifest labels and other visible app identity text
 - iOS configuration values that carry app identity
@@ -119,9 +118,8 @@ Required identity audit output:
 - list of any intentionally deferred renames with reason
 - explicit statement that no known template-only identity remains in user-facing or package-defining surfaces, or a precise exception list
 
-Rules for the placeholder and archetypes:
+Rules for the placeholder:
 - the generated project has no feature modules; `shared/umbrella-ui` provides a placeholder home screen and `iosApp` shows an empty state
-- `.opencode/archetypes/` holds reference features (for example `local-crud`) that agents read and adapt when building the first feature; do not apply them during instantiation
 - the first real feature replaces the placeholder (route, Koin module, strings, `ContentView`); the First Feature checklist lists every step
 - when the first real feature is present, run a leftover scan for `HomeRoute`, `PlaceholderHome`, and `placeholder_` before review
 

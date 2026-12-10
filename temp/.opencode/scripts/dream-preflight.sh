@@ -49,19 +49,20 @@ if command -v xcodebuild >/dev/null 2>&1; then
   pass 'Xcode is installed'
 fi
 
-if [ -x ./kotlin ]; then
-  if ./kotlin --version >/dev/null 2>&1; then
-    pass 'Kotlin Toolchain wrapper (./kotlin) works'
-  else
-    blocker './kotlin --version failed; check network access for first-time Toolchain provisioning'
-  fi
+if command -v java >/dev/null 2>&1 && java -version 2>&1 | grep -Eq 'version "(1[7-9]|[2-9][0-9])'; then
+  pass 'JDK 17+ is available (Gradle needs it)'
 else
-  blocker './kotlin wrapper is missing or not executable; run: kotlin update --create'
+  blocker 'JDK 17+ not found; install one (Android Studio bundles it) and set JAVA_HOME'
 fi
 
-# The Kotlin Toolchain provisions its own JDK, so a system Java is optional.
-if command -v java >/dev/null 2>&1; then
-  pass 'System Java is available (optional)'
+if [ -x ./gradlew ]; then
+  if ./gradlew --version >/dev/null 2>&1; then
+    pass 'Gradle wrapper (./gradlew) works'
+  else
+    blocker './gradlew --version failed; check network access for the first Gradle download'
+  fi
+else
+  blocker './gradlew is missing or not executable'
 fi
 
 exit "$status"
