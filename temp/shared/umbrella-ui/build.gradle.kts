@@ -17,9 +17,7 @@ kotlin {
             implementation(libs.compose.material3)
             implementation(libs.compose.ui)
             implementation(libs.koin.core)
-            implementation(libs.koin.compose)
             implementation(libs.koin.composeNavigation3)
-            implementation(libs.koin.composeViewModel)
         }
     }
 }

@@ -1,6 +1,6 @@
 # New Feature Checklist
 
-Use this checklist when adding or replacing a Dream feature module.
+Use this checklist when adding or changing a Dream feature, and when finishing a fix that touched a feature.
 
 Sections are tagged by condition:
 - **Always** — apply to every feature
@@ -8,58 +8,55 @@ Sections are tagged by condition:
 - **Forms** — apply only when feature has editable text inputs
 - **Time** — apply only when feature uses dates, timestamps, or time-sensitive logic
 - **First Feature** — apply only when adding the first real feature to the empty starter
-- **UI Fix** — apply when using `/dream-ui-fix`
-- **Bug Fix** — apply when using `/dream-bug-fix`
 
-For detailed rules, see `.opencode/knowledge-graph/rules-condensed.md`.
+For detailed rules, see `.opencode/best-practices/README.md`.
 
 ---
 
-## Automated Gate (Always)
+## Structure Checks (Always)
 
-Many items below are checked by one command. Run it as the last step before reporting a feature as done:
+Dream has no check script: the agent runs these checks itself, with `grep`, `find`, and reading the files. `<f>` is the feature name (`expense-details`), `<F>` its accessor stem (`expenseDetails`), `<Dir>` its iOS folder (`ExpenseDetails`). Report each by ID as `passed`, `FAILED`, `warning`, or `not applicable`. Any `FAILED` fails the Gate; a `warning` must be fixed or explained.
 
-```bash
-.opencode/scripts/verify-feature.sh <feature-name>            # structure, then build, tests, Swift tests
-.opencode/scripts/verify-feature.sh <feature-name> --quick    # structure only, takes seconds
-```
+| ID | Check | How |
+|---|---|---|
+| M1 | `feature/<f>-domain`, `-api`, `-impl` exist with `build.gradle.kts`; `-data` only if the feature persists or calls the network | `ls feature/<f>-*/build.gradle.kts` |
+| M2 | each of them is `include(":feature:<f>-<layer>")`d in `settings.gradle.kts` | read `settings.gradle.kts` |
+| M3 | leaf module names are unique across `settings.gradle.kts` | compare the last path segment of every `include` |
+| R1 | every included module (and `iosApp`) has `README.md` with `## Contents` and `## Uses` | for each `include` path, check `<dir>/README.md` exists and has both headings |
+| R2 | each README names every `projects.*` dependency of its `build.gradle.kts` by Gradle path (`projects.shared.coreDomain` → `` `:shared:core-domain` ``) | compare the build file's `projects.` lines with the README |
+| R3 | each changed module's `## Contents` matches its code (entities and fields, actions, screens and states, tests) | read both |
+| D1 | domain is pure Kotlin: no Compose, Room, Ktor, Koin, Android imports, and no dependency on `-data`, `-impl`, `-api`, `core-data`, `designsystem`, `navigation`, `core-presentation`, `umbrella-*` | build file + `grep -rn '^import \(android\|androidx\|io.ktor\|org.koin\)' feature/<f>-domain/src` |
+| D2 | api has no feature, Compose, Koin, or Room dependency and no `org.koin` import | build file + grep |
+| D3 | api declares a `NavKey` route type | `grep -rn NavKey feature/<f>-api/src` |
+| D4 | data does not depend on `-impl`, `core-presentation`, `designsystem`, `navigation`, or Compose | build file |
+| D5 | impl depends on its own `-api` and `-domain`, never on its own `-data` | build file |
+| X1 | no module other than the feature itself and `shared/umbrella-ui` depends on `<F>Impl` | `grep -rl 'projects.feature.<F>Impl' --include=build.gradle.kts .` |
+| X2 | (warning) no other feature or shell module depends on `<F>Data`; cross-feature data reuse is an MVP exception to record in `specs/decisions.yaml` | same grep for `<F>Data`, excluding `umbrella-*` |
+| W1 | `shared/umbrella-ui/build.gradle.kts` depends on `<F>Impl` and `<F>Api` | read it |
+| W2 | every top-level `val xxx = module { }` in impl is referenced in `shared/umbrella-ui/src/commonMain` | grep the names |
+| W3 | impl installs Navigation 3 entry providers (`navigation<Route> { }`) | `grep -rn 'navigation<' feature/<f>-impl/src` |
+| W4 | every `fun xxxModule()` in data is referenced in `shared/umbrella-ui/src` or `shared/umbrella-core/src` | grep the names |
+| T1 | domain, data, and impl each have `*Test.kt` in a test source set | `find feature/<f>-*/src -path '*Test/*' -name '*Test.kt'` |
+| S1 | (warning) no hardcoded `Text("...")` in impl; text comes from `shared/core-strings` | `grep -rn 'Text("' feature/<f>-impl/src` |
+| S2 | (warning) no raw `androidx.compose.material3` imports in impl unless the exception is documented | grep |
+| S3 | (warning) Android string keys use the feature prefix (`<f with _>_`) | `grep 'name="<prefix>' shared/core-strings/src/commonMain/composeResources/values/strings.xml` |
+| S4 | every prefixed Android key exists in `iosApp/src/Localizable.xcstrings` with the same English value (`%1$s` ↔ `%@`); iOS-only keys use an `ios_` infix | compare the two files |
+| I1 | `iosApp/src/<Dir>/Views` and `ViewModels` exist (iOS features) | `ls` |
+| I2 | `iosApp/src/<Dir>/Bridge` has Swift files when the feature has `-data` | `ls` |
+| I3 | `iosApp/test` has Swift tests that reference the feature | `grep -rl '<Dir>' iosApp/test` |
+| I4 | `shared/umbrella-core/build.gradle.kts` declares `api(projects.feature.<F>Data)` (and a `configure(...)` line) so Swift export exposes it | read it |
+| E1 | `maestro/features/<f>/android.yaml` exists with `appId:` equal to `applicationId` in `androidApp/build.gradle.kts` | compare |
+| E2 | `maestro/features/<f>/ios.yaml` exists when the feature has an iOS screen | `ls` |
 
-Every line is `passed`, `FAILED`, `warning`, `not applicable`, or `not run`, matching the verification buckets. Exit code 1 means at least one `FAILED`. A `--quick` pass is not a verification result; only a full run counts. Warnings do not fail the run but must be fixed or explained in the report.
+The builds, tests, and device launches that follow these checks are listed under "Gate" in `.opencode/agents/dream-general.md`.
 
-| Check | What it enforces |
-| --- | --- |
-| M1-M3 | the modules exist with `build.gradle.kts`, are `include`d in `settings.gradle.kts`, and leaf module names are unique |
-| D1-D5 | domain is pure Kotlin; api is a minimal `NavKey` contract; data does not reach into presentation; impl uses api and domain, not data |
-| X1-X2 | no other module depends on `<name>-impl`; cross-feature `-data` reuse is flagged |
-| W1-W4 | umbrella-ui depends on impl and api; impl and data Koin modules are installed; Navigation 3 entry providers exist |
-| T1 | domain, data, and impl each have tests |
-| S1-S4 | no hardcoded UI text; raw Material3 flagged; Android and iOS string keys match |
-| I1-I4 | SwiftUI views, view models, bridge, Swift tests; `umbrella-core` declares `api(projects.feature.<x>Data)` so Swift export exposes it |
-| E1-E2 | Maestro flows exist and use the real `applicationId` |
-| B1-B5 | `./gradlew assemble`, `testAndroidHostTest`, `iosSimulatorArm64Test`, `:androidApp:assembleDebug`, `xcodebuild test` (iOS app build + Swift tests) |
+## Module READMEs First (Always)
 
-The script cannot judge contract parity, UI quality, or runtime behavior. The items below that it does not cover still apply, along with device launch, log inspection, and `/dream-e2e`.
-
-`.opencode/scripts/test-verify-feature.sh` breaks a scratch copy of the project in 19 ways and checks the gate catches each one. Run it after editing `verify-feature.sh`.
-
----
-
-## Phase 0: Plan & User Review (Always)
-
-- [ ] Create `specs/<feature-name>/plan.md` using the plan template before any implementation.
-- [ ] Plan must define: feature goal, priority, modules to create/modify, screens with states, architecture decisions, dependencies, and slices.
-- [ ] Slice the feature vertically (each slice runnable on both platforms, never by layer). Slice 1 is the foundation: all four modules, tests, SwiftUI, bridge, and Maestro flow. Each slice has an observable acceptance line.
-- [ ] Present the plan to the user and ask: **questions? edits? confirm? deny?**
-- [ ] On **Confirm**: create feature branch (`dream/feature/<name>`) and proceed.
-- [ ] On **Edit**: update plan and re-present; loop until confirmed or denied.
-- [ ] On **Deny**: stop and document in `specs/<feature>/report.md`.
-
-## Contract First (Always)
-
-- [ ] Create or update `specs/<feature-name>/contract.yaml` before implementation starts.
-- [ ] Define entity fields, action inputs, screen states, design expectations, and tests by layer.
+- [ ] Write or update each feature module's `README.md` before its code (`.opencode/guidance/templates/module-readme-template.md`).
+- [ ] List entity fields, actions, screen states, design expectations, and tests in the layer they belong to.
 - [ ] Use meaningful timestamp field names with units (e.g., `createdAtMillis`).
-- [ ] Mark `timeSensitiveBehavior.usesTimeProvider: true` if feature uses time-sensitive logic (see Time section).
+- [ ] Note time-sensitive behavior and the `TimeProvider` method it uses in the domain README (see Time section).
+- [ ] Add the feature's modules to the `## Uses` list of `shared/umbrella-core/README.md` and `shared/umbrella-ui/README.md` when wiring them.
 
 ## Feature Modules (Always)
 
@@ -103,41 +100,23 @@ The script cannot judge contract parity, UI quality, or runtime behavior. The it
 
 ## Git Branching (Always)
 
-- [ ] Create feature branch after Phase 0 confirmation: `dream/feature/<name>`.
-- [ ] All commits go to the feature branch — never directly to main.
-- [ ] After verification + review are green, present merge summary to user.
-- [ ] User explicitly confirms: **merge? edit message? deny?**
-- [ ] On confirm: squash merge to main, delete feature branch.
-- [ ] On deny: keep branch, document reason in report.
+- [ ] After the user confirms the plan in the chat, create `dream/feature/<name>` from main.
+- [ ] Commit each green slice on the feature branch (`<feature>: slice N - <title>`); never commit to main.
+- [ ] After the Gate and the `dream-checker` review are green, present the merge summary in the chat (slices, commit hashes, checks with status) and get explicit approval.
+- [ ] On confirm: squash merge to main, delete the branch. On deny: keep the branch.
 
-## Phase And Slice Checkpoints (Always)
+## Slice Loop (Always)
 
-- [ ] After each phase and each slice completes, append to `specs/<feature>/checkpoints.md`.
-- [ ] Checkpoint includes: phase or slice name, git commit hash, status, timestamp.
-- [ ] If a later phase or slice fails, offer to roll back to last good checkpoint.
-
-## Slice Loop (Always, COMPLEX features)
-
-- [ ] Amend `contract.yaml` for the slice before implementing it; record changes to earlier-slice definitions in the change notes.
-- [ ] Iterate with focused module tests and `verify-feature.sh --quick`; run the full `verify-feature.sh <feature-name>` once per slice when those pass, plus device install/launch on Android and iOS if the slice changed UI. Android-only does not count.
-- [ ] Commit the green slice on the feature branch (`<feature>: slice N - <title>`), update the slice status in `plan.md`, then continue without asking the user.
-- [ ] Stop and report only on failure.
+- [ ] Update the module READMEs for the slice before implementing it; record changes to earlier-slice definitions under `## Changes`.
+- [ ] Iterate with focused module tests; run the full Gate once per slice when those pass, including install and launch on Android and iOS if the slice changed UI. Android-only does not count.
+- [ ] Continue to the next slice without asking the user; stop and report only on failure. A failed slice can be rolled back to the previous slice's commit.
 
 ## Verification And Commit (Always)
 
-- [ ] Run `.opencode/scripts/verify-feature.sh <feature-name>` (full, not `--quick`) and fix every `FAILED` line. Add UI inspection, device install/launch and log inspection, or document precise blockers.
-- [ ] Record verification in explicit buckets: passed, blocked by environment, not run, not applicable.
-- [ ] Run `dream-inspector` or manual review fallback against contract parity and architecture rules.
-- [ ] Run `git status`, `git diff`, and `git log --oneline -10`.
-- [ ] Stage only intended files.
-- [ ] Green slices are committed on the feature branch as they finish; present the merge summary (slices and commit hashes) and get explicit approval before merging to main.
-- [ ] Write `specs/<feature-name>/retrospective.md`.
-
-## Preflight (Always)
-
-- [ ] Run `./.opencode/scripts/dream-preflight.sh` and record any blockers.
-- [ ] Verify git and Android SDK readiness before verification.
-
+- [ ] Run the full Gate (`.opencode/agents/dream-general.md`) and fix every failure, or record a precise environment blocker.
+- [ ] Report each check as `passed`, `blocked by environment`, `not run`, or `not applicable`; never report an unrun check as passed.
+- [ ] Run `dream-checker` in review mode, or review manually, against the module READMEs and architecture rules.
+- [ ] Run `git status` and `git diff --cached --stat`; stage only intended files.
 
 ---
 
@@ -152,7 +131,7 @@ Apply when the feature has an iOS screen:
 - [ ] Add string keys to `iosApp/src/Localizable.xcstrings` matching `strings.xml`.
 - [ ] New `.swift` files in `iosApp/src` are picked up automatically (no project sync script).
 - [ ] Build with `xcodebuild build -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO` and install/launch with `xcrun simctl`.
-- [ ] Run the Swift unit tests: `xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=<an available simulator>' CODE_SIGNING_ALLOWED=NO` (tests in `iosApp/test`, target `appTests`; list simulators with `xcrun simctl list devices available`). `verify-feature.sh` runs the tests (B5), which also build the app.
+- [ ] Run the Swift unit tests: `xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=<an available simulator>' CODE_SIGNING_ALLOWED=NO` (tests in `iosApp/test`, target `appTests`; list simulators with `xcrun simctl list devices available`). The tests also build the app.
 
 ## Responsive Forms And IME (Forms)
 
@@ -183,32 +162,5 @@ Apply only when adding the first real feature to the empty starter. The starter 
 - [ ] iOS: replace the body of `iosApp/src/ContentView.swift` with the feature's root view (the placeholder uses `DreamEmptyStateView`).
 - [ ] Keep `iosApp/test/BridgeErrorTests.swift`; it covers generic bridge code and keeps the `appTests` bundle non-empty.
 - [ ] Update `AGENTS.md`, `README.md`, and `maestro/README.md`.
-- [ ] Run `.opencode/scripts/verify-feature.sh <feature-name>`.
+- [ ] Run the Structure Checks and the full Gate.
 
----
-
-## UI Fix Workflow
-
-Apply when using `/dream-ui-fix`:
-
-- [ ] Phase 0: Create fix plan describing visual issue, platforms, and screens.
-- [ ] Phase 1: Capture screenshot + element tree before changes.
-- [ ] Phase 2: Identify affected UI source files and compare against UI spec.
-- [ ] Phase 3: Apply fix only to presentation layer — never domain, data, or api.
-- [ ] Phase 4: Re-capture screenshot + element tree for before/after comparison.
-- [ ] Phase 4: Present before/after evidence to user and get signoff.
-- [ ] Write `specs/ui-fix/report.md`.
-- [ ] Commit only when user confirms fix is correct.
-
-## Bug Fix Workflow
-
-Apply when using `/dream-bug-fix`:
-
-- [ ] Phase 0: Create fix plan with suspected root-cause layer.
-- [ ] Phase 1: Gather diagnostics — crash logs, logcat, stack traces, test output.
-- [ ] Phase 2: Map error output to layer boundaries.
-- [ ] Phase 3: Apply minimal fix — fix the bug, do not refactor.
-- [ ] Phase 4: Run targeted re-verification per fixed layer.
-- [ ] Phase 4: Check skip conditions after each round.
-- [ ] Write `specs/bug-fix/report.md`.
-- [ ] Commit only when verification is green and user confirms.

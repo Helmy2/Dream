@@ -27,23 +27,16 @@ Treat `$ARGUMENTS` as optional override hints (e.g., app name, package name).
     - Check `xcodebuild -version` (macOS only; required for the iOS app)
     - Check `./gradlew --version` (Gradle wrapper)
     - Check `xcrun simctl list` (macOS only)
-    - Check `codebase-memory-mcp --version` (optional, for code intelligence)
-    - Check Maestro via `/dream-e2e` preflight when needed
+    - Check `maestro --version` (needed for `/dream-check e2e`; report as blocked if missing)
+    - Check `adb devices` and `xcrun simctl list devices available` (a device or emulator, and an iPhone simulator)
     - Report each as "passed" or "blocked by environment"
 
 4. **`specs/` directory structure**:
    - Create `specs/` if missing
-   - Create `specs/app-contract.yaml` with a stub:
-     ```yaml
-     # App Contract
-     name: <project-name-or-uninitialized>
-     features: []
-     ```
    - Create `specs/decisions.yaml` with a stub:
      ```yaml
      # Architecture Decisions
      ```
-   - Create `specs/` directory
    - Report "specs/: initialized"
 
 5. **Build verification**:
@@ -57,10 +50,9 @@ Treat `$ARGUMENTS` as optional override hints (e.g., app name, package name).
     |--------------------------|---------------|
     | git                      | initialized   |
     | Android SDK              | /path         |
-    | Maestro (via `/dream-e2e`) | available/blocked | |
+    | Maestro (via `/dream-check e2e`) | available/blocked | |
     | Xcode                    | passed        |
     | JDK                      | 17+           |
-    | codebase-memory-mcp      | passed        |
     | specs/               | initialized   |
     | Gradle build             | passed        |
     | Models                   | current session model / custom |
@@ -72,11 +64,11 @@ Treat `$ARGUMENTS` as optional override hints (e.g., app name, package name).
    - Only for custom: write the choice to `.opencode/opencode.json` under the `agent` key, and confirm every model ID exists in `opencode models` first
    - Never overwrite an existing `agent` block without showing it to the user and getting a yes
    - Report "models: current session model" or "models: custom" in the readiness table
-   - If the chosen model has no image input, warn that `dream-tester` and `dream-inspector` cannot read screenshots; they must rely on `mobile_list_elements_on_screen` and crash logs, and the report must say which visual checks were not run
+   - If the chosen model has no image input, warn that `dream-checker` cannot read screenshots; it must rely on the `maestro hierarchy` element tree and crash logs, and the report must say which visual checks were not run
 
 ### Notes
 
 - This command is safe to re-run — it skips steps that are already complete
 - Do not generate any feature code during init
 - Do not commit unless the user explicitly asks for it after reviewing the readiness report
-- Write results to `specs/init-report.md` at the end
+- Report in the chat only; do not write a report file

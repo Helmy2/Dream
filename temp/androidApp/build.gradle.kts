@@ -17,8 +17,6 @@ dependencies {
     implementation(projects.shared.umbrellaUi)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.splashscreen)
-    implementation(libs.androidx.lifecycle.runtimeCompose)
     implementation(libs.compose.runtime)
-    implementation(libs.compose.ui)
     debugImplementation(libs.compose.uiTooling)
 }

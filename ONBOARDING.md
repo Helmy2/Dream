@@ -10,17 +10,17 @@ Dream is not a single generated app. Dream is the tool and starter baseline that
 
 The repository centers on `temp/`, which is the canonical starter project copied by the initializer. Generated app work should happen in `temp/` or in a copy created from `temp/`, not in unrelated root-level surfaces.
 
-**Build system: Gradle + Kotlin Swift export.** The starter builds with Gradle (wrapper `./gradlew`, Gradle 9.9.3, Kotlin 2.5.0, AGP 9.5.3, JDK 17+). Versions live in the `gradle/libs.versions.toml` catalog, shared build settings in convention plugins under `build-logic/`, and modules are included in `settings.gradle.kts`. iOS is native SwiftUI only (`iosApp/`); Android UI is Jetpack Compose in Android-only modules. iOS reaches Kotlin through Swift export (Beta): the hand-owned `iosApp/iosApp.xcodeproj` (iOS 18) has an `app` target whose Build Kotlin phase runs `./gradlew :shared:umbrella-core:embedSwiftExportForXcode`, plus a hosted `appTests` unit-test target (Swift tests in `iosApp/test`, run via `xcodebuild test`; the Gradle test tasks run Kotlin tests only). See `temp/.opencode/guidance/reference/gradle-build.md` for commands, layout, convention plugins, Swift export, and iOS/Android rules.
+**Build system: Gradle + Kotlin Swift export.** The starter builds with Gradle (wrapper `./gradlew`, Gradle 9.9.3, Kotlin 2.5.0, AGP 9.5.3, JDK 17+). Versions live in the `gradle/libs.versions.toml` catalog, shared build settings in convention plugins under `build-logic/`, and modules are included in `settings.gradle.kts`. iOS is native SwiftUI only (`iosApp/`); Android UI is Jetpack Compose in Android-only modules. iOS reaches Kotlin through Swift export (Beta): the hand-owned `iosApp/iosApp.xcodeproj` (iOS 18) has an `app` target whose Build Kotlin phase runs `./gradlew :shared:umbrella-core:embedSwiftExportForXcode`, plus a hosted `appTests` unit-test target (Swift tests in `iosApp/test`, run via `xcodebuild test`; the Gradle test tasks run Kotlin tests only). See `temp/.opencode/guidance/gradle-build.md` for commands, layout, convention plugins, Swift export, and iOS/Android rules.
 
 ```mermaid
 flowchart TD
     User[User product request] --> Dream[Dream workflow]
-    Dream --> Contract[.features contracts and decisions]
+    Dream --> Specs[plan in chat, module READMEs, decisions.yaml]
     Dream --> Template[temp starter copy]
     Template --> Generated[Generated KMP app]
-    Contract --> Generated
+    Specs --> Generated
     Generated --> Verify[Tests, builds, platform launch, smoke flows]
-    Verify --> Report[specs/verification-report.md]
+    Verify --> Report[summary in chat + commits]
 ```
 
 ## Repository Map
@@ -29,16 +29,13 @@ flowchart TD
 - `AGENTS.md`: repository-level working rules for agents and contributors.
 - `ONBOARDING.md`: this entry-level guide.
 - `temp/`: canonical Kotlin Multiplatform starter project.
-- `temp/.opencode/`: packaged OpenCode config, agents (7 agents: dream-general, dream-research, dream-designer, dream-implementer, dream-implementer-ui, dream-tester, dream-inspector), commands, and prompt guidance.
-- `temp/.opencode/knowledge-graph/`: reusable architecture rules and retrieval sources.
-- `temp/specs/`: generated app contracts, feature specs, decisions, reports, and retrospectives.
+- `temp/.opencode/`: packaged OpenCode config, agents (4: dream-general, dream-research, dream-implementer, dream-checker), commands, and guidance.
+- `temp/.opencode/best-practices/`: reusable architecture rules.
+- `temp/specs/`: `decisions.yaml` only. Dream writes no plan, spec, or report files.
 - `temp/maestro/`: Android and iOS smoke-flow scaffolding.
 - `temp/build-logic/`: Gradle convention plugins (`dream.kmp.library`, `dream.kmp.android`, `dream.compose`, `dream.feature.impl`, `dream.android.app`).
 - `temp/gradle/libs.versions.toml`: version catalog for libraries, plugins and SDK levels.
-- `temp/.opencode/scripts/dream-preflight.sh`: local readiness check for git, JDK 17+, Android SDK, and tooling.
-- `temp/.opencode/scripts/verify-feature.sh`: final gate for a feature. Checks module structure, layer rules, Koin ids, wiring, tests, strings, iOS files and Maestro flows, then runs the build and test ladder (`--quick` skips the ladder). `test-verify-feature.sh` is its self-test; it builds an inline `demo` fixture feature and checks the gate catches seeded violations.
-- `temp/.opencode/scripts/start-codebase-memory-mcp.sh`: launches codebase-memory-mcp binary for code intelligence via persistent knowledge graph.
-- `temp/.cbmignore`: excludes files from codebase-memory-mcp indexing (build artifacts, generated files, Dream metadata).
+- `temp/.opencode/guidance/new-feature-checklist.md`: the Structure Checks the agent runs itself as the first part of the Gate (Dream ships no check scripts).
 
 ```mermaid
 flowchart LR
@@ -48,8 +45,7 @@ flowchart LR
     Temp --> Shared[shared/*]
     Temp --> Features[feature/*]
     Temp --> Agents[.opencode agents and commands]
-    Temp --> Graph[.opencode/knowledge-graph rules]
-    Temp --> MVP[.features generated metadata]
+    Temp --> Rules[.opencode/best-practices rules]
     Temp --> Smoke[maestro smoke flows]
 ```
 
@@ -66,58 +62,41 @@ This keeps Dream local-first and reproducible:
 
 ## Generation Workflow
 
-Dream follows a contract-first flow. Code should not be generated before the relevant contract exists.
+Dream is a development flow. It writes code, tests, module READMEs, and commits; it writes no plan, spec, or report files. Every module has a `README.md` saying what is in it and what it uses (template: `temp/.opencode/guidance/templates/module-readme-template.md`). A feature module's README is written or updated before its code, and the Structure Checks fail when a README is missing or does not name a project dependency (checks R1, R2).
 
 ```mermaid
 sequenceDiagram
     participant User
     participant General as dream-general
     participant Research as dream-research
-    participant Designer as dream-designer
     participant Impl as dream-implementer
-    participant ImplUI as dream-implementer-ui
-    participant Tester as dream-tester
-    participant Inspector as dream-inspector
-    participant Project as Generated Project
+    participant Checker as dream-checker
+    participant Project as Project (feature branch)
 
-    User->>General: Plain product request
-    General->>Research: Gather context (on-demand)
-    General->>Project: Phase 0: Write specs/<feature>/plan.md
-    General->>User: Present plan for review
+    User->>General: Feature request (/dream-feature)
+    General->>Research: Context pack (on demand)
+    General->>User: Plan with slices, in the chat
     User->>General: Confirm, edit, or deny
-    General->>Project: Write specs/app-contract.yaml
-    General->>Project: Write specs/decisions.yaml
-    General->>Project: Write feature contract and test plan
-    General->>Designer: Phase 0.5: produce ui-spec.md
-    Designer->>Project: Write specs/<feature>/ui-spec.md
-    General->>Impl: Phase 1: KMP foundation (domain, data, api)
-    Impl->>Project: Add domain entities, repos, data layer, route types, tests
-    par Phase 2: UI in parallel
-        General->>ImplUI: Android Compose + iOS SwiftUI (platform: both)
+    loop Each slice
+        General->>Impl: Slice brief
+        Impl->>Project: Module READMEs, then domain/data/api, Compose + SwiftUI, wiring, tests
+        General->>Checker: Gate
+        Checker->>General: Checks with status
+        General->>Impl: Repair (fresh call) while red
+        General->>Project: Commit the green slice
     end
-    ImplUI->>Project: Compose screens, SwiftUI views, ViewModels, bridge, tests
-    General->>Project: Phase 3: wiring (umbrella, DI, nav)
-    General->>Tester: Phase 4: full verification ladder
-    Tester->>Project: Gradle tests, platform builds, device launch, logs
-    Tester->>General: Report defects
-    General->>Impl: Repair failures when needed
-    Impl->>Project: Fix issues
-    General->>Inspector: Request final QA review
-    Inspector->>General: APPROVED or defects
-    General->>Project: Write verification report and request commit approval if safe
+    General->>Checker: Review the whole feature
+    General->>User: Merge summary, ask before merging to main
 ```
 
-Required generated artifacts:
+What a feature leaves behind:
 
-- `specs/app-contract.yaml`
-- `specs/decisions.yaml`
-- `specs/<feature>/plan.md`
-- `specs/<feature>/contract.yaml`
-- `specs/<feature>/ui-spec.md`
-- `specs/<feature>/test-plan.md`
-- `specs/<feature>/implementation-report.md`
-- `specs/<feature>/retrospective.md`
-- `specs/verification-report.md`
+- code and tests in its modules, on both platforms
+- a `README.md` in every new or changed module
+- `specs/decisions.yaml` entries for new architecture decisions
+- one commit per slice on `dream/feature/<name>`, squash-merged to main on approval
+
+Fixes (`/dream-fix`) follow the same pattern at a smaller size: small fixes go straight to diagnose, fix, check, commit; larger ones are planned in the chat and done on `dream/fix/<desc>`.
 
 ## Architecture Rules
 
@@ -282,19 +261,18 @@ Dream treats verification as a ladder, not a single build command.
 
 ```mermaid
 flowchart TD
-    Preflight[./.opencode/scripts/dream-preflight.sh] --> Tests[./gradlew testAndroidHostTest + iosSimulatorArm64Test]
+    Structure[Structure Checks, agent-run] --> Tests[./gradlew testAndroidHostTest + iosSimulatorArm64Test]
     Tests --> AndroidBuild[./gradlew :androidApp:assembleDebug]
     AndroidBuild --> AndroidRuntime[Android CLI install/launch/log inspection]
     AndroidRuntime --> IOSBuild[xcodebuild test -scheme iosApp]
     IOSBuild --> IOSRuntime[xcrun simctl install/launch/log inspection]
-    IOSRuntime --> MCP[mobile-mcp element tree + screenshot on failure]
-    MCP --> Report[verification-report.md]
+    IOSRuntime --> Inspect[maestro hierarchy element tree + screenshot on failure]
+    Inspect --> Report[status per check, in chat]
 ```
 
 Run from `temp/` or from a generated copy:
 
 ```bash
-./.opencode/scripts/dream-preflight.sh
 ./gradlew assemble
 ./gradlew testAndroidHostTest
 ./gradlew iosSimulatorArm64Test
@@ -304,64 +282,49 @@ xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'pl
 
 Focused iteration example: `./gradlew :shared:core-domain:testAndroidHostTest`. Gradle paths mirror directories (`:shared:core-domain`, `:feature:<name>-impl`, ...).
 
-Feature-owned smoke flows live under `maestro/features/<feature-name>/`. Run them via `/dream-e2e`:
+Feature-owned smoke flows live under `maestro/features/<feature-name>/`. Run them via `/dream-check e2e`:
 
 ```bash
-/dream-e2e <feature-name>
+/dream-check e2e <feature-name>
 ```
 
 Every user-visible generated feature should have at least one Android smoke flow and one iOS smoke flow when the feature is supported on that platform. App-level startup smoke checks may exist, but they do not replace feature-level coverage.
 
-Verification reports must distinguish:
+Verification results, reported in the chat, must distinguish:
 
 - `passed`
 - `blocked by environment`
 - `not run`
 - `not applicable`
 
-Use `temp/.opencode/guidance/templates/verification-report-template.md` for the report shape.
 
 ## Working With The Starter
 
-Dream orchestrates feature work in phases through `dream-general`. When adding or replacing a feature:
+Dream runs feature work through `dream-general`. When adding or replacing a feature:
 
-1. **Phase 0 — Plan & User Review:** `dream-general` produces `specs/<feature>/plan.md`, presents it to the user, and gets explicit confirmation before proceeding.
-2. **Phase 1 — Research (on-demand):** Use `dream-research` for codebase discovery, external library research, API docs, or troubleshooting.
-3. **Phase 2 — Contract:** Create or update the feature contract. Write `specs/<feature>/contract.yaml` and `specs/<feature>/test-plan.md`.
-4. **Phase 3 — Design:** Use `dream-designer` to produce `specs/<feature>/ui-spec.md` — view states, design-system components, layout, interactions.
-5. **Phase 4 — KMP foundation:** Use `dream-implementer` for `feature/<name>-domain` (entities, repository interfaces, use cases), `feature/<name>-data` (repo implementations, DTOs, mappers), and `feature/<name>-api` (NavKey route types only). No UI.
-6. **Phase 5 — UI:** Deploy `dream-implementer-ui` for cross-platform UI — Compose screens, ViewModels, Koin navigation installers, presentation tests, SwiftUI views, bridge code, and Swift unit tests in `iosApp/test`.
-7. **Phase 6 — Wiring:** Consolidate umbrella module imports, DI registration, and navigation entries.
-8. **Phase 7 — Verification:** Use `dream-tester` for the full verification ladder — Gradle unit tests, Swift tests, platform builds, device install/launch, log inspection. Run Maestro end-to-end flows separately via `/dream-e2e`.
-9. Write reports using the templates under `temp/.opencode/guidance/templates/`.
-10. Request `dream-inspector` QA gate for substantial work — architecture violations, contract parity, test coverage, anti-patterns.
-11. Only commit when verification and review are clean and staging is safe.
+1. **Plan in the chat:** `dream-general` (with `dream-research` for context) presents the goal, modules, screens with states, and slices with acceptance lines, and waits for the user to confirm. Nothing is written to `specs/`.
+2. **Branch:** `dream/feature/<name>` from main.
+3. **Each slice:** `dream-implementer` updates the module READMEs, then writes domain, data, api, Compose, SwiftUI, wiring, and tests (Compose and SwiftUI may run in parallel); `dream-checker` runs the Gate; repairs use fresh implementer calls within the repair limits; the green slice is committed.
+4. **Review:** `dream-checker` (review mode) checks the whole feature for architecture violations, README parity, test coverage, and anti-patterns.
+5. **Merge:** the user approves the merge summary; the branch is squash-merged to main.
+
+Check a whole project (Gate, Maestro flows, review) with `/dream-check`.
 
 Use `temp/.opencode/guidance/new-feature-checklist.md` as the operational checklist.
-
-## MCP Tools
-
-Dream agents have access to two MCP servers for enhanced capabilities:
-
-**mobile-mcp** provides device interaction for verification and UI inspection. Used by `dream-tester` and `dream-inspector` for screenshots, element trees, and crash logs.
-
-**codebase-memory-mcp** provides code intelligence via a persistent knowledge graph. Used by `dream-discovery`, `dream-research`, `dream-implementer`, `dream-implementer-ui`, `dream-inspector`, and `dream-tester` for symbol search, call tracing, impact analysis, and architecture overview.
-
-Agents should prefer MCP queries over grep/read for codebase exploration. See `temp/.opencode/guidance/reference/codebase-memory-mcp-tools.md` for the full tool reference.
 
 ## Placeholder And The First Feature
 
 The starter has no feature modules. `shared/umbrella-ui` provides a placeholder home screen on Android and `ContentView` shows an empty state on iOS, so the app always builds and launches. The first real feature replaces both; the "First Feature" section of `temp/.opencode/guidance/new-feature-checklist.md` lists the steps.
 
-Run `temp/.opencode/scripts/verify-feature.sh <feature-name>` as the final gate for any feature.
+Finish every feature with the Gate: the Structure Checks in `temp/.opencode/guidance/new-feature-checklist.md`, then builds, tests, and launch on both platforms.
 
 ## Updating Dream Itself
 
 When changing Dream rather than a generated app:
 
 - update `temp/.opencode/guidance/dream-agent-operating-guide.md` if workflow, priorities, or success criteria change
-- update `temp/.opencode/guidance/prompts/` when generation or verification behavior changes
-- update `temp/.opencode/knowledge-graph/best-practices/` when architecture rules change
+- update the agents and commands under `temp/.opencode/` when the flow changes, and the Structure Checks in `new-feature-checklist.md` when a check changes
+- update `temp/.opencode/best-practices/` when architecture rules change
 - update `temp/AGENTS.md` when starter structure or validation commands change
 - keep root docs compact and link to detailed guidance rather than duplicating every rule
 

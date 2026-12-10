@@ -11,7 +11,6 @@ fun lib(alias: String) = libs.findLibrary(alias).get()
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation(lib("androidx-lifecycle-runtimeCompose"))
             implementation(lib("compose-icons-core"))
             implementation(lib("compose-uiToolingPreview"))
             implementation(lib("kotlinx-coroutines-core"))
