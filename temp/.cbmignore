@@ -4,7 +4,7 @@ build/
 .opencode/
 
 # Generated Xcode / Compose resource output
-**/module.xcodeproj/
+**/*.xcodeproj/
 **/xcuserdata/
 **/*.cvr
 

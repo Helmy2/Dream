@@ -18,7 +18,7 @@
                BlueprintIdentifier = "6FBEC40534300DC004EE06D4"
                BuildableName = "iosApp.app"
                BlueprintName = "app"
-               ReferencedContainer = "container:module.xcodeproj">
+               ReferencedContainer = "container:iosApp.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -37,7 +37,7 @@
                BlueprintIdentifier = "A1B2C3D4E5F60718293A4B5D"
                BuildableName = "appTests.xctest"
                BlueprintName = "appTests"
-               ReferencedContainer = "container:module.xcodeproj">
+               ReferencedContainer = "container:iosApp.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -59,7 +59,7 @@
             BlueprintIdentifier = "6FBEC40534300DC004EE06D4"
             BuildableName = "iosApp.app"
             BlueprintName = "app"
-            ReferencedContainer = "container:module.xcodeproj">
+            ReferencedContainer = "container:iosApp.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -76,7 +76,7 @@
             BlueprintIdentifier = "6FBEC40534300DC004EE06D4"
             BuildableName = "iosApp.app"
             BlueprintName = "app"
-            ReferencedContainer = "container:module.xcodeproj">
+            ReferencedContainer = "container:iosApp.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

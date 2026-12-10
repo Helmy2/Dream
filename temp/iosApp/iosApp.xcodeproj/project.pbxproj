@@ -137,7 +137,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 564B9CCAD78F17DEB9EACFDF /* Build configuration list for PBXProject "module" */;
+			buildConfigurationList = 564B9CCAD78F17DEB9EACFDF /* Build configuration list for PBXProject "iosApp" */;
 			developmentRegion = English;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -176,7 +176,7 @@
 			alwaysOutOfDate = 1;
 			name = "Build Kotlin";
 			shellPath = /bin/sh;
-			shellScript = "# !KOTLIN INTEGRATION STEP!\n# This script is managed by the Kotlin Toolchain, do not edit manually!\n\"${KOTLIN_CLI_WRAPPER_PATH}\" tool xcode-integration\n";
+			shellScript = "# Builds the shared Kotlin code and exports it to Swift (Kotlin Swift export).\ncd \"$SRCROOT/..\"\n./gradlew :shared:umbrella-core:embedSwiftExportForXcode\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -202,7 +202,7 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		067BB7E267F03C4F0D31753B /* Debug configuration for PBXProject "module" */ = {
+		067BB7E267F03C4F0D31753B /* Debug configuration for PBXProject "iosApp" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 			};
@@ -214,7 +214,8 @@
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -238,8 +239,8 @@
 				CLANG_ENABLE_OBJC_ARC = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				INFOPLIST_FILE = src/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				KOTLIN_CLI_WRAPPER_PATH = ../kotlin;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -265,8 +266,8 @@
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_OPTIMIZATION_LEVEL = 0;
 				INFOPLIST_FILE = src/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				KOTLIN_CLI_WRAPPER_PATH = ../kotlin;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -289,7 +290,8 @@
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -304,7 +306,7 @@
 			};
 			name = Release;
 		};
-		91869DC7E9DA76BA6F697E53 /* Release configuration for PBXProject "module" */ = {
+		91869DC7E9DA76BA6F697E53 /* Release configuration for PBXProject "iosApp" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 			};
@@ -313,11 +315,11 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		564B9CCAD78F17DEB9EACFDF /* Build configuration list for PBXProject "module" */ = {
+		564B9CCAD78F17DEB9EACFDF /* Build configuration list for PBXProject "iosApp" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				067BB7E267F03C4F0D31753B /* Debug configuration for PBXProject "module" */,
-				91869DC7E9DA76BA6F697E53 /* Release configuration for PBXProject "module" */,
+				067BB7E267F03C4F0D31753B /* Debug configuration for PBXProject "iosApp" */,
+				91869DC7E9DA76BA6F697E53 /* Release configuration for PBXProject "iosApp" */,
 			);
 			defaultConfigurationName = Release;
 		};
