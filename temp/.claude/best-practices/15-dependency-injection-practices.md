@@ -9,11 +9,11 @@ Dream-generated modules should use the Koin compiler plugin with Koin DSL regist
 Best practice:
 
 - call `startKoin` only from top-level app initialization paths
-- on Android, initialize Koin in a custom `Application.onCreate()`, not in `MainActivity.onCreate()` — this ensures DI is available before any Activity, Service, or BroadcastReceiver starts
+- call the guarded `initKoin` once from the host (the starter does it in `MainActivity.onCreate`); its `if (hasStartedKoin) return` guard makes repeated calls harmless
 - expose a shared guarded startup helper for host apps so repeated Android, iOS, preview, or test entry points do not accidentally start Koin twice
 - let modules contribute registrations, but do not let features bootstrap DI themselves
 
-Rationale for `Application` over `Activity`: navigation graph resolution, Koin ViewModel injection, and early-lifecycle hooks all depend on the Koin container being available before the first Activity's `onCreate`. Starting Koin in an Activity causes non-deterministic failures when navigation is resolved during Activity construction or when a custom `ContentProvider` (e.g., WorkManager init) needs DI before the Activity exists.
+Move the call to a custom `Application.onCreate()` only if a Service, BroadcastReceiver, or `ContentProvider` (e.g., WorkManager init) needs DI before the first Activity starts.
 
 ### 15.2 Split DI by layer and platform
 
@@ -37,11 +37,11 @@ If a screen state holder is a lifecycle `ViewModel`, register it with the DI con
 
 Best practice:
 
-- use Koin's `viewModel` or `viewModelOf` DSL for shared view models inside the feature `impl` Koin module
+- register view models with `viewModel<FeatureViewModel>()` inside the feature `impl` Koin module
 - let Compose retrieve view models through `koinViewModel()` instead of building them from `rememberCoroutineScope()`
 - keep runtime parameters explicit and rare
 - keep ViewModel and Navigation 3 entry-provider modules out of SwiftUI-facing `umbrella-core` modules
-- use compiler-plugin DSL imports from `org.koin.plugin.module.dsl.*` when using compile-safe registrations such as `viewModel<FeatureViewModel>()`
+- import it as `org.koin.plugin.module.dsl.viewModel`; the Koin compiler plugin resolves the constructor at compile time, so there is no lambda
 - do not use annotation-based DI such as `@KoinViewModel`, `@Module`, or `@ComponentScan` unless the user explicitly requests annotation style
 
 ### 15.5 Feature impl installs Navigation 3 entry providers
@@ -57,21 +57,17 @@ Best practice:
 
 > **See also:** [22. Navigation Practices](22-navigation-practices.md) for the full Navigation 3 architecture and [4.6 Feature DI Module boilerplate](04-feature-module-template.md) for the Koin module template.
 
-### 15.6 iOS bridge injection is explicit
+### 15.6 iOS gets dependencies without Koin
 
-`initializeKoin(...)` accepts Swift-provided implementations such as:
-
-- encryptor
-- location provider
-- notification provider
+iOS never starts Koin. Each feature's `-data` module exposes an `ios<Feature>Repository()` factory (`src/iosMain/kotlin`) that builds the repository and its dependencies; the SwiftUI bridge calls it (see [27](27-ios-kmp-bridge-practices.md)).
 
 Best practice:
 
-- inject platform services through shared interfaces instead of reaching across boundaries directly
+- pass platform services (encryptor, location, notifications) into the factory through shared interfaces instead of reaching across boundaries directly
 
 ### 15.7 Koin compiler plugin setup reference
 
-**Plugin setup** (per module in `build.gradle.kts`, only in modules that declare Koin modules):
+**Plugin setup** (per module in `build.gradle.kts`, only in modules that use the Koin compiler-plugin DSL, such as `viewModel<T>()`; plain `module { single { } }` needs no plugin):
 ```kotlin
 plugins {
     id("dream.feature.impl")
@@ -92,18 +88,16 @@ commonMain.dependencies {
 
 **Compiler DSL registrations** (in `feature/<name>-impl/src/commonMain/kotlin/.../di/FeatureModule.kt`):
 ```kotlin
+import org.koin.compose.koinInject
+import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.dsl.module
-import org.koin.core.module.dsl.viewModel
-import org.koin.core.module.dsl.factory
-import org.koin.compose.navigation.koinNavViewModel
+import org.koin.dsl.navigation3.navigation
+import org.koin.plugin.module.dsl.viewModel
 
 @OptIn(KoinExperimentalAPI::class)
 val featureModule = module {
-    // Repository (singleton)
-    single<FeatureRepository> { FeatureRepositoryImpl(get(), get()) }
-
-    // ViewModel (lifecycle-backed)
-    viewModel { FeatureViewModel(get(), get()) }
+    // ViewModel (lifecycle-backed; constructor resolved by the compiler plugin)
+    viewModel<FeatureViewModel>()
 
     // PresentationMapper (factory — new instance per injection)
     factory { FeaturePresentationMapper(get()) }
@@ -118,20 +112,38 @@ val featureModule = module {
 }
 ```
 
-**Umbrella import** (in `shared/umbrella-ui/src/commonMain/kotlin/.../UiModule.kt`):
+The repository binding does not belong here: `impl` never depends on its own `-data` (check D5).
+
+**Data module** (in `feature/<name>-data/src/commonMain/kotlin/.../di/FeatureDataModule.kt`):
 ```kotlin
-val UiModule = module {
-    includes(featureModule)
+import org.koin.dsl.module
+
+fun featureDataModule() = module {
+    // Repository (singleton)
+    single<FeatureRepository> { FeatureRepositoryImpl(get(), get()) }
+}
+```
+
+**Umbrella import** (in `shared/umbrella-ui/src/commonMain/kotlin/.../di/UiModule.kt`): add both to the `modules(...)` list in `initKoin`:
+```kotlin
+startKoin {
+    appDeclaration()
+    modules(
+        coreModule(appContext),
+        featureDataModule(),
+        featureModule,
+        navigatorModule,
+    )
 }
 ```
 
 Best practice:
 
-- use `viewModel { }` for ViewModels (provides lifecycle-aware scoping)
+- use `viewModel<T>()` for ViewModels, never a `viewModel { }` lambda ([di-3])
 - use `factory { }` for stateless helpers like mappers (new instance per injection)
 - use `single { }` for repositories and shared services (one instance per app)
-- import from `org.koin.plugin.module.dsl.*` for compile-safe registrations
+- import `viewModel` from `org.koin.plugin.module.dsl.viewModel` only
 - do not use `@KoinViewModel`, `@Module`, `@ComponentScan`, or `@ComponentWithoutAnnotation` unless the user explicitly requests annotation style
-- verify DI graph resolves with `./gradlew :shared:umbrella-ui:testAndroidHostTest`
+- run `./gradlew :shared:umbrella-core:testAndroidHostTest`; `CoreModuleTest` checks that `coreModule()` resolves `TimeProvider` (umbrella-ui has no tests, so feature registrations are not covered by it)
 
 > **Reference:** [Koin KMP documentation](https://insert-koin.io/docs/reference/koin-mp/kmp/)

@@ -100,25 +100,29 @@ data class SampleDetailRoute(val id: String) : NavKey
 
 **Navigator** (in `shared/navigation`):
 ```kotlin
-class Navigator {
-    private val _backStack = mutableStateListOf<NavKey>(SampleListRoute)
-    val backStack: List<NavKey> = _backStack
+class Navigator(startDestination: NavKey) {
+    val backStack: SnapshotStateList<NavKey> = mutableStateListOf(startDestination)
 
-    fun goTo(route: NavKey) { _backStack.add(route) }
-    fun goBack() { if (_backStack.size > 1) _backStack.removeLast() }
+    fun goTo(destination: NavKey) { backStack.add(destination) }
+    fun goBack() { if (backStack.size > 1) backStack.removeLastOrNull() }
 }
+
+// shared/umbrella-ui UiModule.kt
+val navigatorModule = module { single { Navigator(startDestination = SampleListRoute) } }
 ```
 
 **NavDisplay** (in `shared/navigation` or app shell):
 ```kotlin
+@OptIn(KoinExperimentalAPI::class)
 @Composable
-fun AppNavigation(navigator: Navigator) {
+fun AppNavigation() {
+    val navigator = koinInject<Navigator>()
+
     NavDisplay(
         backStack = navigator.backStack,
         onBack = { navigator.goBack() },
-        entryProvider = entryProvider {
-            // Entry providers are installed by feature Koin modules
-        }
+        // Collects the navigation<Route> { } entries installed by feature Koin modules
+        entryProvider = koinEntryProvider<NavKey>()
     )
 }
 ```

@@ -1,6 +1,7 @@
 ---
 description: "Generate or update a Dream feature"
 argument-hint: "<feature request>"
+disable-model-invocation: true
 ---
 
 Use Dream's feature flow to add or update a feature in the current project.

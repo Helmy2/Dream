@@ -63,7 +63,7 @@ Best practice:
 
 ### 27.7 Top-level and extension functions need no `<File>Kt` class
 
-Top-level Kotlin functions are plain Swift functions in their module's (lifted) package namespace, e.g. `import KotlinModules` then `iosFeatureRepository()`. Kotlin extension functions become Swift extension methods on the receiver, e.g. `repository.loadItemsOrThrow()`. Renaming the Kotlin file does not affect Swift call sites; renaming the function or moving it to another module does.
+Top-level Kotlin functions are plain Swift functions in their module's (lifted) package namespace, e.g. `import FeatureExpenseData` then `iosExpenseRepository()`. Kotlin extension functions become Swift extension methods on the receiver, e.g. `repository.loadItemsOrThrow()`. Renaming the Kotlin file does not affect Swift call sites; renaming the function or moving it to another module does.
 
 Best practice:
 
@@ -74,11 +74,11 @@ Best practice:
 
 Every feature with an iOS presence follows the same bridge triad: protocol → concrete implementation → mock. The pattern is identical across features.
 
-**Protocol + Concrete (one file in `iosApp/src/Core/`):**
+**Protocol + Concrete (one file in `iosApp/src/<FeatureName>/Bridge/`):**
 
 ```swift
 // FeatureNameBridge.swift
-import FeatureNameData     // iosFeatureRepository(), *OrThrow extensions (feature -data module)
+import FeatureNameData     // iosFeatureNameRepository(), *OrThrow extensions (feature -data module)
 import FeatureNameDomain   // FeatureItem, FeatureRepository
 
 protocol FeatureNameBridge {
@@ -90,7 +90,7 @@ final class SharedFeatureNameBridge: FeatureNameBridge {
     private let repository: any FeatureRepository
 
     init() {
-        repository = iosFeatureRepository()
+        repository = iosFeatureNameRepository()
     }
 
     func loadItems() async throws -> [FeatureItemSwift] {
@@ -133,21 +133,16 @@ final class MockFeatureNameBridge: FeatureNameBridge {
 }
 ```
 
-**Wiring in `AppDependencies.swift`:**
+**Creating the bridge in the feature's root view** (`iosApp/src/<FeatureName>/Views/`; there is no app-wide dependency container):
 
 ```swift
-// Extend the existing AppDependencies
-final class AppDependencies {
-    static let shared = AppDependencies()
-    let sampleBridge: any SampleRepositoryBridge
-    let featureBridge: any FeatureNameBridge
-
-    private init() {
-        sampleBridge = SharedSampleBridge()
-        featureBridge = SharedFeatureNameBridge()
-    }
+struct FeatureNameListView: View {
+    @State private var viewModel = FeatureNameListViewModel(bridge: SharedFeatureNameBridge())
+    // ...
 }
 ```
+
+Tests construct the ViewModel with `MockFeatureNameBridge()` instead.
 
 ### 27.9 New Swift files need no project registration
 
@@ -164,16 +159,16 @@ The Dream template uses Kotlin-side `OrThrow` extension functions instead of unw
 
 Best practice:
 
-- create `suspend fun Repository.methodNameOrThrow(...): ReturnType` extensions in `shared/umbrella-core` for each repository method that Swift needs
+- create `suspend fun Repository.methodNameOrThrow(...): ReturnType` extensions in the feature's `feature/<name>-data` module for each repository method that Swift needs; `shared/umbrella-core` only exposes that module via `api(...)` plus a `configure(...)` line
 - unwrap `Result<T>` in the extension: return `result.value` on `Result.Success`, throw on `Result.Failure`
-- place the extensions in a file named `<Feature>RepositoryExtensions.kt` under `shared/umbrella-core/src/commonMain/kotlin/`
+- place the extensions in a file named `<Feature>RepositoryExtensions.kt` in `feature/<name>-data`, and the `ios<Feature>Repository()` factory in `feature/<name>-data/src/iosMain/kotlin`
 - the bridge calls `try await repository.methodNameOrThrow()`
 
 Template for new features:
 
 ```kotlin
-// shared/umbrella-core/src/commonMain/kotlin/.../FeatureRepositoryExtensions.kt
-package com.dream.template.shared.di
+// feature/<name>-data/src/commonMain/kotlin/.../<Feature>RepositoryExtensions.kt
+package com.dream.template.feature.<name>.data
 
 import com.dream.template.feature.<name>.domain.model.<Type>
 import com.dream.template.feature.<name>.domain.repository.<Feature>Repository
@@ -187,8 +182,8 @@ suspend fun <Feature>Repository.loadItemsOrThrow(): List<<Type>> = when (val res
 
 Error fidelity note:
 
-- `RuntimeException(result.error.toString())` loses typed `DomainError` information
-- for MVP this is acceptable; for production, consider mapping domain errors to typed Swift enums at the bridge boundary
+- `RuntimeException(result.error.toString())` loses the typed `AppError` (`Unknown` / `Message`)
+- for MVP this is acceptable; for production, consider mapping `AppError` cases to typed Swift errors at the bridge boundary
 
 ### 27.11 Flows in Swift with Swift export
 

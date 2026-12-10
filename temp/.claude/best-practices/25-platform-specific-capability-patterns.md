@@ -40,6 +40,6 @@ The Swift-to-Kotlin bridge is platform-specific glue, not shared business logic.
 
 Best practice:
 
-- place native bridge code in the iOS host app under a dedicated `Core/` folder or equivalent boundary
+- place native bridge code in the iOS host app under the feature's `iosApp/src/<Feature>/Bridge/` folder; `Core/` holds only generic bridge types such as `BridgeError`
 - keep Kotlin-to-Swift mapping localized to the bridge instead of spreading exported model conversion throughout views
 - keep platform capability adapters close to the host boundary so they can evolve without leaking through feature UI files

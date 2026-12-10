@@ -115,7 +115,7 @@ Non-negotiable rules:
 
 ```mermaid
 flowchart TD
-    Presentation[feature/name-presentation] --> Domain[feature/name-domain]
+    Presentation[feature/name-impl] --> Domain[feature/name-domain]
     Data[feature/name-data] --> Domain
     Presentation --> SharedPresentation[shared/core-presentation]
     Presentation --> Strings[shared/core-strings]
@@ -163,7 +163,7 @@ Why this shape:
 - data depends on domain contracts rather than leaking persistence upward
 - `api` keeps the public navigation contract small and stable; callers never need to know about implementation details
 - `impl` can be refactored or replaced without changing any caller
-- cross-feature navigation is enforced at the module boundary — depending on `impl` is a build error for other features
+- cross-feature navigation goes through `api` at the module boundary — Gradle does not stop another module from depending on `impl`, but Structure Check X1 fails the Gate when one does
 
 Feature reuse rules:
 
@@ -222,10 +222,10 @@ flowchart TD
         Android[androidApp MainActivity] --> InitUI[shared/umbrella-ui initKoin]
     end
     subgraph iOS Native Flow
-        IOSS[iosApp SwiftUI] --> InitNative[Native Swift initKoin]
+        IOSS[iosApp SwiftUI view] --> Bridge[iosApp/src/Feature/Bridge]
+        Bridge --> Factory["iosFeatureRepository() in feature/name-data, no Koin"]
     end
     InitUI --> Guard[one-time startup guard]
-    InitNative --> Guard
     Guard --> Modules[Koin modules]
     Modules --> Core[shared/umbrella-core data/domain]
     Modules --> UI[feature impl Koin modules]
@@ -234,7 +234,7 @@ flowchart TD
 
 ## Storage
 
-The starter demonstrates local-first persistence with KMP Room.
+The starter has no database yet. `shared/core-data` ships the KMP Room builder policy (`buildBundledRoomDatabase`) that a feature's `-data` module uses when it adds its own Room database, entities, and DAOs.
 
 Important defaults:
 
@@ -251,7 +251,7 @@ Generated features should include tests by layer.
 - domain tests for models, value rules, and repository contracts
 - data tests for entity mapping and repository behavior using fake DAO/database boundaries where possible
 - presentation tests for loading, empty, content, error, actions, and events
-- ViewModel tests use reusable dispatcher setup with `@BeforeTest` and `@AfterTest`
+- ViewModel tests set the main dispatcher in `@BeforeTest` and reset it in `@AfterTest` (each test class does this itself; `shared/core-testing` only provides `FakeTimeProvider`)
 - Turbine is available for flow and state transition assertions
 - time-sensitive tests should use `FakeTimeProvider` and readable `kotlinx-datetime` construction
 
@@ -261,13 +261,12 @@ Dream treats verification as a ladder, not a single build command.
 
 ```mermaid
 flowchart TD
-    Structure[Structure Checks, agent-run] --> Tests[./gradlew testAndroidHostTest + iosSimulatorArm64Test]
-    Tests --> AndroidBuild[./gradlew :androidApp:assembleDebug]
-    AndroidBuild --> AndroidRuntime[Android CLI install/launch/log inspection]
-    AndroidRuntime --> IOSBuild[xcodebuild test -scheme iosApp]
-    IOSBuild --> IOSRuntime[xcrun simctl install/launch/log inspection]
-    IOSRuntime --> Inspect[maestro hierarchy element tree + screenshot on failure]
-    Inspect --> Report[status per check, in chat]
+    Structure[Structure Checks, agent-run] --> Gradle[./gradlew assemble, testAndroidHostTest, iosSimulatorArm64Test, :androidApp:assembleDebug]
+    Gradle --> IOSBuild[xcodebuild test -scheme iosApp]
+    IOSBuild --> AndroidRuntime[adb install/launch/log inspection, android CLI for emulators]
+    AndroidRuntime --> IOSRuntime[xcrun simctl install/launch/log inspection]
+    IOSRuntime --> Maestro[Maestro flows, maestro hierarchy + screenshot on failure]
+    Maestro --> Report[status per check, in chat]
 ```
 
 Run from `temp/` or from a generated copy:
@@ -293,9 +292,12 @@ Every user-visible generated feature should have at least one Android smoke flow
 Verification results, reported in the chat, must distinguish:
 
 - `passed`
+- `FAILED`
 - `blocked by environment`
 - `not run`
 - `not applicable`
+
+Structure Checks may also report `warning`, which must be fixed or explained.
 
 
 ## Working With The Starter

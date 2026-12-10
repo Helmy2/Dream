@@ -7,7 +7,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.shared.coreDomain)
+            api(projects.shared.coreDomain)
             api(libs.androidx.room.runtime)
             api(libs.androidx.datastore.preferences.core)
             api(libs.ktor.client.core)

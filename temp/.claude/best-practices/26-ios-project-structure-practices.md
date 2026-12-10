@@ -6,18 +6,19 @@ Dream's iOS host is native SwiftUI only (`iosApp`), and it should stay structura
 
 The native SwiftUI variant should group source files by feature first, then by technical role:
 
-- `iosApp/src/Core` for bridge code and app-level dependency assembly
-- `iosApp/src/Sample/Models` for feature-specific Swift models and form state
-- `iosApp/src/Sample/ViewModels` for feature-specific `@Observable` state holders
-- `iosApp/src/Sample/Views` for feature-specific SwiftUI screens
+- `iosApp/src/Core` for generic bridge types such as `BridgeError` only
+- `iosApp/src/<Feature>/Bridge` for the feature's bridge to its Kotlin `-data` module (see file 27)
+- `iosApp/src/<Feature>/Models` for feature-specific Swift models and form state
+- `iosApp/src/<Feature>/ViewModels` for feature-specific `@Observable` state holders
+- `iosApp/src/<Feature>/Views` for feature-specific SwiftUI screens
 - `iosApp/iosApp.xcodeproj` for project identity and build configuration
 
 This mirrors how the KMP side organizes `feature/` modules: feature-first, layer inside.
 
 Best practice:
 
-- group files by feature bucket (`Sample/`, `Search/`, `Settings/`, etc.) instead of putting every model file in a flat top-level `Models/` folder
-- keep `Core/` for truly shared infrastructure only
+- group files by feature bucket (`<Feature>/`, e.g. `Expense/`, `Settings/`) instead of putting every model file in a flat top-level `Models/` folder
+- keep `Core/` for generic, feature-agnostic types only; feature bridges go in `<Feature>/Bridge/`
 - avoid mixing bridge code into views or form state into the bridge layer
 - keep the host app easy to scan for both humans and retrieval-oriented agents
 
@@ -35,8 +36,8 @@ Best practice:
 
 Best practice:
 
-- use feature buckets (`Sample/`, etc.) with `Models/`, `ViewModels/`, `Views/` sub-folders inside each bucket
-- keep `Core/` at the top level for cross-feature bridge and dependency assembly code
+- use feature buckets (`<Feature>/`) with `Bridge/`, `Models/`, `ViewModels/`, `Views/` sub-folders inside each bucket
+- keep `Core/` at the top level for generic bridge types such as `BridgeError`; no feature bridge or dependency assembly there
 - Swift unit tests live in `iosApp/test/` (part of the hosted `appTests` target; tests use `@testable import app`); see file 31
 - keep identity values in `iosApp.xcodeproj` and `Info.plist` so identity changes are explicit during project instantiation
 

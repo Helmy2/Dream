@@ -14,12 +14,21 @@ Good rules to preserve:
 
 ### 9.2 Explicit result modeling
 
-One effective approach uses:
+`shared/core-domain` defines the result type every feature uses:
 
 ```kotlin
-sealed interface Result<out D, out E : DomainError>
-typealias EmptyResult<E> = Result<Unit, E>
+sealed interface Result<out T> {
+    data class Success<T>(val value: T) : Result<T>
+    data class Failure(val error: AppError) : Result<Nothing>
+}
+
+sealed interface AppError {
+    data object Unknown : AppError
+    data class Message(val value: String) : AppError
+}
 ```
+
+Operations with no value return `Result<Unit>`.
 
 Why this is valuable:
 
@@ -29,8 +38,8 @@ Why this is valuable:
 
 Best practice to copy:
 
-- use typed result wrappers for domain-facing operations
-- define domain-specific error hierarchies per feature
+- return `Result<T>` from domain-facing operations that can fail expectedly
+- express failures as `AppError` (`Unknown` or `Message`); `Failure` holds an `AppError`, so a feature cannot plug its own error type into `Result` without changing `shared/core-domain`
 
 ### 9.3 Cancellation-safe suspend result helpers
 
@@ -38,7 +47,7 @@ If a shared helper wraps suspend infrastructure work into a typed result, it mus
 
 Best practice:
 
-- provide one shared `runSuspendCatching`-style helper instead of ad hoc `runCatching` in repositories
+- use the shared `runSuspendCatching` helper in `shared/core-domain` (`Result.kt`) instead of ad hoc `runCatching` in repositories
 - always rethrow `CancellationException`
 - map only real failures into domain or app errors
 

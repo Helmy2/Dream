@@ -1,6 +1,6 @@
 # Dream Best Practices
 
-Dream's architecture rules. Every agent loads this file; it holds each rule in one line with an ID, and the number in brackets after a heading is the file with the full rule, rationale, and examples. Load a full file only for the layers the task touches.
+Dream's architecture rules. Every agent loads this file; it holds the key rules, one line each with an ID, and the number in brackets after a heading is the file with the full rule, rationale, and examples. Load a full file only for the layers the task touches.
 
 When a rule changes, edit its file and its line here together.
 
@@ -53,7 +53,7 @@ When a rule changes, edit its file and its line here together.
 
 ## Feature Module [04]
 
-- [feat-1] `domain`: entities, repository interfaces, use cases, domain errors
+- [feat-1] `domain`: entities, repository interfaces, use cases (failures use the shared `AppError`)
 - [feat-2] `data`: repository implementations, DAOs, DTOs, mappers, remote/local sources
 - [feat-3] `api`: NavKey route types only — no screens, ViewModels, Koin definitions
 - [feat-4] `impl`: screens, ViewModels, UI models, mappers, Koin module with navigation entries
@@ -63,19 +63,19 @@ When a rule changes, edit its file and its line here together.
 
 ## Dependency Rules [03]
 
-- [dep-1] `feature/x-domain` depends only on `shared/core-domain`
-- [dep-2] `feature:x:data` depends on its own `domain` + shared runtime
-- [dep-3] `feature:x:api` depends only on shared navigation (NavKey)
-- [dep-4] `feature:x:impl` depends on its own `api`, `domain`, shared presentation, design system
-- [dep-5] No module outside a feature depends on `feature:x:impl`
-- [dep-6] Other features navigate via `feature:x:api` only
+- [dep-1] `:feature:x-domain` depends only on `shared/core-domain`
+- [dep-2] `:feature:x-data` depends on its own `domain` + shared runtime
+- [dep-3] `:feature:x-api` depends only on the KMP Navigation 3 runtime (`libs.navigation3.runtime`, for `NavKey`) — not on `shared/navigation`, which is Compose
+- [dep-4] `:feature:x-impl` depends on its own `api`, `domain`, `shared/navigation`, `core-presentation`, `designsystem`, `core-strings`
+- [dep-5] No module outside a feature depends on `:feature:x-impl`
+- [dep-6] Other features navigate via `:feature:x-api` only
 - [dep-7] Aggregator exception: dashboard may depend on other features' `domain` only, never `impl`
 - [dep-8] Cross-feature data coupling is an exception, not standard
 
 ## Domain [09]
 
 - [dom-1] Domain models describe business meaning, not storage shape
-- [dom-2] Use typed result wrappers: `sealed interface Result<out D, out E : DomainError>`
+- [dom-2] Return `Result<T>` from `shared/core-domain` (`Result.Success(value)` / `Result.Failure(error: AppError)`) for expected failures
 - [dom-3] Always rethrow `CancellationException` in suspend helpers
 - [dom-4] Name use cases after business intent: `ObserveX`, `SetX`, `ToggleX`, `MarkX`
 - [dom-5] Time access through `TimeProvider` only — no direct `Clock.System.now()`
@@ -118,17 +118,17 @@ When a rule changes, edit its file and its line here together.
 
 - [i18n-1] No hardcoded locale-specific symbols (currency, date separators, AM/PM) in shared code — use locale-aware formatting
 - [i18n-2] Currency formatting must accept a locale parameter or use a platform locale provider
-- [i18n-3] Date/time formatting must use locale-aware patterns, not hardcoded separators
+- [i18n-3] Date/time formatting goes through `TimeProvider.formatDate`/`formatDateTime`, which is English-only (fixed English month names); locale-aware formatting needs a platform formatter behind a shared interface
 
 ## Dependency Injection [15]
 
-- [di-1] `startKoin` only from top-level app init (Android: `Application.onCreate()`)
+- [di-1] Start Koin only through the guarded `initKoin`, called once from the host app (the starter calls it in `MainActivity.onCreate`)
 - [di-2] Koin compiler plugin DSL — no `@KoinViewModel`, `@Module`, `@ComponentScan`
-- [di-3] `viewModel<T>()` syntax — not `viewModel { }` lambda (unsupported by compiler plugin)
+- [di-3] ViewModels: `viewModel<T>()` imported from `org.koin.plugin.module.dsl.viewModel` (constructor resolved at compile time) — not a `viewModel { }` lambda
 - [di-4] `factory { }` for stateless helpers (mappers), `single { }` for repositories
 - [di-5] Feature `impl` Koin modules install Navigation 3 entry providers
 - [di-6] `shared/umbrella-ui` aggregates all feature Koin modules before `NavDisplay` renders
-- [di-7] Verify DI graph: `./gradlew :shared:umbrella-ui:testAndroidHostTest`
+- [di-7] `./gradlew :shared:umbrella-core:testAndroidHostTest` runs `CoreModuleTest`, which only checks that `coreModule()` resolves `TimeProvider`; feature registrations are not covered
 
 ## Composition Root [16]
 
@@ -147,8 +147,8 @@ When a rule changes, edit its file and its line here together.
 
 ## iOS Project Structure [26]
 
-- [ios-1] Native SwiftUI: group by feature bucket (`Sample/Views/`, `Sample/ViewModels/`)
-- [ios-2] `Core/` for bridge code and app-level dependency assembly only
+- [ios-1] Native SwiftUI: group by feature bucket (`<Feature>/Views/`, `<Feature>/ViewModels/`, `<Feature>/Bridge/`)
+- [ios-2] Each feature's bridge lives in `iosApp/src/<Feature>/Bridge/`; its Kotlin `*OrThrow` helpers and `ios<Feature>Repository()` factory live in `feature/<name>-data`; `Core/` keeps only generic bridge types such as `BridgeError`
 - [ios-3] No Compose on iOS: iOS UI is native SwiftUI only; Compose modules are Android-only
 
 ## iOS KMP Bridge [27]
@@ -170,8 +170,8 @@ When a rule changes, edit its file and its line here together.
 
 ## First Feature and Gate [34]
 
-- [arc-3] The starter has no features; the first feature replaces the placeholder home (New Feature Checklist, First Feature)
-- [arc-4] Run the Gate (Structure Checks in the New Feature Checklist, Gradle builds and tests, `xcodebuild test`, launch on both platforms) before reporting a feature complete; any failed or unrun check blocks success
+- [arch-6] The starter has no features; the first feature replaces the placeholder home (New Feature Checklist, First Feature)
+- [arch-7] Run the Gate (Structure Checks in the New Feature Checklist, Gradle builds and tests, `xcodebuild test`, launch on both platforms) before reporting a feature complete; any failed or unrun check blocks success
 
 ## Anti-Patterns
 
@@ -185,12 +185,12 @@ When a rule changes, edit its file and its line here together.
 - [anti-8] No overbuilt MVI framework (keep base small)
 - [anti-9] No `String.format`/`java.text.*`/`java.util.*` in `src/commonMain`
 - [anti-10] No `viewModel { }` lambda in Koin compiler plugin DSL
-- [anti-11] No hardcoded `SystemTimeProvider()` in composables — inject via Koin
+- [anti-11] No hardcoded `SystemTimeProvider` in composables — inject via Koin
 - [anti-12] No `menuAnchor()` on `ExposedDropdownMenuBox` (deprecated; use `MenuAnchorType`)
 - [anti-13] No dead code in shared core (unused classes, unused expect/actual)
 - [anti-14] No docs (READMEs, AGENTS.md) naming modules that no longer exist
 - [anti-15] No presentation-only feature tests; domain and data tests are required too
-- [anti-16] No feature-local date formatting in common code (use `TimeProvider.formatDate`/`formatDateTime`)
+- [anti-16] No feature-local date formatting in common code (use `TimeProvider.formatDate`/`formatDateTime`; English-only, see [i18n-3])
 - [anti-17] No annotation-based Koin (`@KoinViewModel`, `@Module`, `@ComponentScan`)
 - [anti-18] No SwiftUI use of Kotlin types hidden behind `implementation(...)`; Swift sees only `umbrella-core` and its `api(...)` deps
 - [anti-19] No Kotlin-to-Swift mapping spread across SwiftUI views (keep it in the bridge)
