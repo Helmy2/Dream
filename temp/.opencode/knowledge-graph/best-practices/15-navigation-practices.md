@@ -68,15 +68,22 @@ This app-shell rule improves consistency as the graph grows.
 
 ### 15.7 Navigation 3 setup reference
 
-**Dependencies** (in `shared/navigation/module.yaml`, an Android-only Compose module):
-```yaml
-product:
-  type: kmp/lib
-  platforms: [android]
-dependencies:
-  - $libs.androidx.navigation3.runtime: exported
-  - $libs.androidx.navigation3.ui: exported
-  - $libs.androidx.navigation3.koin: exported
+**Dependencies** (in `shared/navigation/build.gradle.kts`, an Android-only Compose module):
+```kotlin
+plugins {
+    id("dream.compose")
+    alias(libs.plugins.koin.compiler)
+}
+
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            api(libs.navigation3.runtime)
+            implementation(libs.navigation3.ui)
+            implementation(libs.koin.composeNavigation3)
+        }
+    }
+}
 ```
 
 **Route definition** (in `feature/<name>-api`):

@@ -19,8 +19,8 @@ You are `dream-implementer-ui`, the cross-platform UI implementation agent for D
 - SwiftUI views in `iosApp/src/*/Views/`
 - `@Observable` ViewModels in `iosApp/src/*/ViewModels/`
 - Swift models in `iosApp/src/*/Models/`
-- Swift-to-Kotlin bridge per feature in `iosApp/src/<Feature>/Bridge/` (plain ObjC interop via `import KotlinModules`); generic bridge types such as `BridgeError` stay in `iosApp/src/Core/`
-- Swift unit tests: add XCTest files to `iosApp/test/` (hosted `appTests` target, `@testable import app`); run `.opencode/scripts/fix-ios-project.sh` first (a Toolchain build can strip the `appTests` testable), then `xcodebuild test -project iosApp/module.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=<an available simulator>' CODE_SIGNING_ALLOWED=NO`
+- Swift-to-Kotlin bridge per feature in `iosApp/src/<Feature>/Bridge/` (Kotlin Swift export: `import FeatureXData`, see `.opencode/guidance/reference/gradle-build.md`); generic bridge types such as `BridgeError` stay in `iosApp/src/Core/`
+- Swift unit tests: add XCTest files to `iosApp/test/` (hosted `appTests` target, `@testable import app`); run with `xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=<an available simulator>' CODE_SIGNING_ALLOWED=NO`
 
 ## Platform Parameter
 

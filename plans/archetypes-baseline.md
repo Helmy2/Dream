@@ -1,5 +1,7 @@
 # Phase 0 baseline
 
+> Written for the Kotlin Toolchain build; the starter now builds with Gradle (see temp/.opencode/guidance/reference/gradle-build.md).
+
 Recorded on branch `feat/archetypes`, before any structural change. Run from `temp/` on 2026-11-21.
 
 | Step | Command | Result |

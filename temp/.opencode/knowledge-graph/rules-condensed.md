@@ -8,7 +8,7 @@ Quick-reference rules for Dream agents. Load specific files for details.
 - [arch-2] Split features into `domain`, `data`, `api`, `impl`
 - [arch-3] Enforce `Presentation -> Domain <- Data`
 - [arch-4] Keep domain pure Kotlin — no platform dependencies
-- [arch-5] Use physical modules (one `module.yaml` each) to enforce dependency direction
+- [arch-5] Use physical modules (one `build.gradle.kts` each) to enforce dependency direction
 
 ## Feature Module [file:05]
 
@@ -87,7 +87,7 @@ Quick-reference rules for Dream agents. Load specific files for details.
 - [di-4] `factory { }` for stateless helpers (mappers), `single { }` for repositories
 - [di-5] Feature `impl` Koin modules install Navigation 3 entry providers
 - [di-6] `shared/umbrella-ui` aggregates all feature Koin modules before `NavDisplay` renders
-- [di-7] Verify DI graph: `./kotlin test -m umbrella-ui --platform=android`
+- [di-7] Verify DI graph: `./gradlew :shared:umbrella-ui:testAndroidHostTest`
 
 ## Composition Root [file:30]
 
@@ -101,7 +101,7 @@ Quick-reference rules for Dream agents. Load specific files for details.
 - [test-2] Keep domain pure for easy unit testing
 - [test-3] Typed results and repository interfaces reduce mocking complexity
 - [test-4] Keep shared test utilities in `shared/core-testing`
-- [test-5] Use Mokkery for KMP-native mocking (test-only, applied via the common template's `test-settings`)
+- [test-5] Use Mokkery for KMP-native mocking (test-only, applied by the `dream.kmp.android` convention plugin)
 - [test-6] Domain tests + data tests required for every feature (not just presentation)
 
 ## iOS Project Structure [file:35]
@@ -113,11 +113,12 @@ Quick-reference rules for Dream agents. Load specific files for details.
 ## iOS KMP Bridge [file:36]
 
 - [ios-bridge-1] One dedicated bridge per native host surface
-- [ios-bridge-2] Wrap Kotlin `Result` APIs with Kotlin `*OrThrow` suspend functions; Swift sees `async throws`
-- [ios-bridge-3] Plain ObjC interop (no SKIE): `import KotlinModules`, top-level functions are `<FileName>Kt` static methods, enums/sealed are classes so `switch` needs `default:`
-- [ios-bridge-4] Shared types reach Swift through `iosApp` -> `//shared/umbrella-core` dependencies; use `exported` where public signatures expose them
-- [ios-bridge-5] Cast `KotlinDouble` explicitly in Swift: `Double(truncating: value as NSNumber)`
-- [ios-bridge-6] New `.swift` files in `iosApp/src` are picked up automatically (file-system-synchronized folder); no pbxproj sync
+- [ios-bridge-2] Wrap Kotlin `Result` APIs with Kotlin `*OrThrow` suspend functions; Swift sees `async throws` (exceptions catchable, cancellation propagates); non-suspend throwing functions need `@Throws`
+- [ios-bridge-3] Kotlin Swift export (no SKIE, no ObjC): `import SharedCoreDomain` per module; enums are native Swift enums (no `default:`); sealed types switch on `.sealedType()`; objects via `.shared`; top-level functions have no `<File>Kt` class; no default arguments (add overloads); `description`/`hash` properties lose their Swift getter
+- [ios-bridge-4] Shared types reach Swift only as `api(...)` project dependencies of `shared/umbrella-core`, each its own Swift module with a `configure(...) { rootPackage = ... }` line; use `api` where public signatures expose them
+- [ios-bridge-5] Keep Swift-facing API non-generic: generics are erased (`Result<T>` needs `as!` casts); return concrete types
+- [ios-bridge-6] New `.swift` files in `iosApp/src` and `iosApp/test` are picked up automatically (file-system-synchronized folders); no pbxproj edits
+- [ios-bridge-7] Flows: `for try await x in flow.asAsyncSequence()`; `StateFlow` is `KotlinTypedStateFlow` with `.value`; observe in an `@Observable @MainActor` class collecting in a `Task` / `.task {}`
 
 ## iOS String Localization [file:39]
 
@@ -142,9 +143,9 @@ Quick-reference rules for Dream agents. Load specific files for details.
 - [anti-4] No hardcoded shared UI strings (use `shared/core-strings`)
 - [anti-5] No route leakage into features (keep in `api` only)
 - [anti-6] No dependency assembly in recomposing composables
-- [anti-7] No giant build templates (keep narrow)
+- [anti-7] No giant convention plugins (keep narrow)
 - [anti-8] No overbuilt MVI framework (keep base small)
-- [anti-9] No `String.format`/`java.text.*`/`java.util.*` in common `src`
+- [anti-9] No `String.format`/`java.text.*`/`java.util.*` in `src/commonMain`
 - [anti-10] No `viewModel { }` lambda in Koin compiler plugin DSL
 - [anti-11] No hardcoded `SystemTimeProvider()` in composables — inject via Koin
 

@@ -215,7 +215,7 @@ Check and apply the following token optimization guidelines:
 
 ## Step 6: Verify Changes
 
-- run `./kotlin build -m androidApp --platform=android` and `./kotlin test --platform=android` + `./kotlin test --platform=iosSimulatorArm64` (or at minimum `./kotlin build -m core-domain --platform=android`) to verify the template is still structurally valid after changes
+- run `./gradlew :androidApp:assembleDebug` and `./gradlew testAndroidHostTest` + `./gradlew iosSimulatorArm64Test` (or at minimum `./gradlew :shared:core-domain:assemble`) to verify the template is still structurally valid after changes
 - run `git status`, `git diff`, and `git log --oneline -10`
 - present the commit summary to the user and request explicit confirmation before staging and committing template improvement files
 

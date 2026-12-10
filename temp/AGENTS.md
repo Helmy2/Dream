@@ -10,8 +10,7 @@ When working in this generated project, read in this order:
 2. [.opencode/guidance/dream-agent-operating-guide.md](.opencode/guidance/dream-agent-operating-guide.md)
 3. [.opencode/knowledge-graph/README.md](.opencode/knowledge-graph/README.md)
 4. Relevant topic files in [.opencode/knowledge-graph/best-practices/](.opencode/knowledge-graph/best-practices/README.md)
-5. [README.md](README.md)
-6. Existing `specs/` metadata when it exists
+5. Existing `specs/` metadata when it exists
 
 ## Packaged Agent Layer
 
@@ -23,17 +22,17 @@ When working in this generated project, read in this order:
 - [.opencode/knowledge-graph/](.opencode/knowledge-graph): architecture rules and retrieval sources
 - [maestro/](maestro): Android and iOS smoke-flow scaffolding for generated feature validation
 - [.opencode/scripts/dream-preflight.sh](.opencode/scripts/dream-preflight.sh): git, Android SDK, and tooling readiness preflight
-- [.opencode/scripts/sync-pbxproj.rb](.opencode/scripts/sync-pbxproj.rb): obsolete under the Kotlin Toolchain (the Xcode project uses a file-system-synchronized folder, so new Swift files are picked up automatically); kept only for reference
-- [.opencode/guidance/reference/kotlin-toolchain.md](.opencode/guidance/reference/kotlin-toolchain.md): Kotlin Toolchain commands, project layout, module names, and iOS/Android rules
-- [.opencode/scripts/fix-ios-project.sh](.opencode/scripts/fix-ios-project.sh): re-applies hand-maintained `module.xcodeproj` settings (wrapper path, deployment target, bundle id) and restores the `appTests` testable in `iosApp.xcscheme` after the Toolchain regenerates the project
+- [.opencode/guidance/reference/gradle-build.md](.opencode/guidance/reference/gradle-build.md): Gradle commands, project layout, convention plugins, Swift export, and iOS/Android rules
+- [build-logic/](build-logic): Gradle convention plugins (`dream.kmp.library`, `dream.kmp.android`, `dream.compose`, `dream.feature.impl`, `dream.android.app`)
+- [gradle/libs.versions.toml](gradle/libs.versions.toml): version catalog (library, plugin and SDK versions)
 - [.opencode/scripts/verify-feature.sh](.opencode/scripts/verify-feature.sh): final gate for a feature: structure, architecture and wiring checks, then build and tests (`--quick` for structure only); its self-test is [test-verify-feature.sh](.opencode/scripts/test-verify-feature.sh)
 - [.opencode/guidance/new-feature-checklist.md](.opencode/guidance/new-feature-checklist.md): contract-first feature wiring, verification, and git checklist
 
-## Build system: Kotlin Toolchain (Alpha)
+## Build system: Gradle + Kotlin Swift export
 
-This project builds with the JetBrains Kotlin Toolchain (`./kotlin` CLI, YAML config, v0.14, Alpha). There is no Gradle or `gradlew`. Modules are listed in `project.yaml`; each has a `module.yaml`, and module names equal directory names (for example `core-domain`, `sample-impl`).
+This project builds with Gradle (wrapper `./gradlew`, Gradle 9.9.3, Kotlin 2.5.0, AGP 9.5.3). Versions live in `gradle/libs.versions.toml`; shared build settings live in convention plugins under `build-logic/`, not in individual modules. Modules are included in `settings.gradle.kts` and the Gradle path mirrors the directory (`:shared:core-domain`, `:feature:<name>-data`); keep leaf directory names unique. AGP 9.5.3 is newer than the range Kotlin 2.5.0 is tested against (up to 9.4.1); try 9.4.1 first if the Kotlin/AGP integration breaks.
 
-Not supported by Toolchain 0.14: SKIE, Swift export, and the Xcode 27 JSON project format (`project.xcproj`). The Xcode project has an `app` target (the only one with the Kotlin integration script phase) and a hosted `appTests` unit-test target (Swift tests in `iosApp/test`, run with `xcodebuild test -project iosApp/module.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=iPhone 17 Pro' CODE_SIGNING_ALLOWED=NO`; `./kotlin test` runs Kotlin tests only). Alpha tool: if something is unsupported, stop and report; do not work around it with Gradle. Full reference: [.opencode/guidance/reference/kotlin-toolchain.md](.opencode/guidance/reference/kotlin-toolchain.md).
+iOS interop uses Kotlin Swift export (Beta), exported from `shared/umbrella-core` as the Swift modules `KotlinModules`, `SharedCoreDomain` and `SharedCoreData` (no SKIE). The hand-owned Xcode project `iosApp/iosApp.xcodeproj` (deployment target iOS 18; nothing regenerates it) has an `app` target whose Build Kotlin phase runs `./gradlew :shared:umbrella-core:embedSwiftExportForXcode`, and a hosted `appTests` unit-test target (Swift tests in `iosApp/test`, run with `xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=<iPhone>' CODE_SIGNING_ALLOWED=NO`; the Gradle test tasks run Kotlin tests only). Full reference: [.opencode/guidance/reference/gradle-build.md](.opencode/guidance/reference/gradle-build.md).
 
 ## Working Rules
 
@@ -53,23 +52,23 @@ Run commands from this project root:
 
 ```bash
 ./.opencode/scripts/dream-preflight.sh
-./kotlin build
-./kotlin test --platform=android
-./kotlin test --platform=iosSimulatorArm64
-./kotlin build -m androidApp --platform=android
-./kotlin build -m iosApp --platform=iosSimulatorArm64
+./gradlew assemble
+./gradlew testAndroidHostTest
+./gradlew iosSimulatorArm64Test
+./gradlew :androidApp:assembleDebug
+xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=<iPhone>' CODE_SIGNING_ALLOWED=NO
 ```
 
-Focused iteration example: `./kotlin test -m sample-impl --platform=android`.
+Focused iteration example: `./gradlew :shared:core-domain:testAndroidHostTest`.
 
 Dream's stricter final verification includes:
 
 ```bash
-./kotlin build
-./kotlin test --platform=android
-./kotlin test --platform=iosSimulatorArm64
-./kotlin build -m androidApp --platform=android
-./kotlin build -m iosApp --platform=iosSimulatorArm64
+./gradlew assemble
+./gradlew testAndroidHostTest
+./gradlew iosSimulatorArm64Test
+./gradlew :androidApp:assembleDebug
+xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=<iPhone>' CODE_SIGNING_ALLOWED=NO
 # Android CLI install/launch/log inspection
 # xcrun simctl install/launch/log inspection
 ```

@@ -2,22 +2,24 @@
 
 The packaged iOS host should work cleanly with Xcode while remaining deterministic for generated projects.
 
-### 37.1 Let the Toolchain drive framework building from Xcode
+### 37.1 Let Gradle build the Kotlin side from Xcode
 
-The Xcode project is `iosApp/module.xcodeproj` (targets `app` and `appTests`; test scheme `iosApp`), checked into git. The Toolchain regenerates `app.xcscheme` on every build and discards edits to it, so the test action lives in the separate `iosApp.xcscheme` (do not delete it); always pass `-scheme iosApp` to `xcodebuild test`. When iOS sources change, a Toolchain build can regenerate the project and strip the `appTests` testable from `iosApp.xcscheme`, which makes `xcodebuild test` fail with "not currently configured for the test action"; run `.opencode/scripts/fix-ios-project.sh` (it restores the testable) before testing, and do not commit a scheme that lacks it. The Kotlin Toolchain builds the `KotlinModules` framework for it.
-
-Best practice:
-
-- keep `KOTLIN_CLI_WRAPPER_PATH = ../kotlin` in `module.xcodeproj/project.pbxproj` so Xcode can invoke the `./kotlin` wrapper
-- do not add hand-written shell phases that invoke Gradle tasks; there is no Gradle
-- keep `iosApp/module.yaml` as `product: ios/app` with `dependencies: [//shared/umbrella-core]`
-
-### 37.2 Set the deployment target manually
+The Xcode project is `iosApp/iosApp.xcodeproj` (targets `app` and `appTests`; shared scheme `iosApp`), hand-owned and checked into git: nothing regenerates it, so edits to the project and scheme stick. The `app` target's first build phase, **Build Kotlin**, runs `cd "$SRCROOT/.." && ./gradlew :shared:umbrella-core:embedSwiftExportForXcode`, which compiles the Kotlin code, generates the Swift modules and a static `libKotlinModules.a`, and copies them into Xcode's build products.
 
 Best practice:
 
-- set `IPHONEOS_DEPLOYMENT_TARGET = 17.0` in `project.pbxproj`; the Toolchain does not set one, and without it the app only installs on the newest iOS
-- re-apply `KOTLIN_CLI_WRAPPER_PATH`, `PRODUCT_BUNDLE_IDENTIFIER`, and the deployment target if the Xcode project is ever regenerated
+- keep exactly one Gradle phase (Build Kotlin on `app`); `appTests` has no Kotlin phase
+- linking is automatic; do not add `-framework` flags or framework search paths
+- the Swift export configuration lives in `shared/umbrella-core/build.gradle.kts`, not in the Xcode project
+
+### 37.2 Required build settings
+
+Best practice:
+
+- set `IPHONEOS_DEPLOYMENT_TARGET = 18.0` in both configurations (Swift export minimum)
+- set `ENABLE_USER_SCRIPT_SANDBOXING = NO` so the Build Kotlin phase can run Gradle
+- set `EXCLUDED_ARCHS[sdk=iphonesimulator*] = x86_64`; Gradle builds `iosSimulatorArm64` only
+- do not set `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`: Swift overrides of Kotlin members then fail to compile
 - verify the resolved settings when simulator or device builds behave differently
 
 ### 37.3 Keep product identity in the project and Info.plist
@@ -33,24 +35,22 @@ Best practice:
 
 Best practice:
 
-- Swift sources, `Assets.xcassets`, `Localizable.xcstrings`, and `Info.plist` live in `iosApp/src`
-- the project uses a file-system-synchronized folder, so new Swift files are picked up automatically and no pbxproj sync script is needed
-- removing a Swift package dependency leaves stale references; delete `module.xcodeproj` and re-apply the settings above
+- Swift sources, `Assets.xcassets`, `Localizable.xcstrings`, and `Info.plist` live in `iosApp/src`; Swift tests live in `iosApp/test`
+- both are file-system-synchronized folders, so new Swift files are picked up automatically and no pbxproj edit is needed
 
 ### 37.5 Prefer shared schemes and keep project.pbxproj
 
 Best practice:
 
-- keep the shared scheme in the committed project; do not depend on user-specific `xcuserdata`
-- keep the classic `project.pbxproj` format; the new Xcode 27 JSON project format (`project.xcproj`) is not supported by Kotlin Toolchain 0.13
-- it can be converted later with `xcodebuild -convert-project "Xcode Project" -project module.xcodeproj`
+- keep the shared `iosApp` scheme (with its `appTests` test action) in the committed project; do not depend on user-specific `xcuserdata`
+- keep the classic `project.pbxproj` format
 
-### 37.6 Keep the Build Kotlin script phase a single string
+### 37.6 Keep the Build Kotlin phase pointed at Swift export
 
-The project has two targets: `app` (carries the `Build Kotlin` script phase) and `appTests` (hosted unit-test target, no Kotlin phase). The Toolchain requires exactly one target with the Kotlin integration script phase.
+The project has two targets: `app` (carries the `Build Kotlin` script phase) and `appTests` (hosted unit-test target, no Kotlin phase).
 
 Best practice:
 
-- `xcodebuild -convert-project` rewrites the phase `shellScript` from a single string into a multi-line list, and the Toolchain then rejects the project with "must contain a single target with the Kotlin Toolchain integration"; do not run it
-- keep `shellScript` exactly the single string `"# !KOTLIN INTEGRATION STEP!\n# This script is managed by the Kotlin Toolchain, do not edit manually!\n\"${KOTLIN_CLI_WRAPPER_PATH}\" tool xcode-integration\n";`
-- the Xcode 27 JSON project format (`project.xcproj`) is still not supported by Toolchain 0.13
+- keep the phase script as `cd "$SRCROOT/.."` followed by `./gradlew :shared:umbrella-core:embedSwiftExportForXcode`
+- keep the phase first in the `app` target so the Swift modules exist before Swift compilation
+- harmless noise: `warning: could not open .../libKotlinModules.a(...)` from dsymutil on debug builds

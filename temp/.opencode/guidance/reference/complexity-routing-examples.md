@@ -34,13 +34,13 @@ Fix typo in expense_title string: "Expnese" should be "Expense"
 
 ### Phase 0 (2-line conversation)
 ```
-dream-general: "Issue: Typo in expense_title string. Fix: Change 'Expnese' to 'Expense' in shared/core-strings/composeResources/values/strings.xml line 12. Proceed?"
+dream-general: "Issue: Typo in expense_title string. Fix: Change 'Expnese' to 'Expense' in shared/core-strings/src/commonMain/composeResources/values/strings.xml line 12. Proceed?"
 User: "yes"
 ```
 
 ### Workflow
 1. dream-implementer applies fix to strings.xml
-2. dream-tester runs: `./kotlin test -m core-strings --platform=android`
+2. dream-tester runs: `./gradlew :shared:core-strings:assemble` (regenerates and compiles the string resources; the module has no tests)
 3. Verification passes
 4. Commit to current branch (no feature branch)
 5. Done

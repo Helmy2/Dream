@@ -45,7 +45,7 @@ The initial graph covers:
 - package and app identity normalization
 - stable composition roots
 - UI quality and state design
-- iOS host structure, KMP bridge rules, Xcode configuration, and Xcode project and testing limits
+- iOS host structure, KMP bridge rules (Swift export), Xcode configuration, and Xcode project and testing limits
 - archetypes: choosing, adapting, and validating reference features, and the verify-feature gate
 
 ## Validation

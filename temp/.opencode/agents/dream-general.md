@@ -25,7 +25,7 @@ Assess the request against these criteria:
 
 1. **Files to change**: Count estimated files
 2. **New screens**: Count new UI screens
-3. **New modules**: Count new Toolchain modules (feature/*, shared/*)
+3. **New modules**: Count new Gradle modules (feature/*, shared/*)
 4. **New dependencies**: Count new libraries/services
 5. **Architectural changes**: Any changes to shared infrastructure?
 6. **Complete feature**: Requires domain/data/api/impl + tests + both platforms?
@@ -211,7 +211,7 @@ Ask the user explicitly:
 
 ### Keep the inner loop fast
 
-The full gate is slow and runs once per slice, not once per edit. While implementing and repairing, subagents use focused commands: `./kotlin test -m <module> --platform=android` (or `iosSimulatorArm64`) for the module being changed, and `verify-feature.sh <feature-name> --quick` for structure (seconds). Rerun the full gate only after the focused checks pass. Merge a change that is too small to stand alone (one field, one rule) into the previous slice instead of giving it its own full gate.
+The full gate is slow and runs once per slice, not once per edit. While implementing and repairing, subagents use focused commands: `./gradlew :<module-path>:testAndroidHostTest` (or `iosSimulatorArm64Test`) for the module being changed, and `verify-feature.sh <feature-name> --quick` for structure (seconds). Rerun the full gate only after the focused checks pass. Merge a change that is too small to stand alone (one field, one rule) into the previous slice instead of giving it its own full gate.
 7. **Commit** the green slice on the feature branch (never main) with message `<feature>: slice N - <title>`. Stage explicit paths only and check `git diff --cached --stat` first. Update the slice to `done (<hash>)` in the plan and append to `specs/<feature>/checkpoints.md`.
 8. **Continue to the next slice without asking the user.**
 

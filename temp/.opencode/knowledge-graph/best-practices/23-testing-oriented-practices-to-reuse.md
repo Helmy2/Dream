@@ -26,9 +26,9 @@ Do not claim a Room repository is fully covered by a presentation test that mock
 
 The `local-crud` archetype (`.opencode/archetypes/local-crud/kotlin/feature/`) includes copyable test examples:
 
-- `sample-domain/test/.../SampleItemTest.kt` for simple domain model tests
-- `sample-domain/test/.../SampleRepositoryContractTest.kt` for repository contract expectations
-- `sample-data/test/.../SampleItemMapperTest.kt` for data/entity mapping tests
+- `sample-domain/src/commonTest/kotlin/.../SampleItemTest.kt` for simple domain model tests
+- `sample-domain/src/commonTest/kotlin/.../SampleRepositoryContractTest.kt` for repository contract expectations
+- `sample-data/src/commonTest/kotlin/.../SampleItemMapperTest.kt` for data/entity mapping tests
 
 ### 23.4 Prefer flows for observable state sources
 
@@ -36,7 +36,7 @@ Flows make settings, logs, and derived state easier to observe consistently in b
 
 ### 23.5 Keep shared test utilities in shared/core-testing
 
-Tests live in `test/` (common) and `test@android/` (Android host tests) inside each module. Run them with `./kotlin test --platform=android` and `./kotlin test --platform=iosSimulatorArm64`, or one module with `-m <module>`.
+Tests live in `src/commonTest/kotlin` (common) and `src/androidHostTest/kotlin` (Android host tests) inside each module. Run them with `./gradlew testAndroidHostTest` and `./gradlew iosSimulatorArm64Test`, or one module with `./gradlew :feature:<name>-impl:testAndroidHostTest`.
 
 Reusable fake providers and coroutine-aware helpers should live in a shared testing module instead of being recreated in each feature.
 

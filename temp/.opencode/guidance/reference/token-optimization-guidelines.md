@@ -117,7 +117,7 @@ Based on changed files, run only necessary checks:
 - Skip: iOS build (unless iOS also changed)
 
 **If only iOS files changed:**
-- `./kotlin build -m iosApp --platform=iosSimulatorArm64` + `xcrun simctl` install/launch
+- `xcodebuild build -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO` + `xcrun simctl` install/launch
 - Skip: Android build and Android unit tests
 
 **If shared/* changed:**

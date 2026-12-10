@@ -24,14 +24,14 @@ An archetype is a complete, working reference feature for a common architecture,
 
 ### 40.4 An archetype is valid only if it was validated
 
-- `archetype.yaml` records `validated_with`: Toolchain, Kotlin, Compose, and Room versions, the commit, and the date.
-- Archetype code lives outside the build and can rot silently. Run the archetype check before a release and whenever `libs.versions.toml` or the Toolchain version changes.
+- `archetype.yaml` records `validated_with`: Gradle, Kotlin, Compose, and Room versions, the commit, and the date.
+- Archetype code lives outside the build and can rot silently. Run the archetype check before a release and whenever `gradle/libs.versions.toml` or the Gradle version changes.
 - The check copies the starter to a scratch directory, applies the archetype with `apply-verbatim.sh`, and runs `verify-feature.sh sample` in full.
-- The scratch directory must be outside any git repository and must not be under `/tmp`, `/var`, or `/etc`: Xcode reports the symlinked path and the Toolchain's Xcode integration cannot resolve it, so Swift tests cannot run there.
+- The scratch directory must be outside any git repository and must not be under `/tmp`, `/var`, or `/etc` (they symlink into `/private` on macOS, and Xcode then reports the symlinked path), so Swift tests may not run there.
 
 ### 40.5 Finish with the verification gate
 
-- Run `.opencode/scripts/verify-feature.sh <feature-name>` before reporting a feature complete. It checks module structure, layer rules, Koin `moduleId` uniqueness, wiring, tests per layer, strings, iOS files, and Maestro flows, then runs the build and test ladder.
+- Run `.opencode/scripts/verify-feature.sh <feature-name>` before reporting a feature complete. It checks module structure, layer rules, Koin wiring, tests per layer, strings, iOS files, and Maestro flows, then runs the build and test ladder.
 - A `FAILED` line blocks success. A full run with checks left `not run` is `INCOMPLETE` and exits 1; carry those lines into the verification report as `not run`, never as passed.
 - `--quick` runs the structural checks only and is not a verification result.
 - `.opencode/scripts/test-verify-feature.sh` breaks a scratch copy in many ways and checks the gate catches each one; run it after editing the gate.

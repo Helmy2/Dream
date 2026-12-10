@@ -42,13 +42,13 @@ For detail screens, assert rendered content rather than partial labels. Prefer d
 
 ## Environment Fallbacks
 
-If no Android device or emulator is attached, record Android smoke as `blocked by environment` and include the setup action needed. Do not mark it passed from `./kotlin build` success.
+If no Android device or emulator is attached, record Android smoke as `blocked by environment` and include the setup action needed. Do not mark it passed from `./gradlew assemble` success.
 
 If Maestro `launchApp` fails on a physical Android device but `adb install` and `adb shell am start` work, treat that as a Maestro/device-driver blocker. Capture the working `adb` evidence, try an emulator-backed Maestro run when feasible, and record the physical-device Maestro result separately.
 
 If iOS simulator keyboard behavior makes a flow unreliable, use the `pressKey: Enter` fallback for single-line fields and verify the completed user outcome rather than the keyboard state itself.
 
-App IDs: Android `com.dream.template.android`, iOS `com.dream.template.ios`. Build the apps with `./kotlin build -m androidApp --platform=android` and `./kotlin build -m iosApp --platform=iosSimulatorArm64` (see `.opencode/guidance/reference/kotlin-toolchain.md` for the artifact paths).
+App IDs: Android `com.dream.template.android`, iOS `com.dream.template.ios`. Build the apps with `./gradlew :androidApp:assembleDebug` and `xcodebuild build -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO` (see `.opencode/guidance/reference/gradle-build.md` for the artifact paths).
 
 Recommended use:
 

@@ -47,7 +47,7 @@ Find files, symbols, build context packs, and fetch external information for Dre
 - Building context before implementation or repair
 - Unfamiliar library or framework API patterns
 - Dependency version compatibility questions
-- Cryptic Kotlin Toolchain, compiler, or runtime errors
+- Cryptic Gradle, Kotlin compiler, Swift export, or runtime errors
 - Cross-platform capability research
 
 ## How
@@ -55,7 +55,7 @@ Find files, symbols, build context packs, and fetch external information for Dre
 ### Codebase Research
 - Search quickly, return precise paths
 - Keep explanations short, avoid speculation
-- Prioritize: `.opencode/guidance/`, `.opencode/knowledge-graph/`, `specs/`, `templates/`, `feature/`, `shared/`, `androidApp/`, `iosApp/`
+- Prioritize: `.opencode/guidance/`, `.opencode/knowledge-graph/`, `specs/`, `build-logic/`, `feature/`, `shared/`, `androidApp/`, `iosApp/`
 - In deep mode: identify which graph rules apply, return context that helps implementers work with minimal drift
 
 ### External Research

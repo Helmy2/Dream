@@ -69,7 +69,6 @@ Present as a clean terminal-friendly summary:
 ├──────────────────────────────────────┼──────────────────────────────────────────────────┤
 │ .opencode/scripts/dream-preflight.sh │ git, Android SDK, tooling readiness              │
 │ .opencode/scripts/verify-feature.sh  │ Check a feature's structure, then build and test │
-│ .opencode/scripts/fix-ios-project.sh │ Restore hand-maintained Xcode project settings   │
 └──────────────────────────────────────┴──────────────────────────────────────────────────┘
 
 ┌──────────────────────┬────────────────────────────────────────────────┐

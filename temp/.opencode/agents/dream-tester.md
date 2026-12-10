@@ -10,8 +10,8 @@ You are `dream-tester`. Run the full Dream verification ladder.
 
 ## Scope
 
-- Kotlin Toolchain unit test suites (`./kotlin test`)
-- Platform builds (`./kotlin build -m androidApp --platform=android`, `./kotlin build -m iosApp --platform=iosSimulatorArm64`)
+- Gradle unit test suites (`./gradlew testAndroidHostTest`, `./gradlew iosSimulatorArm64Test`)
+- Platform builds (`./gradlew :androidApp:assembleDebug`, `xcodebuild build -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO`)
 - Install and launch on Android emulator / iOS simulator
 - Inspect platform logs for crashes
 
@@ -70,8 +70,8 @@ verification:
 
 1. Detect if both platforms changed: `git diff --name-only | grep -E "(androidApp|iosApp|impl/)"`
 2. If both changed, run Android and iOS verification concurrently:
-   - Spawn Android verification: `./kotlin build -m androidApp --platform=android` + Android CLI checks
-   - Spawn iOS verification: `./kotlin build -m iosApp --platform=iosSimulatorArm64` + `xcrun simctl` checks
+   - Spawn Android verification: `./gradlew :androidApp:assembleDebug` + Android CLI checks
+   - Spawn iOS verification: `xcodebuild build -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO` + `xcrun simctl` checks
 3. Merge results into single verification-report.md
 4. Report wall-clock time (max of both), not sum
 
@@ -117,18 +117,18 @@ After UI implementation, verify the implemented UI matches the UI spec:
 Based on changed files, run only necessary checks:
 
 **If only domain/data changed:**
-- `./kotlin test -m <name>-domain --platform=android`
-- `./kotlin test -m <name>-data --platform=android`
+- `./gradlew :feature:<name>-domain:testAndroidHostTest`
+- `./gradlew :feature:<name>-data:testAndroidHostTest`
 - Skip: Android/iOS app builds
 
 **If only impl changed:**
-- `./kotlin test -m <name>-impl --platform=android`
-- `./kotlin build -m androidApp --platform=android`
+- `./gradlew :feature:<name>-impl:testAndroidHostTest`
+- `./gradlew :androidApp:assembleDebug`
 - Skip: iOS build (unless iOS also changed)
 
 **If only iOS files changed:**
-- `./kotlin build -m iosApp --platform=iosSimulatorArm64` + `xcrun simctl` install/launch
-- Swift unit tests: `xcodebuild test -project iosApp/module.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=<an available simulator>' CODE_SIGNING_ALLOWED=NO` (`./kotlin test` never runs Swift tests; run `.opencode/scripts/fix-ios-project.sh` first and list simulators with `xcrun simctl list devices available`)
+- `xcodebuild build -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO` + `xcrun simctl` install/launch
+- Swift unit tests: `xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=<an available simulator>' CODE_SIGNING_ALLOWED=NO` (Gradle never runs Swift tests; list simulators with `xcrun simctl list devices available`)
 - Skip: Android build and Android unit tests
 
 **If shared/* changed:**

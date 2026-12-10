@@ -30,8 +30,8 @@ Native SwiftUI hosts should not need the full shared DI container just to load o
 
 Best practice:
 
-- provide explicit iOS-facing factory functions such as `iosSampleRepository()` from `src@ios` when the SwiftUI host needs a small shared surface
-- keep those factories in `umbrella-core` or another non-Compose export module
+- provide explicit iOS-facing factory functions such as `iosSampleRepository()` from `src/iosMain/kotlin` when the SwiftUI host needs a small shared surface
+- keep those factories in `umbrella-core` or another Swift-exported non-Compose module
 - avoid forcing SwiftUI code to understand or start Koin when a direct factory is enough
 
 ### 20.4 Keep platform bridge code close to the host boundary

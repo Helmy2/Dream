@@ -149,11 +149,11 @@ See `.opencode/knowledge-graph/rules-condensed.md` for the full Git & Workflow r
 
 ## Verification Rules
 
-**Baseline**: `./kotlin test --platform=android` + `./kotlin test --platform=iosSimulatorArm64` + `./kotlin build -m androidApp --platform=android`
+**Baseline**: `./gradlew testAndroidHostTest` + `./gradlew iosSimulatorArm64Test` + `./gradlew :androidApp:assembleDebug`
 
 **Final validation**:
 1. Android CLI: env check, emulator setup, APK install/launch, logs
-2. `./kotlin build -m iosApp --platform=iosSimulatorArm64` + `xcrun simctl`: build, install, launch, logs
+2. `xcodebuild build -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO` + `xcrun simctl`: build, install, launch, logs
 
 **Status buckets**: `passed`, `blocked by environment`, `not run`, `not applicable`
 

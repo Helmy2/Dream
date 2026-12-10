@@ -1,5 +1,7 @@
 # Plan: Incremental slice workflow
 
+> Written for the Kotlin Toolchain build; the starter now builds with Gradle (see temp/.opencode/guidance/reference/gradle-build.md).
+
 Status: implemented (prompts and templates only; not yet exercised by a real `/dream-create` run).
 
 ## Goal

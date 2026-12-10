@@ -1,6 +1,6 @@
 # 36. iOS KMP Bridge Practices
 
-The iOS bridge is the most important boundary between native SwiftUI and shared Kotlin code. iOS uses plain Kotlin/Native Objective-C interop: SKIE, Swift export, and a platform-scoped KMP-NativeCoroutines are not supported by Kotlin Toolchain 0.13.
+The iOS bridge is the most important boundary between native SwiftUI and shared Kotlin code. iOS uses Kotlin **Swift export** (Beta), configured once in `shared/umbrella-core/build.gradle.kts`. There is no Objective-C framework, no SKIE, and no KMP-NativeCoroutines: Swift export covers async functions, flows, enums and sealed types natively.
 
 ### 36.1 Use one dedicated bridge per native host surface
 
@@ -14,20 +14,23 @@ Best practice:
 
 Best practice:
 
-- wrap Kotlin `Result<T>`-based shared APIs with Kotlin `*OrThrow` suspend wrappers before Swift consumes them
-- `suspend fun` is exposed to Swift as `async throws` automatically; cancelling the Swift task does not cancel the Kotlin coroutine
+- wrap Kotlin `Result<T>`-based shared APIs with Kotlin `*OrThrow` suspend wrappers before Swift consumes them; generics are erased in Swift export, so a `Result<List<Item>>` reaches Swift untyped and needs `as!` casts
+- `suspend fun` is exposed to Swift as `async throws`; a thrown Kotlin exception arrives as a catchable Swift error, and cancelling the Swift `Task` cancels the coroutine (`CancellationError`)
+- a **non-suspend** Kotlin function that can throw must declare `@Throws(Exception::class)` (it becomes Swift `throws`); otherwise an uncaught exception crashes the app
 - let SwiftUI callers use `async throws` methods instead of pattern-matching Kotlin result wrappers
 - keep error translation near the export boundary so views and ViewModels stay idiomatic in Swift
 
-### 36.3 Verify the generated Objective-C names, do not guess
+### 36.3 Verify the generated Swift names, do not guess
 
 Best practice:
 
-- Swift code uses `import KotlinModules`, the single framework that contains `iosApp`, its dependency modules, and their transitive code (the old `SharedCore` framework no longer exists)
-- qualify types as `KotlinModules.SampleItem` when they clash with Swift names
-- Kotlin enums and sealed classes are Swift classes, not Swift enums: `switch` needs a `default:` branch, and subtypes need a cast (`as! Foo.Bar`)
-- for sealed types add a Kotlin-side `kind` enum so Swift can switch on it
-- verify property and initializer differences when Kotlin symbols collide with NSObject names such as `description`
+- each exported Gradle module is its own Swift module named from its path: `import SharedCoreDomain`, `import FeatureExpenseData`; `umbrella-core` itself is `KotlinModules`
+- Kotlin `enum class` is a native Swift enum: `switch` exhaustively with no `default:` branch; it is `CaseIterable`
+- sealed hierarchies: call `.sealedType()` and `switch` exhaustively (`switch error.sealedType() { case .message(let m): ... case .unknown: ... }`)
+- `object` is reached through `.shared` (`SystemTimeProvider.shared.nowMillis()`)
+- Kotlin `Int` is `Int32` in Swift; data class `copy` needs every argument
+- there are no default arguments in Swift; add Kotlin overloads for Swift-facing API
+- Kotlin properties named `description` or `hash` lose their Swift getter (the initializer still takes them); rename them in Swift-facing types, for example `details`
 
 > **See also:** [37. iOS Xcode Configuration Practices](37-ios-xcode-configuration-practices.md) for Xcode project setup.
 
@@ -35,53 +38,48 @@ Best practice:
 
 Best practice:
 
-- the iOS app sees only modules reachable from `iosApp/module.yaml` dependencies (`//shared/umbrella-core`)
-- if Swift should see a type from another shared module, that module must be a dependency of `umbrella-core`, and intermediate modules should use `exported` where types appear in public signatures
-- when Swift suddenly cannot see a shared type, inspect the module dependency chain before debugging Swift code
+- Swift sees only `umbrella-core` and its `api(...)` project dependencies; each becomes its own Swift module
+- to expose a feature, add `api(projects.feature.<name>Data)` (and `-domain`) to `umbrella-core`, plus a `configure(projects.feature.<name>Data) { rootPackage = "com.dream.template.feature.<name>.data" }` line in its `xcodeIntegration {}` block so Swift writes `FeatureExpenseData.ExpenseItem` instead of `ExportedKotlinPackages.com...ExpenseItem`
+- intermediate modules should use `api` where types appear in public signatures
+- when Swift suddenly cannot see a shared type, inspect the `umbrella-core` dependency chain and `configure` lines before debugging Swift code
 
 ### 36.5 Keep the SwiftUI host decoupled enough to test without Kotlin rebuild tricks
 
 Best practice:
 
 - define a narrow bridge protocol for native ViewModels when it improves host-side unit testing
-- inject the bridge into SwiftUI ViewModels instead of hard-coding concrete framework calls in every state holder
+- inject the bridge into SwiftUI ViewModels instead of hard-coding concrete Kotlin calls in every state holder
 - keep the production bridge thin and keep mocks separate from production code
 
-### 36.6 Cast KotlinDouble explicitly in Swift dictionary values
+### 36.6 Keep Swift-facing API non-generic
 
-Kotlin `Double` inside generic containers is exposed as `KotlinDouble` in Swift. Dictionary values that originate from Kotlin retain the `KotlinDouble` wrapper type, which Swift's native `Double` does not implicitly unwrap.
-
-Best practice:
-
-- cast explicitly with `Double(...)` when reading `KotlinDouble` values from Kotlin-produced dictionaries
-- do not assume Swift will auto-bridge numeric types through Kotlin-produced containers
-- keep a small helper or extension if the same conversion appears in multiple places:
-
-```swift
-// Kotlin returns Map<String, Any> where numeric values are KotlinDouble
-let rawValue = kotlinDict["amount"] as? KotlinDouble
-let amount = rawValue.map(Double.init) ?? 0.0
-```
-
-### 36.7 Top-level Kotlin functions become `<FileName>Kt` static methods
-
-Top-level Kotlin functions are exposed as static methods on a generated class named after the Kotlin file, e.g. `SampleRepositoryFactoryKt.iosSampleRepository()` and `SampleRepositoryExtensionsKt.loadItemsOrThrow(repository)`. Renaming the file or the function can silently break Swift call sites.
+Swift export erases generics: a Kotlin `List<Item>` keeps its element type, but a generic class or function parameter (`Result<T>`, `Map<String, Any>`) reaches Swift as an untyped value that needs `as!` casts. Mutable collections are not exported.
 
 Best practice:
 
-- after creating or renaming a top-level function or extension, confirm the expected `<FileName>Kt` class name
-- if Swift cannot find a previously visible method, the most likely cause is a file rename or signature change that shifted the generated class
-- extension functions are called as static methods taking the receiver as the first argument, not as Swift instance methods
+- prefer concrete return types such as `suspend fun loadItemsOrThrow(): List<Item>` over `Result<List<Item>>` or `Map<String, Any>`
+- map to concrete Swift structs in the bridge instead of casting through untyped containers
+- if a cast is unavoidable, keep it in one helper inside the bridge
+
+### 36.7 Top-level and extension functions need no `<File>Kt` class
+
+Top-level Kotlin functions are plain Swift functions in their module's (lifted) package namespace, e.g. `import KotlinModules` then `iosFeatureRepository()`. Kotlin extension functions become Swift extension methods on the receiver, e.g. `repository.loadItemsOrThrow()`. Renaming the Kotlin file does not affect Swift call sites; renaming the function or moving it to another module does.
+
+Best practice:
+
+- after creating, renaming, or moving a top-level function or extension, confirm which Swift module it lands in
+- if Swift cannot find a previously visible function, check that its module is still an `api` dependency of `umbrella-core` with a `configure` line
 
 ### 36.8 Bridge protocol template for new features
 
-Every feature with an iOS presence follows the same bridge triad: protocol → concrete implementation → mock. The pattern is identical across features and should be copyable from the `local-crud` archetype (`ios/src/Sample/Bridge/`).
+Every feature with an iOS presence follows the same bridge triad: protocol → concrete implementation → mock. The pattern is identical across features and should be copyable from the `local-crud` archetype.
 
 **Protocol + Concrete (one file in `iosApp/src/Core/`):**
 
 ```swift
 // FeatureNameBridge.swift
-import KotlinModules
+import FeatureNameData     // iosFeatureRepository(), *OrThrow extensions (feature -data module)
+import FeatureNameDomain   // FeatureItem, FeatureRepository
 
 protocol FeatureNameBridge {
     func loadItems() async throws -> [FeatureItemSwift]
@@ -89,28 +87,23 @@ protocol FeatureNameBridge {
 }
 
 final class SharedFeatureNameBridge: FeatureNameBridge {
-    private let repository: FeatureRepository
+    private let repository: any FeatureRepository
 
     init() {
-        repository = FeatureRepositoryFactoryKt.iosFeatureRepository()
+        repository = iosFeatureRepository()
     }
 
     func loadItems() async throws -> [FeatureItemSwift] {
-        try await FeatureRepositoryExtensionsKt.loadItemsOrThrow(repository)
-            .map { self.mapFromKotlin($0) }
+        try await repository.loadItemsOrThrow().map { self.mapFromKotlin($0) }
     }
 
     func createItem(title: String) async throws -> FeatureItemSwift {
-        let kotlinItem = try await FeatureRepositoryExtensionsKt.createItemOrThrow(repository, title: title)
+        let kotlinItem = try await repository.createItemOrThrow(title: title)
         return mapFromKotlin(kotlinItem)
     }
 
-    private func mapFromKotlin(_ item: KotlinModules.FeatureItem) -> FeatureItemSwift {
-        FeatureItemSwift(
-            id: item.id,
-            title: item.title,
-            amount: Double(truncating: item.amount as NSNumber)
-        )
+    private func mapFromKotlin(_ item: FeatureNameDomain.FeatureItem) -> FeatureItemSwift {
+        FeatureItemSwift(id: item.id, title: item.title, amount: item.amount)
     }
 }
 ```
@@ -158,28 +151,28 @@ final class AppDependencies {
 
 ### 36.9 New Swift files need no project registration
 
-The Xcode project (`iosApp/module.xcodeproj`) uses a file-system-synchronized folder, so new `.swift` files added under `iosApp/src` are picked up automatically. The old `sync-pbxproj.rb` registration step is no longer needed.
+The Xcode project (`iosApp/iosApp.xcodeproj`) uses file-system-synchronized folders, so new `.swift` files added under `iosApp/src` or `iosApp/test` are picked up automatically.
 
 Best practice:
 
 - add or remove Swift files directly in `iosApp/src`
-- verify with `./kotlin build -m iosApp --platform=iosSimulatorArm64`
+- verify with `xcodebuild build -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO`
 
 ### 36.10 OrThrow bridge extensions for Kotlin Result unwrapping
 
-The Dream template uses Kotlin-side `OrThrow` extension functions instead of unwrapping `Result` in Swift. This keeps error throwing on the Kotlin side.
+The Dream template uses Kotlin-side `OrThrow` extension functions instead of unwrapping `Result` in Swift. This keeps error throwing on the Kotlin side and gives Swift a concrete, non-generic return type.
 
 Best practice:
 
 - create `suspend fun Repository.methodNameOrThrow(...): ReturnType` extensions in `shared/umbrella-core` for each repository method that Swift needs
 - unwrap `Result<T>` in the extension: return `result.value` on `Result.Success`, throw on `Result.Failure`
-- place the extensions in a file named `<Feature>RepositoryExtensions.kt` under `shared/umbrella-core/src/`
-- the bridge calls `try await <Feature>RepositoryExtensionsKt.methodNameOrThrow(repository)`
+- place the extensions in a file named `<Feature>RepositoryExtensions.kt` under `shared/umbrella-core/src/commonMain/kotlin/`
+- the bridge calls `try await repository.methodNameOrThrow()`
 
 Template for new features:
 
 ```kotlin
-// shared/umbrella-core/src/.../FeatureRepositoryExtensions.kt
+// shared/umbrella-core/src/commonMain/kotlin/.../FeatureRepositoryExtensions.kt
 package com.dream.template.shared.di
 
 import com.dream.template.feature.<name>.domain.model.<Type>
@@ -197,19 +190,19 @@ Error fidelity note:
 - `RuntimeException(result.error.toString())` loses typed `DomainError` information
 - for MVP this is acceptable; for production, consider mapping domain errors to typed Swift enums at the bridge boundary
 
-### 36.11 Flows in Swift without SKIE
+### 36.11 Flows in Swift with Swift export
 
-Only add flow helpers when a screen needs them; the `local-crud` archetype's iOS code uses suspend functions only.
+Only add flow consumption when a screen needs it; suspend functions cover one-shot loads.
 
 Best practice:
 
-- expose a Kotlin helper that collects the flow on `Dispatchers.Main` and returns a cancellable subscription
-- wrap that helper in an `AsyncStream` in Swift and cancel the subscription in `onTermination`
-- generic ObjC classes need `T: AnyObject`, and Swift extensions cannot use the generic parameter, so use a free function instead of an extension
-- Swift export and SKIE-style `for await` over a Kotlin `Flow` are not supported by Kotlin Toolchain 0.13
+- `Flow<T>` is an `AsyncSequence` in Swift: `for try await x in flow.asAsyncSequence() { ... }`; Swift cannot create Kotlin flows
+- `StateFlow<T>` is `KotlinTypedStateFlow<T>` with a typed `.value`
+- recommended SwiftUI pattern: an `@Observable @MainActor` Swift class that reads `.value` for the initial state, then collects `asAsyncSequence()` in a `Task` (or the view's `.task {}`), and cancels it when the screen goes away
+- no SKIE and no KMP-NativeCoroutines are needed or used
 
 Verifying generated names:
 
-- build with `./kotlin build -m iosApp --platform=iosSimulatorArm64` and read compiler errors for the exact Objective-C names
-- verify enum/sealed subtype handling and async signatures after changing Kotlin APIs
-- check for naming collisions with NSObject properties (e.g., `description`, `debugDescription`)
+- build with `xcodebuild build -project iosApp/iosApp.xcodeproj -scheme iosApp ...` and read compiler errors for the exact Swift names; the generated Swift lives under `shared/umbrella-core/build/SwiftExport/`
+- verify enum/sealed handling and async signatures after changing Kotlin APIs
+- check for `description`/`hash` property collisions and missing default arguments

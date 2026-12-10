@@ -28,10 +28,10 @@ Required verification for local-only MVPs:
 - `./.opencode/scripts/dream-preflight.sh` when present
 - early git readiness: project is a git repository and `git status`, `git diff`, and `git log --oneline -10` work
 - early Android SDK readiness: `ANDROID_HOME` or the configured SDK path is available before Android validation is treated as code-ready
-- `./kotlin test --platform=android` + `./kotlin test --platform=iosSimulatorArm64`
-- `./kotlin build -m androidApp --platform=android`
+- `./gradlew testAndroidHostTest` + `./gradlew iosSimulatorArm64Test`
+- `./gradlew :androidApp:assembleDebug`
 - Android CLI install, launch, layout/screenshot inspection, and log capture for Android (`https://developer.android.com/tools/agents/android-cli`)
-- `./kotlin build -m iosApp --platform=iosSimulatorArm64` plus `xcrun simctl` install, launch, log, and crash capture for iOS (bundle id `com.dream.template.ios`)
+- `xcodebuild build -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO` plus `xcrun simctl` install, launch, log, and crash capture for iOS (bundle id `com.dream.template.ios`)
 
 Required behavior:
  - do not report validated success until verification is green, contract behavior is implemented, required tests exist, and review status is documented
@@ -59,22 +59,22 @@ Required parity checks before validated success:
 - generated feature DI uses Koin compiler plugin DSL registration, not annotation-based DI such as `@KoinViewModel`, `@Module`, or `@ComponentScan`
 - feature-specific Navigation 3 route types are owned by `feature/<name>-api` and implement `NavKey`; Navigation 3 entry providers are installed in the Koin module inside `feature/<name>-impl`; shared navigation should not regain a shared `AppRoute` hierarchy without a concrete reason
 - the native host keeps bridge code in `Core` and native state holders in `ViewModels`
-- shared types needed by Swift are reachable from `iosApp`'s dependencies (via `//shared/umbrella-core`) so they appear in `KotlinModules`
+- shared types needed by Swift are `api(...)` dependencies of `shared/umbrella-core` (with a `configure(...)` line in its `xcodeIntegration {}`) so Swift export generates their Swift modules
 
 Automated defect scans (run these BEFORE signing off):
 1. **Grep for `Clock.System.now()`** in feature source files. The ONLY allowed occurrence is in `TimeProvider` implementations (e.g., `shared/core-domain/TimeProvider.kt` or an `expect/actual` platform time provider). Any other usage is a defect — flag it.
 2. **Grep for hardcoded user-visible strings** in Compose UI files. Look for string literals passed to `Text()`, `TextField()`, `Button()`, `contentDescription`, or similar UI parameters that are not wrapped in `stringResource()`. Flag any hardcoded visible text.
-3. **Grep for `String.format`** or `java.text.*` or `java.util.*` in the common `src` source set (not `src@android`). These are JVM-only APIs that break iOS. Flag them.
+3. **Grep for `String.format`** or `java.text.*` or `java.util.*` in `src/commonMain` (not `src/androidMain`). These are JVM-only APIs that break iOS. Flag them.
 4. **Grep for `menuAnchor()`** — this Material3 API is deprecated. Flag for migration to `MenuAnchorType`.
-5. **Verify test coverage by layer**: Check that domain, data, and presentation modules each have at least one test file under `test/`. A feature with only presentation tests but no domain or data tests is incomplete — flag it.
-6. **Verify shared strings XML exists**: Check that `shared/core-strings/composeResources/values/strings.xml` contains string resources for the feature. Cross-reference with the feature's UI to ensure every user-visible string has a resource entry.
+5. **Verify test coverage by layer**: Check that domain, data, and presentation modules each have at least one test file under `src/commonTest`. A feature with only presentation tests but no domain or data tests is incomplete — flag it.
+6. **Verify shared strings XML exists**: Check that `shared/core-strings/src/commonMain/composeResources/values/strings.xml` contains string resources for the feature. Cross-reference with the feature's UI to ensure every user-visible string has a resource entry.
 7. **Verify DI setup**: Check that the feature's DI module registers repositories, ViewModels, and navigation entries through Koin DSL (not manual construction). Verify that repositories and ViewModels are not instantiated inside `@Composable` functions.
 8. **Verify date formatting**: Check user-visible date/date-time text in common UI code uses `TimeProvider.formatDate(...)` or `TimeProvider.formatDateTime(...)`. Flag feature-local date formatting helpers.
-9. **Verify Koin compiler DSL setup**: Grep generated feature modules for `@KoinViewModel`, `@Module`, `@ComponentScan`, and `koin.annotations`. Flag any usage unless the user explicitly requested annotation-based DI. Verify modules using compiler DSL registrations apply the Koin compiler plugin (`compilerPlugins` in `module.yaml`, with a unique `moduleId`).
+9. **Verify Koin compiler DSL setup**: Grep generated feature modules for `@KoinViewModel`, `@Module`, `@ComponentScan`, and `koin.annotations`. Flag any usage unless the user explicitly requested annotation-based DI. Verify modules using compiler DSL registrations apply the Koin compiler plugin (`alias(libs.plugins.koin.compiler)` in `build.gradle.kts`).
 10. **Verify git completion for feature flows**: After validated feature work, run `git status`, `git diff`, and `git log --oneline -10`; stage only intended files, prepare a concise feature commit, and ask the user for explicit approval before committing. Do not commit blocked, partial, unreviewed, or unsafe worktree states.
 11. **Verify design-system usage**: Scan feature Compose code for raw Material3 imports such as `Button`, `OutlinedTextField`, `Card`, `AlertDialog`, `ModalBottomSheet`, `Snackbar`, `TopAppBar`, and progress indicators. If a Dream design-system wrapper exists, using the raw primitive is a defect unless a local exception is documented.
-12. **Verify SwiftUI host wiring**: Verify `iosApp/module.xcodeproj` still has `KOTLIN_CLI_WRAPPER_PATH = ../kotlin`, the expected bundle id, and `IPHONEOS_DEPLOYMENT_TARGET = 17.0`, and that `./kotlin build -m iosApp --platform=iosSimulatorArm64` succeeds.
-13. **Verify Swift bridge API correctness**: When Swift uses exported Kotlin types, check for guessed ObjC-shaped names in Swift code such as underscore-suffixed enum cases, missing async wrapper usage, or missing types in `KotlinModules` that indicate a missing module dependency in `umbrella-core`/`iosApp`.
+12. **Verify SwiftUI host wiring**: Verify `iosApp/iosApp.xcodeproj` still has the **Build Kotlin** phase (`./gradlew :shared:umbrella-core:embedSwiftExportForXcode`), the expected bundle id, and `IPHONEOS_DEPLOYMENT_TARGET = 18.0`, and that `xcodebuild build -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO` succeeds.
+13. **Verify Swift bridge API correctness**: When Swift uses exported Kotlin types, check for guessed ObjC-interop names (`<File>Kt` classes, `default:` on Kotlin enums, completion-handler wrappers instead of `async`/`asAsyncSequence()`), calls relying on Kotlin default arguments, or missing Swift modules that indicate a missing `api(...)` dependency or `configure(...)` line in `shared/umbrella-core/build.gradle.kts`.
 
 Repair loop:
 1. `dream-general` delegates verification to `dream-tester`

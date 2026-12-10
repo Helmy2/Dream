@@ -34,7 +34,7 @@
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/05-feature-module-template.md",
         "startLine": 1,
-        "endLine": 62
+        "endLine": 55
       }
     },
     {
@@ -130,7 +130,7 @@
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/23-testing-oriented-practices-to-reuse.md",
         "startLine": 1,
-        "endLine": 29
+        "endLine": 31
       }
     },
     {
@@ -214,7 +214,7 @@
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/36-ios-kmp-bridge-practices.md",
         "startLine": 1,
-        "endLine": 43
+        "endLine": 208
       }
     },
     {
@@ -226,7 +226,7 @@
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/37-ios-xcode-configuration-practices.md",
         "startLine": 1,
-        "endLine": 36
+        "endLine": 56
       }
     },
     {
@@ -238,7 +238,7 @@
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/38-ios-testing-practices.md",
         "startLine": 1,
-        "endLine": 35
+        "endLine": 40
       }
     },
     {
@@ -284,8 +284,8 @@
       "pattern": "feature/<name>-domain",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/05-feature-module-template.md",
-        "startLine": 1,
-        "endLine": 30
+        "startLine": 47,
+        "endLine": 65
       }
     },
     {
@@ -295,8 +295,8 @@
       "pattern": "feature/<name>-data",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/05-feature-module-template.md",
-        "startLine": 1,
-        "endLine": 42
+        "startLine": 66,
+        "endLine": 77
       }
     },
     {
@@ -306,8 +306,8 @@
       "pattern": "feature/<name>-impl",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/05-feature-module-template.md",
-        "startLine": 1,
-        "endLine": 58
+        "startLine": 96,
+        "endLine": 132
       }
     },
     {
@@ -437,7 +437,7 @@
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/23-testing-oriented-practices-to-reuse.md",
         "startLine": 21,
-        "endLine": 29
+        "endLine": 31
       }
     },
     {
@@ -488,64 +488,64 @@
       "strength": "recommended",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/37-ios-xcode-configuration-practices.md",
-        "startLine": 30,
-        "endLine": 36
+        "startLine": 41,
+        "endLine": 46
       }
     },
     {
       "id": "rule.ios_export_requires_api_and_export",
       "type": "Rule",
-      "name": "Swift-visible shared types require export plus api",
-      "statement": "If Swift should see types from dependent shared modules, the framework must export those modules and the dependency chain must use api instead of implementation.",
+      "name": "Swift-visible shared types require umbrella-core api plus configure",
+      "statement": "If Swift should see types from a shared or feature module, that module must be an api(...) project dependency of shared/umbrella-core (exported as its own Swift module, such as SharedCoreDomain) with a configure(...) { rootPackage = ... } line, and intermediate modules must use api instead of implementation where those types appear in public signatures.",
       "scope": "platform",
       "classification": "kmp_oriented",
       "strength": "non_negotiable",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/36-ios-kmp-bridge-practices.md",
-        "startLine": 29,
-        "endLine": 35
+        "startLine": 37,
+        "endLine": 44
       }
     },
     {
       "id": "rule.ios_framework_search_path",
       "type": "Rule",
-      "name": "Keep iOS framework search paths deterministic",
-      "statement": "FRAMEWORK_SEARCH_PATHS should point at shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME) without duplicate or corrupted entries.",
+      "name": "Keep the required Xcode build settings for Swift export",
+      "statement": "Both configurations set IPHONEOS_DEPLOYMENT_TARGET = 18.0, ENABLE_USER_SCRIPT_SANDBOXING = NO, and EXCLUDED_ARCHS[sdk=iphonesimulator*] = x86_64, and do not set SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor; linking is automatic through the Build Kotlin phase, so no -framework flags or framework search paths are added.",
       "scope": "platform",
       "classification": "project_specific",
       "strength": "recommended",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/37-ios-xcode-configuration-practices.md",
-        "startLine": 14,
-        "endLine": 20
+        "startLine": 15,
+        "endLine": 23
       }
     },
     {
       "id": "rule.ios_xctest_packaging",
       "type": "Rule",
       "name": "Swift unit tests run in a hosted appTests target",
-      "statement": "The Xcode project has an app target (the only one with the Kotlin Toolchain integration script phase) and a hosted appTests unit-test target; Swift tests live in iosApp/test, use @testable import app, and run with xcodebuild test -scheme iosApp; ./kotlin test runs only Kotlin tests.",
+      "statement": "The hand-owned iosApp/iosApp.xcodeproj has an app target (the only one with the Build Kotlin phase, which runs ./gradlew :shared:umbrella-core:embedSwiftExportForXcode) and a hosted appTests unit-test target; Swift tests live in iosApp/test, use @testable import app, and run with xcodebuild test -scheme iosApp, which also builds the app; ./gradlew iosSimulatorArm64Test runs only Kotlin tests.",
       "scope": "platform",
       "classification": "project_specific",
       "strength": "recommended",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/38-ios-testing-practices.md",
         "startLine": 5,
-        "endLine": 11
+        "endLine": 15
       }
     },
     {
       "id": "antipattern.swift_guessing_objc_api",
       "type": "AntiPattern",
-      "name": "Guessing ObjC-shaped Swift API names",
-      "statement": "Do not guess underscore-suffixed enum cases, constructor labels, or other ObjC-shaped names in Swift because there is no SKIE: Kotlin enums and sealed classes are Swift classes, so switch needs a default branch.",
-      "replacementGuidance": "Verify the generated Objective-C API after shared changes and update Swift code to use the real class names, async signatures, and initializer labels.",
+      "name": "Guessing Swift export API names",
+      "statement": "Do not guess Swift names for exported Kotlin API: each module is its own Swift module (import SharedCoreDomain), Kotlin enums are native Swift enums (exhaustive switch, no default branch), sealed types switch on .sealedType(), objects use .shared, top-level functions have no FileNameKt class, default arguments do not exist, and properties named description or hash lose their Swift getter.",
+      "replacementGuidance": "Verify the generated Swift API after shared changes (compiler errors or shared/umbrella-core/build/SwiftExport) and update Swift code to the real module, type, and function names, async signatures, and initializer labels; add Kotlin overloads instead of relying on default arguments.",
       "classification": "kmp_oriented",
       "strength": "caution",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/36-ios-kmp-bridge-practices.md",
-        "startLine": 21,
-        "endLine": 27
+        "startLine": 23,
+        "endLine": 33
       }
     },
     {
@@ -870,15 +870,15 @@
     {
       "id": "antipattern.giant_build_templates",
       "type": "AntiPattern",
-      "name": "Giant build templates",
-      "statement": "Do not create giant module templates that hide the whole build.",
-      "replacementGuidance": "Keep templates narrow and keep real module dependencies explicit in each module.yaml.",
+      "name": "Giant convention plugins",
+      "statement": "Do not create giant convention plugins that hide the whole build.",
+      "replacementGuidance": "Keep convention plugins in build-logic narrow and keep real module dependencies explicit in each build.gradle.kts.",
       "classification": "universal",
       "strength": "caution",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/07-build-system-practices.md",
-        "startLine": 7,
-        "endLine": 23
+        "startLine": 10,
+        "endLine": 28
       }
     },
     {
@@ -1048,7 +1048,7 @@
       "id": "practice.validate_archetypes",
       "type": "Practice",
       "name": "Re-validate archetypes when versions change",
-      "statement": "Archetype code lives outside the build. Run the archetype check (scratch copy outside git and outside /tmp, /var, /etc; apply-verbatim.sh; full verify-feature.sh) before releases and whenever the Toolchain or library versions change.",
+      "statement": "Archetype code lives outside the build. Run the archetype check (scratch copy outside git and outside /tmp, /var, /etc; apply-verbatim.sh; full verify-feature.sh) before releases and whenever the Gradle or library versions change.",
       "classification": "project_specific",
       "strength": "recommended",
       "source": {
@@ -1104,7 +1104,7 @@
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/05-feature-module-template.md",
         "startLine": 1,
-        "endLine": 62
+        "endLine": 55
       }
     },
     {
@@ -1184,7 +1184,7 @@
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/23-testing-oriented-practices-to-reuse.md",
         "startLine": 1,
-        "endLine": 29
+        "endLine": 31
       }
     },
     {
@@ -1254,7 +1254,7 @@
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/36-ios-kmp-bridge-practices.md",
         "startLine": 1,
-        "endLine": 43
+        "endLine": 208
       }
     },
     {
@@ -1264,7 +1264,7 @@
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/37-ios-xcode-configuration-practices.md",
         "startLine": 1,
-        "endLine": 36
+        "endLine": 56
       }
     },
     {
@@ -1274,7 +1274,7 @@
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/38-ios-testing-practices.md",
         "startLine": 1,
-        "endLine": 35
+        "endLine": 40
       }
     },
     {
@@ -1323,8 +1323,8 @@
       "to": "layer.domain",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/05-feature-module-template.md",
-        "startLine": 12,
-        "endLine": 29
+        "startLine": 47,
+        "endLine": 65
       }
     },
     {
@@ -1333,8 +1333,8 @@
       "to": "layer.data",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/05-feature-module-template.md",
-        "startLine": 31,
-        "endLine": 41
+        "startLine": 66,
+        "endLine": 77
       }
     },
     {
@@ -1343,8 +1343,8 @@
       "to": "layer.presentation",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/05-feature-module-template.md",
-        "startLine": 43,
-        "endLine": 58
+        "startLine": 96,
+        "endLine": 132
       }
     },
     {
@@ -1353,8 +1353,8 @@
       "to": "layer.presentation",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/05-feature-module-template.md",
-        "startLine": 22,
-        "endLine": 29
+        "startLine": 47,
+        "endLine": 65
       }
     },
     {
@@ -1363,8 +1363,8 @@
       "to": "layer.data",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/05-feature-module-template.md",
-        "startLine": 22,
-        "endLine": 29
+        "startLine": 47,
+        "endLine": 65
       }
     },
     {
@@ -1594,7 +1594,7 @@
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/23-testing-oriented-practices-to-reuse.md",
         "startLine": 21,
-        "endLine": 29
+        "endLine": 31
       }
     },
     {
@@ -1633,8 +1633,8 @@
       "to": "section.ios_kmp_bridge",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/36-ios-kmp-bridge-practices.md",
-        "startLine": 29,
-        "endLine": 35
+        "startLine": 37,
+        "endLine": 44
       }
     },
     {
@@ -1643,8 +1643,8 @@
       "to": "section.ios_xcode_configuration",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/37-ios-xcode-configuration-practices.md",
-        "startLine": 14,
-        "endLine": 20
+        "startLine": 15,
+        "endLine": 23
       }
     },
     {
@@ -1653,8 +1653,8 @@
       "to": "section.ios_xcode_configuration",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/37-ios-xcode-configuration-practices.md",
-        "startLine": 30,
-        "endLine": 36
+        "startLine": 41,
+        "endLine": 46
       }
     },
     {
@@ -1664,7 +1664,7 @@
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/38-ios-testing-practices.md",
         "startLine": 5,
-        "endLine": 11
+        "endLine": 15
       }
     },
     {
@@ -1673,8 +1673,8 @@
       "to": "section.ios_kmp_bridge",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/36-ios-kmp-bridge-practices.md",
-        "startLine": 21,
-        "endLine": 27
+        "startLine": 23,
+        "endLine": 33
       }
     },
     {
@@ -1733,8 +1733,8 @@
       "to": "practice.feature_based_packaging",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/07-build-system-practices.md",
-        "startLine": 16,
-        "endLine": 23
+        "startLine": 10,
+        "endLine": 28
       }
     },
     {

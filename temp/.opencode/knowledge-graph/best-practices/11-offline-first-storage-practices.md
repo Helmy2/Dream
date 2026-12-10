@@ -74,18 +74,23 @@ Why it helps:
 
 ### 11.6 Room KMP setup reference
 
-**Dependencies** (in `shared/core-data/module.yaml`):
-```yaml
-dependencies:
-  - $libs.androidx.room.runtime: exported
-  - $libs.androidx.room.ktx: exported
-settings:
-  kotlin:
-    ksp:
-      processors: [$libs.androidx.room.compiler]   # unqualified, not platform-scoped
+**Build setup** (in the persisting module's `build.gradle.kts`, for example `feature/<name>-data`; `shared/core-data` already exposes `api(libs.androidx.room.runtime)`):
+```kotlin
+plugins {
+    id("dream.kmp.library")
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.room)
+}
+
+dependencies {
+    listOf("kspAndroid", "kspIosArm64", "kspIosSimulatorArm64")
+        .forEach { add(it, libs.androidx.room.compiler) }
+}
+
+room { schemaDirectory("$projectDir/schemas") }
 ```
 
-**Database class** (`src`):
+**Database class** (`src/commonMain/kotlin`):
 ```kotlin
 @Database(
     entities = [SampleEntity::class],
@@ -102,7 +107,7 @@ expect object AppDatabaseConstructor : RoomDatabaseConstructor<AppDatabase> {
 }
 ```
 
-**Android factory** (`src@android`):
+**Android factory** (`src/androidMain/kotlin`):
 ```kotlin
 fun getRoomDatabase(context: Context): AppDatabase {
     return Room.databaseBuilder(
@@ -113,7 +118,7 @@ fun getRoomDatabase(context: Context): AppDatabase {
 }
 ```
 
-**iOS factory** (`src@ios`):
+**iOS factory** (`src/iosMain/kotlin`):
 ```kotlin
 fun getRoomDatabase(): AppDatabase {
     val dbFile = NSFileManager.defaultManager
@@ -126,15 +131,7 @@ fun getRoomDatabase(): AppDatabase {
 }
 ```
 
-**Schema export** (in `shared/core-data/module.yaml`):
-```yaml
-settings:
-  kotlin:
-    ksp:
-      processorOptions:
-        room.schemaLocation: ./schemas
-```
-Schemas export to `shared/core-data/schemas` and are committed.
+**Schema export**: the `room { schemaDirectory("$projectDir/schemas") }` block above exports schemas to the module's `schemas/` directory; commit it.
 
 Best practice:
 

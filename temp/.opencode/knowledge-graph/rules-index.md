@@ -22,7 +22,7 @@ Maps topics to full best-practice files. Use this to find specific rules quickly
 
 | Topic | File | Key Rules |
 |-------|------|-----------|
-| Build System | `07-build-system-practices.md` | Convention plugins, narrow scope |
+| Build System | `07-build-system-practices.md` | Gradle, convention plugins, narrow scope |
 | Shared Core Split | `08-shared-core-splitting.md` | Split by responsibility |
 | Offline-First | `11-offline-first-storage-practices.md` | Cache strategy |
 | Settings/Preferences | `12-settings-and-preference-storage.md` | Repository boundary mapping |
@@ -48,9 +48,9 @@ Maps topics to full best-practice files. Use this to find specific rules quickly
 | Topic | File | Key Rules |
 |-------|------|-----------|
 | iOS Structure | `35-ios-project-structure-practices.md` | SwiftUI host layout |
-| iOS Bridge | `36-ios-kmp-bridge-practices.md` | Swift↔Kotlin boundary |
-| iOS Xcode | `37-ios-xcode-configuration-practices.md` | module.xcodeproj, deployment target |
-| iOS Testing | `38-ios-testing-practices.md` | Single-app-target limitation, Kotlin iOS tests |
+| iOS Bridge | `36-ios-kmp-bridge-practices.md` | Swift export, Swift↔Kotlin boundary |
+| iOS Xcode | `37-ios-xcode-configuration-practices.md` | iosApp.xcodeproj, Build Kotlin (Swift export) phase, iOS 18 target |
+| iOS Testing | `38-ios-testing-practices.md` | Hosted appTests target, xcodebuild test, Kotlin iOS tests |
 | iOS Strings | `39-ios-string-localization-practices.md` | xcstrings sync |
 | Archetypes | `40-archetype-practices.md` | choosing, adapting, and validating archetypes; first feature; verify-feature gate |
 

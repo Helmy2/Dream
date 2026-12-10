@@ -10,7 +10,7 @@ The native SwiftUI variant should group source files by feature first, then by t
 - `iosApp/src/Sample/Models` for feature-specific Swift models and form state
 - `iosApp/src/Sample/ViewModels` for feature-specific `@Observable` state holders
 - `iosApp/src/Sample/Views` for feature-specific SwiftUI screens
-- `iosApp/module.xcodeproj` and `iosApp/module.yaml` for project identity and build configuration
+- `iosApp/iosApp.xcodeproj` for project identity and build configuration
 
 This mirrors how the KMP side organizes `feature/` modules: feature-first, layer inside.
 
@@ -23,7 +23,7 @@ Best practice:
 
 ### 35.2 No Compose iOS host
 
-Compose is Android-only on the Kotlin Toolchain setup; there is no Compose iOS variant.
+Compose is Android-only in this setup; there is no Compose iOS variant.
 
 Best practice:
 
@@ -38,7 +38,7 @@ Best practice:
 - use feature buckets (`Sample/`, etc.) with `Models/`, `ViewModels/`, `Views/` sub-folders inside each bucket
 - keep `Core/` at the top level for cross-feature bridge and dependency assembly code
 - Swift unit tests live in `iosApp/test/` (part of the hosted `appTests` target; tests use `@testable import app`); see file 38
-- keep identity values in `module.xcodeproj` and `Info.plist` so identity changes are explicit during project instantiation
+- keep identity values in `iosApp.xcodeproj` and `Info.plist` so identity changes are explicit during project instantiation
 
 ### 35.4 Keep sample host copy obviously replaceable
 
