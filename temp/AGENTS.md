@@ -13,7 +13,7 @@ When working in this generated project, read in this order:
 ## Packaged Agent Layer
 
 - [CLAUDE.md](CLAUDE.md): loads this file and the operating guide into every session
-- [.claude/settings.json](.claude/settings.json): runs the main session as `dream-general`
+- [.claude/settings.json](.claude/settings.json): runs the main session as `dream-general` and allows the Gate's build, device, and read-only git commands without prompts
 - [.claude/agents/](.claude/agents): Dream agent definitions (dream-general, dream-research, dream-implementer, dream-checker)
 - [.claude/commands/](.claude/commands): Dream slash-command workflows
 - [.claude/guidance/](.claude/guidance): operating guide, checklist, Gradle build reference, and templates

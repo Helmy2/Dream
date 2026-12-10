@@ -19,7 +19,7 @@ Prefer linking to those documents in discussions and change summaries instead of
 - [ONBOARDING.md](ONBOARDING.md): human-readable guide to the project architecture, workflow, and validation model
 - [temp/specs/](temp/specs): `decisions.yaml`, the app's architecture decisions (Dream writes no plan, spec, or report files)
 - [temp/maestro/](temp/maestro): Android and iOS smoke-flow scaffolding
-- [temp/CLAUDE.md](temp/CLAUDE.md) and [temp/.claude/settings.json](temp/.claude/settings.json): load the starter's instructions and run the main session as `dream-general`
+- [temp/CLAUDE.md](temp/CLAUDE.md) and [temp/.claude/settings.json](temp/.claude/settings.json): load the starter's instructions run the main session as `dream-general`, and allow the Gate's build, device, and read-only git commands
 - [temp/.claude/agents/](temp/.claude/agents): Dream agent definitions (dream-general, dream-research, dream-implementer, dream-checker)
 - [temp/.claude/commands/](temp/.claude/commands): Dream slash-command workflows
   - `dream-init` — Initialize a Dream project (git, Android SDK, tooling check)
