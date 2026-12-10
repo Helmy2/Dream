@@ -2,7 +2,7 @@
 
 Every Gradle module (and `iosApp`) has a `README.md` at its root that says what is in it and what it uses. For a feature module it is written or updated at the start of each slice, before code, and code must then match it. It replaces the old contract files: no other spec says what a module holds.
 
-The Structure Checks in `.opencode/guidance/new-feature-checklist.md` check (R1) that the README exists with `## Contents` and `## Uses`, and (R2) that it names every `projects.*` dependency of the module by Gradle path (`:shared:core-domain`). R3 and the `dream-checker` review check that Contents matches the code.
+The Structure Checks in `.claude/guidance/new-feature-checklist.md` check (R1) that the README exists with `## Contents` and `## Uses`, and (R2) that it names every `projects.*` dependency of the module by Gradle path (`:shared:core-domain`). R3 and the `dream-checker` review check that Contents matches the code.
 
 Keep it short: lists, not prose. Name things exactly as they are named in code.
 

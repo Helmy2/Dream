@@ -1,6 +1,6 @@
 ---
-description: Fix a bug, crash, visual or layout problem, or make a small change, in any layer
-agent: dream-general
+description: "Fix a bug, crash, visual or layout problem, or make a small change, in any layer"
+argument-hint: "<issue, crash log, or change>"
 ---
 
 Use Dream's fix flow to repair a bug, crash, build failure, or visual/layout problem, or to make a small change, in the current project.
@@ -8,7 +8,7 @@ Use Dream's fix flow to repair a bug, crash, build failure, or visual/layout pro
 Treat `$ARGUMENTS` as the issue: description, crash log, stack trace, reproduction steps, or screenshot.
 
 Read:
-- `.opencode/guidance/new-feature-checklist.md`
+- `.claude/guidance/new-feature-checklist.md`
 - `specs/decisions.yaml`
 - the `README.md` of each module involved
 
@@ -29,7 +29,7 @@ If a small fix turns out bigger, switch to normal. If it needs a new module or s
 
 ## 3. Diagnose
 
-Pick what fits the issue (commands: `.opencode/agents/dream-checker.md`):
+Pick what fits the issue (commands: `.claude/agents/dream-checker.md`):
 
 - **Crash**: `adb logcat -b crash -d` / `adb logcat` for `FATAL EXCEPTION`; iOS crash reports in `~/Library/Logs/DiagnosticReports/` and `xcrun simctl spawn booted log stream --level error`. Reproduce if no steps were given.
 - **Logic, data, state, navigation**: run the affected modules' tests (`./gradlew :feature:<name>-<layer>:testAndroidHostTest`); if they pass but behavior is wrong, compare the behavior with the module READMEs and trace the data flow.
@@ -60,14 +60,14 @@ Run targeted checks for the layer fixed, then the acceptance check:
 | domain / data / api | `./gradlew :feature:<name>-<layer>:testAndroidHostTest` |
 | impl (Android) | `./gradlew :feature:<name>-impl:testAndroidHostTest` + `./gradlew :androidApp:assembleDebug` + launch |
 | iosApp | `xcodebuild test` + `xcrun simctl` install and launch |
-| umbrella / wiring / shared | the full Gate in `.opencode/agents/dream-general.md` |
+| umbrella / wiring / shared | the full Gate in `.claude/agents/dream-general.md` |
 
 - **Crash**: relaunch, repeat the original steps, confirm no new crash in the logs.
 - **Logic**: the previously wrong behavior now produces the right result; add a test that would have caught it.
 - **Visual**: capture the after screenshot and element tree, show before and after, and ask the user whether it is fixed.
 - **Normal fixes** also run the full Gate before the merge summary.
 
-Repair until green or a repair limit is hit ("Repair Limits" in `.opencode/agents/dream-general.md`). If the fix breaks another layer, include it in the next round.
+Repair until green or a repair limit is hit ("Repair Limits" in `.claude/agents/dream-general.md`). If the fix breaks another layer, include it in the next round.
 
 ## 6. Finish
 

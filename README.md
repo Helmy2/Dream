@@ -1,6 +1,6 @@
 # Dream
 
-Dream is a local-first AI app builder for Kotlin Multiplatform. It packages a reusable starter project, OpenCode agents, architecture guidance, verification rules, and smoke-test scaffolding so a natural-language product request can become a modular Android and iOS app.
+Dream is a local-first AI app builder for Kotlin Multiplatform. It packages a reusable starter project, Claude Code agents, architecture guidance, verification rules, and smoke-test scaffolding so a natural-language product request can become a modular Android and iOS app.
 
 ## Repository Structure
 
@@ -11,7 +11,7 @@ Dream is a local-first AI app builder for Kotlin Multiplatform. It packages a re
 - `ONBOARDING.md` — Human-readable guide to the project architecture, workflow, and validation model
 - `AGENTS.md` — Repository-level working rules for agents and contributors
 
-The starter builds with Gradle (`./gradlew`) and uses Kotlin Swift export for the native SwiftUI iOS app. See `temp/.opencode/guidance/gradle-build.md`.
+The starter builds with Gradle (`./gradlew`) and uses Kotlin Swift export for the native SwiftUI iOS app. See `temp/.claude/guidance/gradle-build.md`.
 
 ## Quick Start
 
@@ -30,8 +30,8 @@ Read in order:
 
 1. `ONBOARDING.md` — Architecture, workflow, and validation model
 2. `temp/AGENTS.md` — Starter project agent instructions
-3. `temp/.opencode/guidance/dream-agent-operating-guide.md` — Agents, flows, and operating rules
-4. `temp/.opencode/best-practices/README.md` — Architecture rules
+3. `temp/.claude/guidance/dream-agent-operating-guide.md` — Agents, flows, and operating rules
+4. `temp/.claude/best-practices/README.md` — Architecture rules
 
 ## Status
 

@@ -9,7 +9,7 @@ Sections are tagged by condition:
 - **Time** — apply only when feature uses dates, timestamps, or time-sensitive logic
 - **First Feature** — apply only when adding the first real feature to the empty starter
 
-For detailed rules, see `.opencode/best-practices/README.md`.
+For detailed rules, see `.claude/best-practices/README.md`.
 
 ---
 
@@ -48,11 +48,11 @@ Dream has no check script: the agent runs these checks itself, with `grep`, `fin
 | E1 | `maestro/features/<f>/android.yaml` exists with `appId:` equal to `applicationId` in `androidApp/build.gradle.kts` | compare |
 | E2 | `maestro/features/<f>/ios.yaml` exists when the feature has an iOS screen | `ls` |
 
-The builds, tests, and device launches that follow these checks are listed under "Gate" in `.opencode/agents/dream-general.md`.
+The builds, tests, and device launches that follow these checks are listed under "Gate" in `.claude/agents/dream-general.md`.
 
 ## Module READMEs First (Always)
 
-- [ ] Write or update each feature module's `README.md` before its code (`.opencode/guidance/templates/module-readme-template.md`).
+- [ ] Write or update each feature module's `README.md` before its code (`.claude/guidance/templates/module-readme-template.md`).
 - [ ] List entity fields, actions, screen states, design expectations, and tests in the layer they belong to.
 - [ ] Use meaningful timestamp field names with units (e.g., `createdAtMillis`).
 - [ ] Note time-sensitive behavior and the `TimeProvider` method it uses in the domain README (see Time section).
@@ -113,7 +113,7 @@ The builds, tests, and device launches that follow these checks are listed under
 
 ## Verification And Commit (Always)
 
-- [ ] Run the full Gate (`.opencode/agents/dream-general.md`) and fix every failure, or record a precise environment blocker.
+- [ ] Run the full Gate (`.claude/agents/dream-general.md`) and fix every failure, or record a precise environment blocker.
 - [ ] Report each check as `passed`, `blocked by environment`, `not run`, or `not applicable`; never report an unrun check as passed.
 - [ ] Run `dream-checker` in review mode, or review manually, against the module READMEs and architecture rules.
 - [ ] Run `git status` and `git diff --cached --stat`; stage only intended files.
