@@ -4,7 +4,8 @@
 .idea/
 *.iml
 
-# Kotlin Toolchain
+# Gradle / Kotlin
+.gradle/
 build/
 .kotlin/
 

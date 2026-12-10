@@ -15,4 +15,5 @@ graphify-out/
 .codebase-memory/
 
 # Lockfiles / catalogs
-libs.versions.toml
+gradle/libs.versions.toml
+.gradle/
