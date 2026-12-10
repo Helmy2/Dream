@@ -24,12 +24,6 @@ For Room-backed feature data modules, common tests should not depend on Android-
 
 Do not claim a Room repository is fully covered by a presentation test that mocks the repository.
 
-The `local-crud` archetype (`.opencode/archetypes/local-crud/kotlin/feature/`) includes copyable test examples:
-
-- `sample-domain/src/commonTest/kotlin/.../SampleItemTest.kt` for simple domain model tests
-- `sample-domain/src/commonTest/kotlin/.../SampleRepositoryContractTest.kt` for repository contract expectations
-- `sample-data/src/commonTest/kotlin/.../SampleItemMapperTest.kt` for data/entity mapping tests
-
 ### 23.4 Prefer flows for observable state sources
 
 Flows make settings, logs, and derived state easier to observe consistently in both production and tests.

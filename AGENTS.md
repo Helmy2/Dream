@@ -38,8 +38,6 @@ Prefer linking to those documents in discussions and change summaries instead of
   - `dream-improve` — Apply unapplied feature retrospectives and token optimization
   - `dream-info` — Display Dream tool overview, commands, agents, and features
 - [temp/.opencode/guidance/](temp/.opencode/guidance): packaged operating guidance and prompt scaffolds
-- [temp/.opencode/archetypes/](temp/.opencode/archetypes/README.md): working reference features (`local-crud`) that agents read and adapt when building a similar feature
-- [plans/](plans): Dream's own change plans and baselines (not part of the starter)
 - [temp/.opencode/guidance/reference/](temp/.opencode/guidance/reference): agent constraints, non-negotiable rules, verification commands/patterns, skip conditions, and token optimization guidelines
 - [temp/.opencode/guidance/templates/](temp/.opencode/guidance/templates): feature contract, feature report, feature spec, plan, maestro smoke checklist, retrospective, and verification report templates
 - [temp/.opencode/knowledge-graph/README.md](temp/.opencode/knowledge-graph/README.md): packaged reusable architecture rules and source graph
@@ -122,7 +120,6 @@ Use the lighter template commands for focused iteration, but do not report final
 
 - If you change generation workflow or success criteria, update [temp/.opencode/guidance/dream-agent-operating-guide.md](temp/.opencode/guidance/dream-agent-operating-guide.md) and the relevant files under [temp/.opencode/guidance/prompts/](temp/.opencode/guidance/prompts/).
 - If you change reusable architecture rules, update the corresponding files in [temp/.opencode/knowledge-graph/best-practices/](temp/.opencode/knowledge-graph/best-practices/README.md), keep `graph.json` and `source-chunks.json` in step, and run `python3 temp/.opencode/knowledge-graph/test/test_graph.py`.
-- If you add or change an archetype, update its `archetype.yaml` and `wiring.md`, then run the archetype check described in [temp/.opencode/archetypes/README.md](temp/.opencode/archetypes/README.md).
 - If you change starter structure or validation commands, update [temp/AGENTS.md](temp/AGENTS.md).
 - If you add or change scripts, update the relevant files under [temp/.opencode/scripts/](temp/.opencode/scripts/) and document them in root [ONBOARDING.md](ONBOARDING.md) and [AGENTS.md](AGENTS.md).
 

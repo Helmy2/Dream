@@ -89,7 +89,6 @@ See `.opencode/guidance/reference/non-negotiable-rules.md`
 
 Code-writing agents should:
 - Preserve valid module boundaries
-- Start from an archetype in `.opencode/archetypes/` when one fits, and adapt it to the feature
 - Reuse shared core, design system, navigation, build-logic modules
 - Avoid collapsing modular template
 - Replace the placeholder home screen when the first real feature lands (see `new-feature-checklist.md`, First Feature)

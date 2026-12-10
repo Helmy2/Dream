@@ -118,9 +118,8 @@ Required identity audit output:
 - list of any intentionally deferred renames with reason
 - explicit statement that no known template-only identity remains in user-facing or package-defining surfaces, or a precise exception list
 
-Rules for the placeholder and archetypes:
+Rules for the placeholder:
 - the generated project has no feature modules; `shared/umbrella-ui` provides a placeholder home screen and `iosApp` shows an empty state
-- `.opencode/archetypes/` holds reference features (for example `local-crud`) that agents read and adapt when building the first feature; do not apply them during instantiation
 - the first real feature replaces the placeholder (route, Koin module, strings, `ContentView`); the First Feature checklist lists every step
 - when the first real feature is present, run a leftover scan for `HomeRoute`, `PlaceholderHome`, and `placeholder_` before review
 

@@ -72,7 +72,7 @@ Best practice:
 
 ### 36.8 Bridge protocol template for new features
 
-Every feature with an iOS presence follows the same bridge triad: protocol → concrete implementation → mock. The pattern is identical across features and should be copyable from the `local-crud` archetype.
+Every feature with an iOS presence follows the same bridge triad: protocol → concrete implementation → mock. The pattern is identical across features.
 
 **Protocol + Concrete (one file in `iosApp/src/Core/`):**
 

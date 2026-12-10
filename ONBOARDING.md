@@ -31,8 +31,6 @@ flowchart TD
 - `temp/`: canonical Kotlin Multiplatform starter project.
 - `temp/.opencode/`: packaged OpenCode config, agents (7 agents: dream-general, dream-research, dream-designer, dream-implementer, dream-implementer-ui, dream-tester, dream-inspector), commands, and prompt guidance.
 - `temp/.opencode/knowledge-graph/`: reusable architecture rules and retrieval sources.
-- `temp/.opencode/archetypes/`: working reference features for common architectures (currently `local-crud`). Agents read an archetype and adapt it; see its `README.md` for choosing, applying, and re-validating one.
-- `plans/`: Dream's own change plans and baselines (not part of the starter).
 - `temp/specs/`: generated app contracts, feature specs, decisions, reports, and retrospectives.
 - `temp/maestro/`: Android and iOS smoke-flow scaffolding.
 - `temp/build-logic/`: Gradle convention plugins (`dream.kmp.library`, `dream.kmp.android`, `dream.compose`, `dream.feature.impl`, `dream.android.app`).
@@ -351,11 +349,9 @@ Dream agents have access to two MCP servers for enhanced capabilities:
 
 Agents should prefer MCP queries over grep/read for codebase exploration. See `temp/.opencode/guidance/reference/codebase-memory-mcp-tools.md` for the full tool reference.
 
-## Placeholder And Archetypes
+## Placeholder And The First Feature
 
 The starter has no feature modules. `shared/umbrella-ui` provides a placeholder home screen on Android and `ContentView` shows an empty state on iOS, so the app always builds and launches. The first real feature replaces both; the "First Feature" section of `temp/.opencode/guidance/new-feature-checklist.md` lists the steps.
-
-Working reference features live in `temp/.opencode/archetypes/`. The first one, `local-crud`, is the former sample feature: Room persistence, list/detail/edit screens, tests, strings, and Maestro flows on both platforms. Agents read an archetype and adapt it; they do not copy it blindly. See `temp/.opencode/archetypes/README.md` for choosing, applying, and re-validating one.
 
 Run `temp/.opencode/scripts/verify-feature.sh <feature-name>` as the final gate for any feature.
 
@@ -372,5 +368,4 @@ When changing Dream rather than a generated app:
 ## Current Follow-Ups
 
 - Run a fresh generated-project flow to verify the hardening changes eliminate first-run drift in practice.
-- Add more archetypes (`remote-list`, `settings`) and run the archetype check before releases.
 - Continue tightening identity normalization during project instantiation.

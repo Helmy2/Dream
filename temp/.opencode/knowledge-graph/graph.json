@@ -436,8 +436,8 @@
       "strength": "recommended",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/23-testing-oriented-practices-to-reuse.md",
-        "startLine": 21,
-        "endLine": 31
+        "startLine": 31,
+        "endLine": 45
       }
     },
     {
@@ -1006,55 +1006,15 @@
       }
     },
     {
-      "id": "section.archetypes",
+      "id": "section.feature_workflow",
       "type": "Section",
-      "title": "Archetype Practices",
+      "title": "First Feature and Verification Gate Practices",
       "sectionNumber": "40",
       "documentId": "document.best_practices",
       "source": {
-        "file": ".opencode/knowledge-graph/best-practices/40-archetype-practices.md",
+        "file": ".opencode/knowledge-graph/best-practices/40-feature-workflow-practices.md",
         "startLine": 1,
-        "endLine": 42
-      }
-    },
-    {
-      "id": "practice.choose_archetype",
-      "type": "Practice",
-      "name": "Choose an archetype before planning a feature",
-      "statement": "Read the archetype index and each archetype.yaml, pick the closest fit by when_to_use and when_not_to_use, and record it (or none with the reason) in the plan's Archetype section.",
-      "classification": "project_specific",
-      "strength": "default",
-      "source": {
-        "file": ".opencode/knowledge-graph/best-practices/40-archetype-practices.md",
-        "startLine": 5,
-        "endLine": 9
-      }
-    },
-    {
-      "id": "rule.adapt_archetype_not_copy",
-      "type": "Rule",
-      "name": "Adapt archetypes, never copy them unchanged",
-      "statement": "Rename consistently using the archetype's naming map, drop demo content (seed data, demo enums, demo strings), and keep its pitfalls in mind. Archetypes are reference code, not templates; apply-verbatim.sh is for the archetype check only.",
-      "scope": "feature-generation",
-      "classification": "project_specific",
-      "strength": "non_negotiable",
-      "source": {
-        "file": ".opencode/knowledge-graph/best-practices/40-archetype-practices.md",
-        "startLine": 11,
-        "endLine": 17
-      }
-    },
-    {
-      "id": "practice.validate_archetypes",
-      "type": "Practice",
-      "name": "Re-validate archetypes when versions change",
-      "statement": "Archetype code lives outside the build. Run the archetype check (scratch copy outside git and outside /tmp, /var, /etc; apply-verbatim.sh; full verify-feature.sh) before releases and whenever the Gradle or library versions change.",
-      "classification": "project_specific",
-      "strength": "recommended",
-      "source": {
-        "file": ".opencode/knowledge-graph/best-practices/40-archetype-practices.md",
-        "startLine": 25,
-        "endLine": 30
+        "endLine": 21
       }
     },
     {
@@ -1066,23 +1026,36 @@
       "classification": "project_specific",
       "strength": "non_negotiable",
       "source": {
-        "file": ".opencode/knowledge-graph/best-practices/40-archetype-practices.md",
-        "startLine": 32,
-        "endLine": 37
+        "file": ".opencode/knowledge-graph/best-practices/40-feature-workflow-practices.md",
+        "startLine": 11,
+        "endLine": 16
       }
     },
     {
-      "id": "antipattern.shipping_archetype_content",
+      "id": "practice.replace_placeholder_home",
+      "type": "Practice",
+      "name": "The first feature replaces the placeholder home",
+      "statement": "Point navigatorModule at the first feature's route, add its Koin modules to initKoin, delete PlaceholderHome.kt, and remove placeholder_* strings on both platforms (New Feature Checklist, First Feature).",
+      "classification": "project_specific",
+      "strength": "default",
+      "source": {
+        "file": ".opencode/knowledge-graph/best-practices/40-feature-workflow-practices.md",
+        "startLine": 5,
+        "endLine": 9
+      }
+    },
+    {
+      "id": "antipattern.keeping_placeholder_content",
       "type": "AntiPattern",
-      "name": "Shipping archetype content in a product feature",
-      "statement": "Leaving the sample naming, seed rows, demo categories, or demo strings in a feature, or keeping HomeRoute and placeholder_* strings after the first real feature.",
-      "replacementGuidance": "Adapt the archetype per the naming map, remove demo content, and follow the First Feature checklist to remove the placeholder before review.",
+      "name": "Keeping placeholder content after the first feature",
+      "statement": "Leaving HomeRoute, PlaceholderHome.kt, or placeholder_* strings in the app after the first real feature.",
+      "replacementGuidance": "Remove the placeholder per the First Feature checklist before review.",
       "classification": "project_specific",
       "strength": "non_negotiable",
       "source": {
-        "file": ".opencode/knowledge-graph/best-practices/40-archetype-practices.md",
-        "startLine": 39,
-        "endLine": 42
+        "file": ".opencode/knowledge-graph/best-practices/40-feature-workflow-practices.md",
+        "startLine": 18,
+        "endLine": 21
       }
     }
   ],
@@ -1593,8 +1566,8 @@
       "to": "section.testing_practices",
       "source": {
         "file": ".opencode/knowledge-graph/best-practices/23-testing-oriented-practices-to-reuse.md",
-        "startLine": 21,
-        "endLine": 31
+        "startLine": 31,
+        "endLine": 45
       }
     },
     {
@@ -1820,81 +1793,51 @@
     {
       "from": "document.best_practices",
       "type": "CONTAINS",
-      "to": "section.archetypes",
+      "to": "section.feature_workflow",
       "source": {
-        "file": ".opencode/knowledge-graph/best-practices/40-archetype-practices.md",
+        "file": ".opencode/knowledge-graph/best-practices/40-feature-workflow-practices.md",
         "startLine": 1,
-        "endLine": 42
-      }
-    },
-    {
-      "from": "practice.choose_archetype",
-      "type": "APPLIES_TO",
-      "to": "section.archetypes",
-      "source": {
-        "file": ".opencode/knowledge-graph/best-practices/40-archetype-practices.md",
-        "startLine": 5,
-        "endLine": 9
-      }
-    },
-    {
-      "from": "rule.adapt_archetype_not_copy",
-      "type": "APPLIES_TO",
-      "to": "section.archetypes",
-      "source": {
-        "file": ".opencode/knowledge-graph/best-practices/40-archetype-practices.md",
-        "startLine": 11,
-        "endLine": 17
-      }
-    },
-    {
-      "from": "practice.validate_archetypes",
-      "type": "APPLIES_TO",
-      "to": "section.archetypes",
-      "source": {
-        "file": ".opencode/knowledge-graph/best-practices/40-archetype-practices.md",
-        "startLine": 25,
-        "endLine": 30
+        "endLine": 21
       }
     },
     {
       "from": "rule.verify_feature_gate",
       "type": "APPLIES_TO",
-      "to": "section.archetypes",
+      "to": "section.feature_workflow",
       "source": {
-        "file": ".opencode/knowledge-graph/best-practices/40-archetype-practices.md",
-        "startLine": 32,
-        "endLine": 37
-      }
-    },
-    {
-      "from": "antipattern.shipping_archetype_content",
-      "type": "APPLIES_TO",
-      "to": "section.archetypes",
-      "source": {
-        "file": ".opencode/knowledge-graph/best-practices/40-archetype-practices.md",
-        "startLine": 39,
-        "endLine": 42
-      }
-    },
-    {
-      "from": "antipattern.shipping_archetype_content",
-      "type": "REPLACED_BY",
-      "to": "rule.adapt_archetype_not_copy",
-      "source": {
-        "file": ".opencode/knowledge-graph/best-practices/40-archetype-practices.md",
-        "startLine": 39,
-        "endLine": 42
-      }
-    },
-    {
-      "from": "rule.adapt_archetype_not_copy",
-      "type": "REQUIRES",
-      "to": "practice.choose_archetype",
-      "source": {
-        "file": ".opencode/knowledge-graph/best-practices/40-archetype-practices.md",
+        "file": ".opencode/knowledge-graph/best-practices/40-feature-workflow-practices.md",
         "startLine": 11,
-        "endLine": 17
+        "endLine": 16
+      }
+    },
+    {
+      "from": "practice.replace_placeholder_home",
+      "type": "APPLIES_TO",
+      "to": "section.feature_workflow",
+      "source": {
+        "file": ".opencode/knowledge-graph/best-practices/40-feature-workflow-practices.md",
+        "startLine": 5,
+        "endLine": 9
+      }
+    },
+    {
+      "from": "antipattern.keeping_placeholder_content",
+      "type": "APPLIES_TO",
+      "to": "section.feature_workflow",
+      "source": {
+        "file": ".opencode/knowledge-graph/best-practices/40-feature-workflow-practices.md",
+        "startLine": 18,
+        "endLine": 21
+      }
+    },
+    {
+      "from": "antipattern.keeping_placeholder_content",
+      "type": "REPLACED_BY",
+      "to": "practice.replace_placeholder_home",
+      "source": {
+        "file": ".opencode/knowledge-graph/best-practices/40-feature-workflow-practices.md",
+        "startLine": 18,
+        "endLine": 21
       }
     }
   ]

@@ -169,7 +169,7 @@ Output: `APPROVED` or itemized defect list.
    - **Simple**: Lightweight workflow (brief conversation plan, minimal artifacts)
    - **Complex**: Full `/dream-feature` workflow
 4. For complex: `dream-research` gathers context (deep mode).
-5. For complex: **Phase 0: `dream-general` chooses an archetype from `.opencode/archetypes/`, produces `specs/<feature>/plan.md` (with its Archetype section), presents it to the user, and gets explicit confirmation.**
+5. For complex: **Phase 0: `dream-general` produces `specs/<feature>/plan.md`, presents it to the user, and gets explicit confirmation.**
 6. For complex: `dream-general` produces feature contract.
 7. For complex: `dream-research` if external research needed.
 8. For complex: `dream-designer` produces UI spec.

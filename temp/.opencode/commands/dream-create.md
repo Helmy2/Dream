@@ -22,7 +22,6 @@ Then:
 ### Phase 0: Plan & User Review (mandatory first step)
 
 - gather context using `dream-discovery` (deep mode) — understand project structure, existing features, applicable rules
-- choose an archetype from `.opencode/archetypes/README.md` (read each `archetype.yaml`) and record it in the plan's Archetype section, or record `none` with the reason
 - produce `specs/<feature>/plan.md` using the template at `.opencode/guidance/templates/plan-template.md`
   - define feature goal, modules to create/modify, screens with states, architecture decisions, dependencies, phases
   - include priority field: `hotfix`, `high`, `normal`, or `low`

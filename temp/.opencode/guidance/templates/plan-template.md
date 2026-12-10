@@ -50,14 +50,6 @@ Choose the appropriate depth based on change scope:
 
 One-line summary of what this feature does and why it exists.
 
-## Archetype
-
-`<name>` | `none`
-
-- **Why it fits / why none fits**: <one or two sentences, referring to the archetype's `when_to_use` / `when_not_to_use`>
-- **Deviations**: <what will differ from the archetype>
-- **Demo content to drop**: <seed data, demo enums, demo strings>
-
 ## Modules
 
 ### Create
@@ -128,11 +120,10 @@ After the last slice: inspector review (`dream-inspector`) over the whole featur
 4. Each screen must list all four states (Loading, Empty, Content, Error).
 5. Architecture decisions should be concrete — if storage is Room, say Room; if DataStore, say DataStore.
 6. Dependencies section is for new dependencies only; omit if none.
-7. Choose an archetype from `.opencode/archetypes/README.md`, or write `none` with the reason.
-8. Slice the feature (`standard` and `full` depth). Rules:
+7. Slice the feature (`standard` and `full` depth). Rules:
    - Slice vertically (a path the user can run on both platforms), never by layer. "All domain, then all data, then all UI" is not slicing.
    - Slice 1 is the foundation: the smallest end-to-end path. It creates all four modules, tests, SwiftUI views, bridge, and the Maestro flow, because the gate requires them from the first run. Give it the full data model shape so later slices extend it rather than reshape it.
    - Each later slice adds one cohesive increment (a field group, a screen, a behavior) and ends with something observable.
    - Aim for 3-6 slices. A feature that is really one increment gets one slice; do not pad.
    - Every slice has an acceptance line a person could check by hand.
-9. After writing, present to user and ask: **questions? edits? confirm? deny?**
+8. After writing, present to user and ask: **questions? edits? confirm? deny?**

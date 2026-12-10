@@ -49,7 +49,6 @@ The script cannot judge contract parity, UI quality, or runtime behavior. The it
 - [ ] Create `specs/<feature-name>/plan.md` using the plan template before any implementation.
 - [ ] Plan must define: feature goal, priority, modules to create/modify, screens with states, architecture decisions, dependencies, and slices.
 - [ ] Slice the feature vertically (each slice runnable on both platforms, never by layer). Slice 1 is the foundation: all four modules, tests, SwiftUI, bridge, and Maestro flow. Each slice has an observable acceptance line.
-- [ ] Choose an archetype from `.opencode/archetypes/README.md` (for example `local-crud`) and say why it fits, or state that none does. Read its `archetype.yaml` and `wiring.md` before designing modules.
 - [ ] Present the plan to the user and ask: **questions? edits? confirm? deny?**
 - [ ] On **Confirm**: create feature branch (`dream/feature/<name>`) and proceed.
 - [ ] On **Edit**: update plan and re-present; loop until confirmed or denied.

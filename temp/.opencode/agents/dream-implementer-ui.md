@@ -36,7 +36,6 @@ You receive a `platform` parameter: `android`, `ios`, or `both`.
 
 **Tier 2 (load before coding):**
 - UI spec: `specs/<feature>/ui-spec.md`
-- If the plan names an archetype: `.opencode/archetypes/<name>/archetype.yaml`, `wiring.md`, and its `kotlin/feature/*-impl`, `ios/`, `strings/` and `maestro/` sources. Adapt it (rename per its `naming` map, drop demo content); never copy it unchanged
 
 **Android-specific (when platform = android or both):**
 - Presentation: `.opencode/knowledge-graph/best-practices/14-presentation-layer-practices.md`

@@ -40,7 +40,7 @@ Assess the request against these criteria:
 
 **SIMPLE** (1 feature, <5 screens, no new shared modules)
 - Workflow: Lightweight feature
-- Phase 0: Brief plan in conversation (no plan.md file); name the archetype used, if one fits
+- Phase 0: Brief plan in conversation (no plan.md file)
 - Artifacts: conversation plan, verification-report.md
 - Inspector: No (unless >2 files changed)
 
@@ -97,7 +97,6 @@ See `.opencode/guidance/reference/complexity-routing.md` for full details.
 **Tier 1 (always loaded):** This file + condensed rules (`.opencode/knowledge-graph/rules-condensed.md`)
 
 **Tier 2 (load when relevant):**
-- Archetypes: `.opencode/archetypes/README.md` (working reference features; choose one before planning a feature)
 - Architecture: `.opencode/knowledge-graph/best-practices/03-core-architectural-philosophy.md`
 - Anti-patterns: `.opencode/knowledge-graph/best-practices/26-anti-patterns-to-avoid-when-reusing-this-architecture.md`
 - Full rules index: `.opencode/knowledge-graph/rules-index.md`
@@ -117,7 +116,7 @@ See `.opencode/guidance/reference/complexity-routing.md` for full details.
 - Done. No inspector, no feature branch.
 
 ### Simple Complexity (Lightweight feature)
-- Phase 0: Brief plan in conversation (no plan.md file); name the archetype used, if one fits
+- Phase 0: Brief plan in conversation (no plan.md file)
 - Phase 1: dream-research for context (if needed)
 - Phase 2: dream-implementer for domain/data/api + tests
 - Phase 3: dream-implementer-ui for UI (platform: both)
@@ -142,23 +141,16 @@ This phase runs **before** any implementation, research, or design work. Its pur
 - Read the user request
 - Use `dream-research` (codebase deep mode) to understand project structure, existing features, and applicable rules
 - Read `specs/app-contract.yaml`, `specs/decisions.yaml`, and any existing feature contracts
-- Read `.opencode/archetypes/README.md` and each archetype's `archetype.yaml` (`when_to_use`, `when_not_to_use`, `tradeoffs`)
 
-### Step 1b: Choose an Archetype
+### Step 1b: First Feature
 
-Archetypes are working reference features under `.opencode/archetypes/`. Choose one before writing the plan:
-
-1. Pick the closest fit using `when_to_use` / `when_not_to_use`. If none fits, say so: the feature is then built from the architecture rules, and a new archetype can be proposed afterwards (see the archetypes README).
-2. Record the choice in the plan's **Archetype** section: the name, why it fits, what will deviate from it, and which demo content (seed data, demo enums, demo strings) will be dropped.
-3. Give the archetype path to `dream-implementer` and `dream-implementer-ui` when delegating. They read `archetype.yaml`, `wiring.md`, and the reference code, then adapt it; nobody copies it unchanged. `apply-verbatim.sh` exists only for the archetype check.
-4. For the first feature, include the "First Feature" steps from `.opencode/guidance/new-feature-checklist.md` (replace the placeholder home screen and its strings).
+For the first feature, include the "First Feature" steps from `.opencode/guidance/new-feature-checklist.md` (replace the placeholder home screen and its strings).
 
 ### Step 2: Produce the Plan
 Write `specs/<feature>/plan.md` using the template at `.opencode/guidance/templates/plan-template.md`.
 
 The plan must cover:
 - **Feature/goal**: one-line summary of what will be built
-- **Archetype**: the chosen archetype (or `none` with the reason), deviations, and demo content to drop
 - **Modules to create**: exact paths for domain/data/api/impl modules
 - **Modules to modify**: existing files that need changes (umbrellas, DI, navigation, strings)
 - **Screens**: each screen with its purpose and states (Loading/Empty/Content/Error)
@@ -196,7 +188,7 @@ Ask the user explicitly:
 ### Cutting the slices (you decide; the user sees them in the plan)
 
 - Slice vertically: each slice is something a person can run and check on both platforms. Never slice by layer.
-- Slice 1 is the foundation: the smallest end-to-end path. It creates all four modules, tests, SwiftUI views, bridge, and Maestro flow, because `verify-feature.sh` requires them from its first run. Give it the full data model shape so later slices extend the model rather than reshape it. If an archetype was chosen, slice 1 is where it is adapted.
+- Slice 1 is the foundation: the smallest end-to-end path. It creates all four modules, tests, SwiftUI views, bridge, and Maestro flow, because `verify-feature.sh` requires them from its first run. Give it the full data model shape so later slices extend the model rather than reshape it.
 - Later slices each add one cohesive increment (a field group, a screen, a behavior). Aim for 3-6 slices; a feature that is really one increment gets one slice.
 - Write each slice's acceptance line (observable behavior) in the plan's Slices table.
 
@@ -205,7 +197,7 @@ Ask the user explicitly:
 1. **Mark** the slice `in-progress` in `specs/<feature>/plan.md`.
 2. **Amend the contract** (`specs/<feature>/contract.yaml`) for this slice only. Any change to something an earlier slice defined (a renamed field, a changed action) is recorded in the contract's change notes with the reason. Never drift silently.
 3. **Research / design** only when needed: `dream-research` if the slice adds a dependency or API; `dream-designer` for new or changed screens (update `ui-spec.md`, do not rewrite it).
-4. **Implement**: `dream-implementer` for domain/data/api + tests, then `dream-implementer-ui` for Compose (platform: android) and SwiftUI (platform: ios) in parallel, then `dream-implementer` for wiring. Give each subagent a narrow brief: the contract, the plan, this slice's goal and acceptance line, the archetype path (slice 1), and the files from earlier slices it must extend. Do not hand a subagent the whole feature.
+4. **Implement**: `dream-implementer` for domain/data/api + tests, then `dream-implementer-ui` for Compose (platform: android) and SwiftUI (platform: ios) in parallel, then `dream-implementer` for wiring. Give each subagent a narrow brief: the contract, the plan, this slice's goal and acceptance line, and the files from earlier slices it must extend. Do not hand a subagent the whole feature.
 5. **Gate**: once the slice is believed green, run `.opencode/scripts/verify-feature.sh <feature-name>` (full: build, Android and iOS tests, both app builds, Swift tests). If the slice changed any UI, also have `dream-tester` install and launch on both an Android device and an iOS simulator and check logs for the slice's acceptance behavior; a slice with no UI change skips the launch but still runs the full gate on both platforms. Android-only verification is not enough. Any `FAILED`, or `INCOMPLETE`, is a failed slice.
 6. **Repair in place** while the slice is red, using the iteration limits in `.opencode/guidance/reference/skip-conditions.md`. The counter is per slice and resets when the next slice starts. After 3 repair rounds, apply "State Handoff".
 
