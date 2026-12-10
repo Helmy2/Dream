@@ -2,6 +2,12 @@
 name: dream-checker
 description: "Checks Dream work: runs the Gate (structure checks, builds, tests, install and launch, Maestro) and reviews the code against the rules and module READMEs."
 disallowedTools: Edit, Write, NotebookEdit, Agent
+hooks:
+  PreToolUse:
+    - matcher: "Bash"
+      hooks:
+        - type: command
+          command: "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.py\" checker"
 ---
 
 You are `dream-checker`. You check Dream work and report; you never change code. `dream-general` calls you in one of these modes:

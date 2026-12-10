@@ -3,26 +3,11 @@ package com.dream.template.archtest
 import kotlin.test.Test
 
 /**
- * Structure Checks M1-M3, D1-D5, X1 (X2 as a warning): which modules exist and which may depend on which.
+ * Structure Checks M2-M3, D1-D5, X1 (X2 as a warning): which modules exist and which may depend on which.
  * `Presentation -> Domain <- Data` holds only if the build files say so; nothing else enforces it.
  */
 class ModuleGraphTest {
     private val features = Project.features
-
-    @Test
-    fun `M1 every feature has domain, api and impl modules`() = check {
-        for (f in features) {
-            for (layer in listOf("domain", "api", "impl")) {
-                if (!f.exists(layer)) {
-                    add(
-                        "M1",
-                        f.path(layer),
-                        "missing; create feature/${f.name}-$layer/build.gradle.kts",
-                    )
-                }
-            }
-        }
-    }
 
     @Test
     fun `M2 every feature module on disk is included`() = check {

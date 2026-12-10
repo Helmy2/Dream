@@ -3,11 +3,26 @@ package com.dream.template.archtest
 import kotlin.test.Test
 
 /**
- * Structure Checks T1, E1-E2, I1-I3: what a finished feature has beyond compiling code. These fail
+ * Structure Checks M1, T1, E1-E2, I1-I3: what a finished feature has beyond compiling code. These fail
  * legitimately mid-feature, so they run in the full `:archtest:test` only, not in `fastArchTest`.
  */
 class FeatureCompletenessTest {
     private val features = Project.features
+
+    @Test
+    fun `M1 every feature has domain, api and impl modules`() = check {
+        for (f in features) {
+            for (layer in listOf("domain", "api", "impl")) {
+                if (!f.exists(layer)) {
+                    add(
+                        "M1",
+                        f.path(layer),
+                        "missing; create feature/${f.name}-$layer/build.gradle.kts",
+                    )
+                }
+            }
+        }
+    }
 
     @Test
     fun `T1 domain, data and impl have tests`() = check {

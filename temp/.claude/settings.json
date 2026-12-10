@@ -22,7 +22,8 @@
       "Bash(git branch -D dream/*)",
       "Bash(git rm *)",
       "Bash(mkdir -p build/screens)",
-      "Edit(/build/screens/**)"
+      "Edit(/build/screens/**)",
+      "Bash(.claude/hooks/record-review.sh *)"
     ],
     "deny": [
       "Agent(dream-general)",
@@ -32,5 +33,19 @@
   },
   "env": {
     "CLAUDE_CODE_FORK_SUBAGENT": "0"
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/review-gate.py\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
   }
 }

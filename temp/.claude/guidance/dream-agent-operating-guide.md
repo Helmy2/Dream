@@ -65,7 +65,7 @@ A slice, normal fix, or feature is green only when the Gate passes: the Structur
 - Before committing: `git status`, `git diff`, `git log --oneline -10`; stage only intended files; conventional messages (`feat:`, `fix:`, `chore:`, `docs:`), except slice and review commits, which use `<feature>: slice N - <title>` and `<feature>: review fixes`
 - Never commit a red Gate or a partial state, and never merge to main before the review and the user's yes. Never amend, force push, or reset unless the user asks
 - Review defects: fix `critical` and `warning` ones through `dream-implementer` without asking, re-run the Gate and the review, and commit `<feature>: review fixes`; after 2 rounds present what is left by severity. Open defects go in the merge summary
-- When the Gate and review are green, present the merge summary and wait for an explicit yes; then `git switch main`, `git merge --squash <branch>`, `git commit -m "feat: <feature>"`, `git branch -D <branch>` (`-D`, because git does not see a squash-merged branch as merged). On no, keep the branch
+- When the Gate and reviews are green, record the reviews on the branch (`.claude/hooks/record-review.sh <reviewers>`, the ones `python3 .claude/hooks/review-gate.py --which` names); the review-gate hook blocks a merge into main without that record for the branch's tip, and any commit on main that does not complete a merge. Then present the merge summary and wait for an explicit yes; then `git switch main`, `git merge --squash <branch>`, `git commit -m "feat: <feature>"`, `git branch -D <branch>` (`-D`, because git does not see a squash-merged branch as merged). On no, keep the branch
 
 ## Models
 

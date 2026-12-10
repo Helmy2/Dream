@@ -19,7 +19,7 @@ The checks are tests in `archtest/`: run `./gradlew :archtest:test`. Each failur
 
 | ID | Check | Test |
 |---|---|---|
-| M1 | `feature/<f>-domain`, `-api`, `-impl` exist with `build.gradle.kts`; `-data` only if the feature persists or calls the network | `ModuleGraphTest` |
+| M1 | `feature/<f>-domain`, `-api`, `-impl` exist with `build.gradle.kts`; `-data` only if the feature persists or calls the network | `FeatureCompletenessTest` |
 | M2 | each of them is `include(":feature:<f>-<layer>")`d in `settings.gradle.kts` | `ModuleGraphTest` |
 | M3 | leaf module names are unique across `settings.gradle.kts` | `ModuleGraphTest` |
 | R1 | every included module (and `iosApp`) has `README.md` with `## Contents` and `## Uses` | `ReadmeTest` |
