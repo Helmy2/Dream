@@ -37,16 +37,16 @@ Details: "Feature Flow" in `.opencode/agents/dream-general.md` and `.opencode/co
 - `Presentation -> Domain <- Data`; domain is pure Kotlin
 - Centralized navigation; routing stays out of feature UI where practical; shared MVI primitives stay small
 - User-visible strings in `shared/core-strings` and `iosApp/src/Localizable.xcstrings`
-- iOS is native SwiftUI only (`iosApp/`); Compose is Android-only. Load the iOS best-practice files (35-39) before editing iOS code
+- iOS is native SwiftUI only (`iosApp/`); Compose is Android-only. Load the iOS best-practice files (26-29, 31) before editing iOS code
 - Android devices through Android CLI and `adb`; iOS through `xcodebuild` and `xcrun simctl`
 - Do not collapse the modular template; replace the placeholder home when the first real feature lands (`new-feature-checklist.md`, First Feature)
 - Never report success until the Gate is green or a blocker is stated precisely
 
-The architecture rules, each with an ID, are in `.opencode/knowledge-graph/rules-condensed.md`.
+The architecture rules, each with an ID, are in `.opencode/best-practices/README.md`.
 
 ## Context Loading
 
-Every agent loads its own file and `.opencode/knowledge-graph/rules-condensed.md`. Then only the best-practice files for the layers it touches (`.opencode/knowledge-graph/rules-index.md` maps topics to files). `dream-general` reads shared files once and passes the relevant content (plan, slice, READMEs, failures) in each subagent's brief, not the whole conversation. Each repair round is a fresh subagent call; its state travels in the brief.
+Every agent loads its own file and `.opencode/best-practices/README.md` (every rule in one line, plus the file list). Then only the best-practice files for the layers it touches. `dream-general` reads shared files once and passes the relevant content (plan, slice, READMEs, failures) in each subagent's brief, not the whole conversation. Each repair round is a fresh subagent call; its state travels in the brief.
 
 ## Module READMEs
 
@@ -60,7 +60,12 @@ A slice, fix, or feature is green only when the Gate passes: the Structure Check
 
 ## Git
 
-See `.opencode/knowledge-graph/rules-condensed.md` ([git-*], [cmt-*]). Work on a `dream/feature/*`, `dream/fix/*` or `dream/repair/*` branch (small fixes may commit on the current branch), commit green slices only, never commit to main, never amend, force push or reset unless the user asks, and squash-merge only after the user confirms the summary in the chat.
+- Branch after the plan is confirmed, before any code: `dream/feature/<name>`, `dream/fix/<desc>`, `dream/repair/<desc>`. Small fixes may commit on the current branch
+- Never commit to main. Commit each green slice on the branch (`<feature>: slice N - <title>`) without asking; those commits are the checkpoints, and a failed later slice can roll back to the last one
+- Before committing: `git status`, `git diff`, `git log --oneline -10`; stage only intended files; conventional messages (`feat:`, `fix:`, `chore:`, `docs:`)
+- Never commit a red Gate, an unapproved review, or a state the user has not approved. Never amend, force push, or reset unless the user asks
+- Review defects: present them by severity, fix them through `dream-implementer` if the user agrees, re-run the review; after 2 rounds escalate. Open defects the user declines go in the merge summary
+- When the Gate and review are green, present the merge summary and wait for an explicit yes; then squash-merge to main and delete the branch. On no, keep the branch
 
 ## Models
 

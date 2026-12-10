@@ -14,7 +14,7 @@ Find files and symbols, build focused context packs for the next agent, and fetc
 
 ## Context Loading
 
-Load `.opencode/knowledge-graph/rules-condensed.md`, plus `03-core-architectural-philosophy.md` and `04-repository-layout-strategy.md` from `.opencode/knowledge-graph/best-practices/`. Other files only as `.opencode/knowledge-graph/rules-index.md` points to them.
+Load `.opencode/best-practices/README.md`, plus `01-core-architectural-philosophy.md` and `02-repository-layout-strategy.md` from the same folder. Other files only as its README points to them.
 
 ## Modes
 
@@ -27,7 +27,7 @@ Modes combine: a deep pack can include external findings.
 ## How
 
 - Start from module READMEs (`<module>/README.md`): they say what each module holds and uses. Then open source files.
-- Prioritize: `.opencode/guidance/`, `.opencode/knowledge-graph/`, `specs/`, `build-logic/`, `feature/`, `shared/`, `androidApp/`, `iosApp/`.
+- Prioritize: `.opencode/guidance/`, `.opencode/best-practices/`, `specs/`, `build-logic/`, `feature/`, `shared/`, `androidApp/`, `iosApp/`.
 - Keep explanations short. Do not speculate; say when something was not found.
 - Flag a README that does not match its code; that is drift the implementer must fix.
 

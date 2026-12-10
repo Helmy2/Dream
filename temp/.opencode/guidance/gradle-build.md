@@ -56,8 +56,8 @@ feature/<name>-domain|-data|-api|-impl
 |--------|---------|--------------|
 | `dream.kmp.library` | Shared logic on Android **and** iOS: `core-*`, `umbrella-core`, `<feature>-domain/-data/-api` | `dream.kmp.android` + `iosArm64()`, `iosSimulatorArm64()` |
 | `dream.kmp.android` | Base; apply directly only for Android-only non-Compose KMP modules | KMP + `com.android.kotlin.multiplatform.library` (SDK 37/28 from the catalog, JVM 17, host tests), serialization, `-Xexpect-actual-classes`, coroutines-android, Mokkery (tests only), kotlin-test + coroutines-test |
-| `dream.compose` | Android-only Compose UI modules: `designsystem`, `navigation`, `core-strings`, `umbrella-ui` | `dream.kmp.android` + Compose compiler + Compose Multiplatform plugin, lifecycle-runtime-compose, icons, tooling |
-| `dream.feature.impl` | `<feature>-impl` | `dream.compose` + Turbine for tests |
+| `dream.compose` | Android-only Compose UI modules: `designsystem`, `navigation`, `core-strings`, `umbrella-ui` | `dream.kmp.android` + Compose compiler + Compose Multiplatform plugin, icons, tooling |
+| `dream.feature.impl` | `<feature>-impl` | `dream.compose` + Koin Compose ViewModel and Navigation 3, Turbine for tests |
 | `dream.android.app` | `androidApp` only | `com.android.application`, Compose, SDK levels, JVM 17 |
 
 Change shared build settings in `build-logic`, not in individual modules.

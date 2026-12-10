@@ -9,7 +9,7 @@ Treat `$ARGUMENTS` as the feature request.
 
 Read:
 - `.opencode/guidance/new-feature-checklist.md`
-- relevant `.opencode/knowledge-graph/best-practices/*.md`
+- relevant `.opencode/best-practices/*.md`
 - `specs/decisions.yaml`
 - the `README.md` of every module the feature will touch
 

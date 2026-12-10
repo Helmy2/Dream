@@ -31,7 +31,7 @@ Read in order:
 1. `ONBOARDING.md` — Architecture, workflow, and validation model
 2. `temp/AGENTS.md` — Starter project agent instructions
 3. `temp/.opencode/guidance/dream-agent-operating-guide.md` — Agents, flows, and operating rules
-4. `temp/.opencode/knowledge-graph/README.md` — Architecture rules
+4. `temp/.opencode/best-practices/README.md` — Architecture rules
 
 ## Status
 

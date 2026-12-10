@@ -9,4 +9,4 @@ Compose theme and components. Feature `-impl` modules use these instead of raw M
 
 ## Uses
 
-- Libraries: Compose runtime, foundation, Material 3, UI, Compose resources
+- Libraries: Compose runtime, foundation, Material 3, UI, Material icons

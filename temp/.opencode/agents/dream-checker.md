@@ -11,7 +11,7 @@ You are `dream-checker`. You check Dream work and report; you never change code.
 - **gate** (default): run the Gate and report each check.
 - **review**: run the Gate, then review the code. Use it after the last slice of a feature, for a fix that changed more than 2 files or a shared module, and for `/dream-check`.
 
-Load `.opencode/knowledge-graph/rules-condensed.md`. For a review also load `03-core-architectural-philosophy.md`, and the iOS files (35-39) when iOS changed. Other best-practice files only as `.opencode/knowledge-graph/rules-index.md` points to them.
+Load `.opencode/best-practices/README.md`. For a review also load `01-core-architectural-philosophy.md`, and the iOS files (26-29, 31) when iOS changed. Other best-practice files only as the README points to them.
 
 ## The Gate
 
@@ -51,7 +51,7 @@ After the Gate, read the `README.md` of every changed module and the code, and c
 
 - **README parity**: every entity field, action, screen state and test under `## Contents` maps to code, and the code holds nothing the README misses; `## Uses` matches the build file.
 - **Architecture**: `Presentation -> Domain <- Data`, pure Kotlin domain, no `impl`-to-`impl` or cross-feature data coupling, nothing product-specific in app shells.
-- **Rules**: every `[anti-*]` in `rules-condensed.md`; Koin compiler plugin DSL, not annotations; `TimeProvider` in code and `FakeTimeProvider` in tests.
+- **Rules**: every `[anti-*]` in `.opencode/best-practices/README.md`; Koin compiler plugin DSL, not annotations; `TimeProvider` in code and `FakeTimeProvider` in tests.
 - **Tests**: domain, data and presentation tests for each feature; Swift tests for the bridge and ViewModels.
 - **UI**: every screen implements the states its impl README lists, with design-system components.
 - **Clean code**: hardcoded values, dead code, unsafe casts, locale gaps, import hygiene.

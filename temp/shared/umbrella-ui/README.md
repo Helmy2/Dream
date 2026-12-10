@@ -15,4 +15,4 @@ Compose composition root: starts Koin with every module and hosts `DreamApp`. Ea
 - `:shared:core-strings`
 - `:shared:designsystem` (exported)
 - `:shared:navigation` (exported)
-- Libraries: Compose, Material 3, Koin core / Compose / Navigation 3 / ViewModel
+- Libraries: Compose, Material 3, Koin core and Navigation 3

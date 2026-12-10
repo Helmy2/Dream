@@ -7,9 +7,8 @@ This folder is a self-contained Dream Kotlin Multiplatform starter project. It i
 When working in this generated project, read in this order:
 
 1. [.opencode/guidance/dream-agent-operating-guide.md](.opencode/guidance/dream-agent-operating-guide.md)
-2. [.opencode/knowledge-graph/README.md](.opencode/knowledge-graph/README.md)
-3. Relevant topic files in [.opencode/knowledge-graph/best-practices/](.opencode/knowledge-graph/best-practices/README.md)
-4. Existing `specs/` metadata when it exists
+2. Relevant topic files in [.opencode/best-practices/](.opencode/best-practices/README.md)
+3. Existing `specs/` metadata when it exists
 
 ## Packaged Agent Layer
 
@@ -17,7 +16,7 @@ When working in this generated project, read in this order:
 - [.opencode/agents/](.opencode/agents): Dream agent definitions (dream-general, dream-research, dream-implementer, dream-checker)
 - [.opencode/commands/](.opencode/commands): Dream slash-command workflows
 - [.opencode/guidance/](.opencode/guidance): operating guide, checklist, Gradle build reference, and templates
-- [.opencode/knowledge-graph/](.opencode/knowledge-graph): architecture rules
+- [.opencode/best-practices/](.opencode/best-practices/README.md): architecture rules
 - [maestro/](maestro): Android and iOS smoke-flow scaffolding for generated feature validation
 - [.opencode/guidance/gradle-build.md](.opencode/guidance/gradle-build.md): Gradle commands, project layout, convention plugins, Swift export, and iOS/Android rules
 - [build-logic/](build-logic): Gradle convention plugins (`dream.kmp.library`, `dream.kmp.android`, `dream.compose`, `dream.feature.impl`, `dream.android.app`)

@@ -12,4 +12,4 @@ Aggregates the non-UI shared and feature modules, provides the core Koin module,
 
 - `:shared:core-data` (exported)
 - `:shared:core-domain` (exported)
-- Libraries: Koin core, kotlinx-coroutines
+- Libraries: Koin core

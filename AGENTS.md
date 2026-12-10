@@ -9,8 +9,7 @@ When working on Dream itself, read in this order:
 1. [ONBOARDING.md](ONBOARDING.md)
 2. [temp/AGENTS.md](temp/AGENTS.md)
 3. [temp/.opencode/guidance/dream-agent-operating-guide.md](temp/.opencode/guidance/dream-agent-operating-guide.md)
-4. [temp/.opencode/knowledge-graph/README.md](temp/.opencode/knowledge-graph/README.md)
-5. Relevant topic files in [temp/.opencode/knowledge-graph/best-practices/](temp/.opencode/knowledge-graph/best-practices/README.md)
+4. Relevant topic files in [temp/.opencode/best-practices/](temp/.opencode/best-practices/README.md)
 
 Prefer linking to those documents in discussions and change summaries instead of restating them.
 
@@ -30,7 +29,7 @@ Prefer linking to those documents in discussions and change summaries instead of
   - `dream-check` — Check a Dream project (Gate, Maestro flows, and review) and repair what fails; `review` or `e2e` for one part only
 - [temp/.opencode/guidance/](temp/.opencode/guidance): the operating guide (agents, flows, rules), the new-feature checklist with the Structure Checks, and the Gradle build reference
 - [temp/.opencode/guidance/templates/](temp/.opencode/guidance/templates): module README and Maestro smoke checklist templates
-- [temp/.opencode/knowledge-graph/README.md](temp/.opencode/knowledge-graph/README.md): architecture rules: condensed rules, topic index, and best-practice files
+- [temp/.opencode/best-practices/](temp/.opencode/best-practices/README.md): architecture rules; the README holds every rule in one line and the file list
 - [temp/build-logic/](temp/build-logic): Gradle convention plugins (`dream.kmp.library`, `dream.kmp.android`, `dream.compose`, `dream.feature.impl`, `dream.android.app`)
 - [temp/gradle/libs.versions.toml](temp/gradle/libs.versions.toml): version catalog (library, plugin and SDK versions)
 
@@ -83,7 +82,7 @@ Use the lighter template commands for focused iteration, but do not report final
 ## When Updating Dream
 
 - If you change generation workflow or success criteria, update [temp/.opencode/guidance/dream-agent-operating-guide.md](temp/.opencode/guidance/dream-agent-operating-guide.md) the agents under [temp/.opencode/agents/](temp/.opencode/agents/), and the commands under [temp/.opencode/commands/](temp/.opencode/commands/).
-- If you change reusable architecture rules, update the corresponding files in [temp/.opencode/knowledge-graph/best-practices/](temp/.opencode/knowledge-graph/best-practices/README.md) and their lines in `rules-condensed.md`.
+- If you change reusable architecture rules, update the corresponding files in [temp/.opencode/best-practices/](temp/.opencode/best-practices/README.md) and their lines in its `README.md`.
 - If you change starter structure or validation commands, update [temp/AGENTS.md](temp/AGENTS.md).
 - Dream ships no check scripts: verification is the agent-run Gate. If you change a check, update the Structure Checks in [temp/.opencode/guidance/new-feature-checklist.md](temp/.opencode/guidance/new-feature-checklist.md).
 

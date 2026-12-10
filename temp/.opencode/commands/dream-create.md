@@ -10,7 +10,7 @@ Treat `$ARGUMENTS` as the product request. Do not ask the user for spec files; d
 Read:
 - `.opencode/guidance/new-feature-checklist.md` (including "First Feature")
 - `AGENTS.md`
-- relevant `.opencode/knowledge-graph/best-practices/*.md`
+- relevant `.opencode/best-practices/*.md`
 
 Then:
 

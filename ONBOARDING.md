@@ -30,7 +30,7 @@ flowchart TD
 - `ONBOARDING.md`: this entry-level guide.
 - `temp/`: canonical Kotlin Multiplatform starter project.
 - `temp/.opencode/`: packaged OpenCode config, agents (4: dream-general, dream-research, dream-implementer, dream-checker), commands, and guidance.
-- `temp/.opencode/knowledge-graph/`: reusable architecture rules.
+- `temp/.opencode/best-practices/`: reusable architecture rules.
 - `temp/specs/`: `decisions.yaml` only. Dream writes no plan, spec, or report files.
 - `temp/maestro/`: Android and iOS smoke-flow scaffolding.
 - `temp/build-logic/`: Gradle convention plugins (`dream.kmp.library`, `dream.kmp.android`, `dream.compose`, `dream.feature.impl`, `dream.android.app`).
@@ -45,7 +45,7 @@ flowchart LR
     Temp --> Shared[shared/*]
     Temp --> Features[feature/*]
     Temp --> Agents[.opencode agents and commands]
-    Temp --> Graph[.opencode/knowledge-graph rules]
+    Temp --> Rules[.opencode/best-practices rules]
     Temp --> Smoke[maestro smoke flows]
 ```
 
@@ -324,7 +324,7 @@ When changing Dream rather than a generated app:
 
 - update `temp/.opencode/guidance/dream-agent-operating-guide.md` if workflow, priorities, or success criteria change
 - update the agents and commands under `temp/.opencode/` when the flow changes, and the Structure Checks in `new-feature-checklist.md` when a check changes
-- update `temp/.opencode/knowledge-graph/best-practices/` when architecture rules change
+- update `temp/.opencode/best-practices/` when architecture rules change
 - update `temp/AGENTS.md` when starter structure or validation commands change
 - keep root docs compact and link to detailed guidance rather than duplicating every rule
 

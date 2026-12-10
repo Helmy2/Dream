@@ -30,7 +30,6 @@ kotlin {
             api(projects.shared.coreData)
             api(projects.shared.coreDomain)
             implementation(libs.koin.core)
-            implementation(libs.kotlinx.coroutines.core)
         }
     }
 }

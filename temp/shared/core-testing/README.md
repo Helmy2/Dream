@@ -11,4 +11,4 @@ Test helpers shared by feature test source sets.
 
 - `:shared:core-domain` — `TimeProvider`
 - `:shared:core-data`
-- Libraries: kotlinx-coroutines and coroutines-test, kotlinx-datetime
+- Libraries: kotlinx-datetime

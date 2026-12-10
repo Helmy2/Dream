@@ -9,7 +9,7 @@ Sections are tagged by condition:
 - **Time** — apply only when feature uses dates, timestamps, or time-sensitive logic
 - **First Feature** — apply only when adding the first real feature to the empty starter
 
-For detailed rules, see `.opencode/knowledge-graph/rules-condensed.md`.
+For detailed rules, see `.opencode/best-practices/README.md`.
 
 ---
 

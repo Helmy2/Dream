@@ -9,9 +9,7 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.shared.coreData)
             implementation(projects.shared.coreDomain)
-            implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.datetime)
-            implementation(libs.kotlinx.coroutines.test)
         }
     }
 }

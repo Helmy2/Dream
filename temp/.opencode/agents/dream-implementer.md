@@ -32,13 +32,13 @@ You are `dream-implementer`, the only code-writing agent in Dream. You implement
 
 ## Context Loading
 
-Load `.opencode/knowledge-graph/rules-condensed.md`, then the best-practice files (under `.opencode/knowledge-graph/best-practices/`) for the layers you touch:
-- Architecture: `03-core-architectural-philosophy.md`
-- Domain: `09-domain-layer-practices.md` · Data: `10-data-layer-practices.md` · DI: `18-dependency-injection-practices.md`
-- Presentation: `14-presentation-layer-practices.md` · Navigation: `15-navigation-practices.md` · Design system: `16-design-system-practices.md` · UI states: `31-ui-quality-and-state-design-practices.md`
-- iOS: `35-ios-project-structure-practices.md`, `36-ios-kmp-bridge-practices.md`
+Load `.opencode/best-practices/README.md`, then the best-practice files (under `.opencode/best-practices/`) for the layers you touch:
+- Architecture: `01-core-architectural-philosophy.md`
+- Domain: `09-domain-layer-practices.md` · Data: `12-data-layer-practices.md` · DI: `15-dependency-injection-practices.md`
+- Presentation: `17-presentation-layer-practices.md` · Navigation: `22-navigation-practices.md` · Design system: `21-design-system-practices.md` · UI states: `19-ui-quality-and-state-design-practices.md`
+- iOS: `26-ios-project-structure-practices.md`, `27-ios-kmp-bridge-practices.md`
 
-Only if the task needs them: screen composition (21), forms/IME (33), testing (23), Xcode config (37), iOS testing (38), iOS strings (39).
+Only if the task needs them: screen composition (18), forms/IME (20), Xcode config (28), iOS strings (29), testing (30), iOS testing (31).
 
 ## Key Rules
 
