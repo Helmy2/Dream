@@ -75,7 +75,7 @@ Reusable principle:
 - when a Form section header and a TextField placeholder share overlapping text (e.g., header "AMOUNT" and placeholder "0.00"), the system-uppercased header takes matching priority
 - use a semantically distinct placeholder value (e.g., `"0.00"` instead of `"Amount"`) so that `text:` selectors match the field directly
 - avoid relying on placeholder text that matches or partially overlaps with any section header or label in the same form
-- when in doubt, use `mobile_list_elements_on_screen` (mobile-mcp) to inspect the actual label hierarchy rather than guessing which element Maestro will match
+- when in doubt, run `maestro hierarchy` to inspect the actual label hierarchy rather than guessing which element Maestro will match
 
 ### 34.6 iOS Picker navigation limitation
 

@@ -46,7 +46,7 @@ Then:
 Use the following techniques based on the bug type:
 
 **For crashes:**
-- check available crash reports via `mobile-mcp mobile_list_crashes` + `mobile_get_crash`
+- check iOS simulator crash reports in `~/Library/Logs/DiagnosticReports/` (`.ips` files named after the app)
 - check Android `adb logcat` for FATAL EXCEPTION or stack traces
 - check iOS `xcrun simctl spawn booted log stream --level error` for crash logs
 - ask the user for reproduction steps if none provided

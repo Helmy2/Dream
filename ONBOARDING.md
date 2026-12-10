@@ -37,8 +37,6 @@ flowchart TD
 - `temp/gradle/libs.versions.toml`: version catalog for libraries, plugins and SDK levels.
 - `temp/.opencode/scripts/dream-preflight.sh`: local readiness check for git, JDK 17+, Android SDK, and tooling.
 - `temp/.opencode/scripts/verify-feature.sh`: final gate for a feature. Checks module structure, layer rules, Koin ids, wiring, tests, strings, iOS files and Maestro flows, then runs the build and test ladder (`--quick` skips the ladder). `test-verify-feature.sh` is its self-test; it builds an inline `demo` fixture feature and checks the gate catches seeded violations.
-- `temp/.opencode/scripts/start-codebase-memory-mcp.sh`: launches codebase-memory-mcp binary for code intelligence via persistent knowledge graph.
-- `temp/.cbmignore`: excludes files from codebase-memory-mcp indexing (build artifacts, generated files, Dream metadata).
 
 ```mermaid
 flowchart LR
@@ -287,8 +285,8 @@ flowchart TD
     AndroidBuild --> AndroidRuntime[Android CLI install/launch/log inspection]
     AndroidRuntime --> IOSBuild[xcodebuild test -scheme iosApp]
     IOSBuild --> IOSRuntime[xcrun simctl install/launch/log inspection]
-    IOSRuntime --> MCP[mobile-mcp element tree + screenshot on failure]
-    MCP --> Report[verification-report.md]
+    IOSRuntime --> Inspect[maestro hierarchy element tree + screenshot on failure]
+    Inspect --> Report[verification-report.md]
 ```
 
 Run from `temp/` or from a generated copy:
@@ -338,16 +336,6 @@ Dream orchestrates feature work in phases through `dream-general`. When adding o
 11. Only commit when verification and review are clean and staging is safe.
 
 Use `temp/.opencode/guidance/new-feature-checklist.md` as the operational checklist.
-
-## MCP Tools
-
-Dream agents have access to two MCP servers for enhanced capabilities:
-
-**mobile-mcp** provides device interaction for verification and UI inspection. Used by `dream-tester` and `dream-inspector` for screenshots, element trees, and crash logs.
-
-**codebase-memory-mcp** provides code intelligence via a persistent knowledge graph. Used by `dream-discovery`, `dream-research`, `dream-implementer`, `dream-implementer-ui`, `dream-inspector`, and `dream-tester` for symbol search, call tracing, impact analysis, and architecture overview.
-
-Agents should prefer MCP queries over grep/read for codebase exploration. See `temp/.opencode/guidance/reference/codebase-memory-mcp-tools.md` for the full tool reference.
 
 ## Placeholder And The First Feature
 

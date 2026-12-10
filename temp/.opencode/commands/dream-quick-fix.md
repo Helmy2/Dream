@@ -1,10 +1,13 @@
 ---
 description: Quick fix workflow for trivial changes — skips Phase 0 ceremony, goes straight to diagnosis → fix → verify.
+agent: dream-general
 ---
 
 # /dream-quick-fix
 
 Quick fix workflow for trivial changes (1-3 files, <50 lines, no new modules).
+
+Treat `$ARGUMENTS` as the issue description.
 
 ## When to Use
 

@@ -35,9 +35,9 @@ Then:
 
 ### Phase 1: Capture (visual state before fix)
 
-- if a device/simulator is available, use mobile-mcp tools to capture current visual state:
-  - `mobile_take_screenshot` or `mobile_save_screenshot` — save to `specs/ui-fix/before-screenshot.png`
-  - `mobile_list_elements_on_screen` — capture element tree for structural comparison
+- if a device/simulator is available, capture current visual state (see "UI Inspection" in `.opencode/guidance/reference/verification-commands.md`):
+  - screenshot — save to `specs/ui-fix/before-screenshot.png`
+  - `maestro hierarchy` — capture element tree for structural comparison
 - if no device is available, ask the user to provide a screenshot and description
 - record the device, screen, and timestamp of capture
 
@@ -71,8 +71,8 @@ Then:
 
 - re-launch the app on the same device/simulator
 - capture new screenshot and element tree:
-  `mobile_take_screenshot` — save to `specs/ui-fix/after-screenshot.png`
-  `mobile_list_elements_on_screen` for structural comparison
+  screenshot — save to `specs/ui-fix/after-screenshot.png`
+  `maestro hierarchy` for structural comparison
 - present **before** and **after** evidence to the user
 - ask: **does this fix the visual issue?**
   - **Yes** → mark as fixed, proceed to write report

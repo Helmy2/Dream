@@ -785,10 +785,10 @@
       '<div class="table-wrap"><table class="deck-table">' +
         '<tr><th>Command</th><th>What it\'s for</th></tr>' +
         '<tr><td class="mono">/dream-quick-fix</td><td>Skips Phase 0, contract, and spec entirely for trivial 1–3 file fixes. Commits straight to the current branch.</td></tr>' +
-        '<tr><td class="mono">/dream-bug-fix</td><td>Root-causes crashes using real device data — mobile-mcp crash logs, adb logcat, xcrun simctl log stream — routed to a layer by error pattern.</td></tr>' +
+        '<tr><td class="mono">/dream-bug-fix</td><td>Root-causes crashes using real device data — adb logcat, xcrun simctl log stream, simulator crash reports — routed to a layer by error pattern.</td></tr>' +
         '<tr><td class="mono">/dream-ui-fix</td><td>Before/after screenshot diff, scoped strictly to the presentation layer — never touches domain or data.</td></tr>' +
         '<tr><td class="mono">/dream-resume</td><td>Recovers an interrupted session from a git checkpoint: continue, roll back, restart, or abort.</td></tr>' +
-        '<tr><td class="mono">/dream-info</td><td>Read-only dashboard — agents, commands, MCP servers, and which retrospectives are still unapplied.</td></tr>' +
+        '<tr><td class="mono">/dream-info</td><td>Read-only dashboard — agents, commands, scripts, and which retrospectives are still unapplied.</td></tr>' +
         '<tr><td class="mono">/dream-init</td><td>One-time bootstrap: checks git, JDK 17+, Android SDK and tooling, picks a model preset.</td></tr>' +
       '</table></div>' +
     '</div>'
@@ -834,12 +834,12 @@
 
   slides.push({ section: 'E', html:
     '<div class="slide-body">' +
-      '<h2>Two knowledge systems, one job: stop guessing</h2>' +
+      '<h2>Rules plus the real code: stop guessing</h2>' +
       '<figure class="diagram">' +
-        '<svg viewBox="0 0 760 300" role="img" aria-label="A prescriptive rules graph and a descriptive code-intelligence graph both feed guardrails into the agent before it writes code.">' +
+        '<svg viewBox="0 0 760 300" role="img" aria-label="A prescriptive rules graph and the existing codebase both feed guardrails into the agent before it writes code.">' +
           '<defs><marker id="a5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><polygon points="0,0 10,5 0,10" fill="var(--ink-dim)"/></marker></defs>' +
           '<rect x="40" y="30" width="260" height="70" rx="10" class="dg-node"/><text x="170" y="60" class="dg-text" text-anchor="middle">Prescriptive graph</text><text x="170" y="80" class="dg-text-dim" text-anchor="middle" font-size="10">architecture rules, anti-patterns</text>' +
-          '<rect x="460" y="30" width="260" height="70" rx="10" class="dg-node"/><text x="590" y="60" class="dg-text" text-anchor="middle">Descriptive graph</text><text x="590" y="80" class="dg-text-dim" text-anchor="middle" font-size="10">codebase-memory-mcp</text>' +
+          '<rect x="460" y="30" width="260" height="70" rx="10" class="dg-node"/><text x="590" y="60" class="dg-text" text-anchor="middle">The codebase</text><text x="590" y="80" class="dg-text-dim" text-anchor="middle" font-size="10">existing patterns, callers</text>' +
           '<rect x="270" y="205" width="220" height="66" rx="10" class="dg-node-accent"/><text x="380" y="234" class="dg-text-accent" text-anchor="middle">agent, about to</text><text x="380" y="250" class="dg-text-accent" text-anchor="middle">write code</text>' +
           '<path d="M 200 100 C 220 150, 300 175, 340 205" class="dg-arrow" marker-end="url(#a5)" fill="none"/>' +
           '<text x="230" y="165" class="dg-text-dim" text-anchor="middle" font-size="10">guardrails</text>' +
@@ -847,7 +847,6 @@
           '<text x="560" y="165" class="dg-text-dim" text-anchor="middle" font-size="10">ground truth</text>' +
         '</svg>' +
       '</figure>' +
-      '<div class="quote-block" style="margin-top: 1em;"><p>"The prescriptive graph enforces rules, while codebase-memory-mcp provides code-level understanding."</p><span class="cite">— temp/.opencode/knowledge-graph/README.md</span></div>' +
     '</div>'
   });
 
@@ -862,22 +861,12 @@
 
   slides.push({ section: 'E', html:
     '<div class="slide-body">' +
-      '<h2>Descriptive: what the code actually does</h2>' +
-      '<p class="lede">A persistent knowledge graph of the real codebase — functions, classes, call chains, dependencies — queried instead of grepped.</p>' +
-      '<div class="pill-row" style="margin: 1em 0 1.4em 0;"><span class="pill">search_graph</span><span class="pill">trace_path</span><span class="pill">get_code_snippet</span><span class="pill">detect_changes</span><span class="pill">query_graph</span><span class="pill">get_architecture</span></div>' +
-      '<div class="quote-block"><p>"Agents should prefer MCP queries over grep/read for codebase exploration. Fall back to grep/glob only for string literals, non-code files, or when MCP returns insufficient results."</p><span class="cite">— AGENTS.md</span></div>' +
-      '<p class="lede" style="margin-top: 1.2em;"><b>99% token reduction</b> vs. grep/read exploration — token-optimization-guidelines.md</p>' +
-    '</div>'
-  });
-
-  slides.push({ section: 'E', html:
-    '<div class="slide-body">' +
       '<h2>The habit every implementer follows before touching code</h2>' +
       '<ul class="checklist">' +
-        '<li><span><b>1. trace_path</b> — <span class="dim">who calls this, what does it call</span></span></li>' +
-        '<li><span><b>2. search_graph</b> — <span class="dim">find the pattern already in use, don\'t invent a new one</span></span></li>' +
-        '<li><span><b>3. detect_changes</b> — <span class="dim">check the blast radius before editing</span></span></li>' +
-        '<li><span><b>4. get_code_snippet</b> — <span class="dim">the exact source, not a remembered guess</span></span></li>' +
+        '<li><span><b>1. Find the callers</b> — <span class="dim">who calls this, what does it call</span></span></li>' +
+        '<li><span><b>2. Search for the pattern</b> — <span class="dim">find the pattern already in use, don\'t invent a new one</span></span></li>' +
+        '<li><span><b>3. Check the blast radius</b> — <span class="dim">every module the edit touches, before editing</span></span></li>' +
+        '<li><span><b>4. Read the source</b> — <span class="dim">the exact source, not a remembered guess</span></span></li>' +
       '</ul>' +
       '<p class="lede" style="margin-top: 1.4em;">The guardrail runs before the first line is written — not as a review comment after.</p>' +
     '</div>'
@@ -1038,7 +1027,7 @@
       '<figure class="diagram">' +
         '<svg viewBox="0 0 1070 300" role="img" aria-label="The full Dream lifecycle: plan gate, research, design, implement guided by the knowledge graph, verify with Maestro, review gate, ship, with a repair loop." >' +
           '<defs><marker id="a7" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><polygon points="0,0 10,5 0,10" fill="var(--ink-dim)"/></marker></defs>' +
-          '<rect x="225" y="20" width="260" height="40" rx="8" class="dg-node"/><text x="355" y="45" class="dg-text-dim" text-anchor="middle" font-size="9.5">knowledge graph + codebase-memory-mcp</text>' +
+          '<rect x="225" y="20" width="260" height="40" rx="8" class="dg-node"/><text x="355" y="45" class="dg-text-dim" text-anchor="middle" font-size="10.5">knowledge graph</text>' +
           '<rect x="560" y="20" width="170" height="40" rx="8" class="dg-node"/><text x="645" y="45" class="dg-text-dim" text-anchor="middle" font-size="10.5">Maestro (device)</text>' +
           (function(){
             var nodes = [

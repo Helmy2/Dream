@@ -14,7 +14,7 @@ When working in this generated project, read in this order:
 
 ## Packaged Agent Layer
 
-- [.opencode/opencode.json](.opencode/opencode.json): OpenCode instruction injection and MCP configuration
+- [.opencode/opencode.json](.opencode/opencode.json): OpenCode instruction injection configuration
 - [.opencode/agents/](.opencode/agents): Dream agent definitions (dream-general, dream-research, dream-designer, dream-implementer, dream-implementer-ui, dream-tester, dream-inspector)
 - [.opencode/commands/](.opencode/commands): Dream slash-command workflows
 - [.opencode/guidance/](.opencode/guidance): operating guide and prompt scaffolds

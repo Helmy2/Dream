@@ -74,11 +74,19 @@ xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'pl
 
 Simulator names vary per machine; list them with `xcrun simctl list devices available` and adjust `name=` (or use the UDID).
 
-## UI Inspection (via mobile-mcp)
+## UI Inspection
 
-```
-mobile_take_screenshot — capture current screen
-mobile_list_elements_on_screen — inspect element tree
+```bash
+# Screenshot
+adb exec-out screencap -p > screen.png               # Android
+xcrun simctl io booted screenshot screen.png         # iOS simulator
+
+# Element tree with accessibility labels and ids (both platforms)
+maestro hierarchy                                    # add --device <id> when several are running
+
+# Crash logs
+adb logcat -b crash -d                               # Android
+ls -t ~/Library/Logs/DiagnosticReports/*.ips          # iOS simulator (newest first)
 ```
 
 ## Git Operations (after verification)

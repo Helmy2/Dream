@@ -222,7 +222,7 @@ Do not pad. If the feature is genuinely one increment, the plan has one slice an
 ## Screen Viewing
 
 When the user asks to "see the screen" or "show me the device screen":
-1. Delegate `dream-tester` to capture the current device screen via mobile-mcp (`mobile_take_screenshot` + `mobile_list_elements_on_screen`)
+1. Delegate `dream-tester` to capture the current device screen (screenshot + `maestro hierarchy`; see "UI Inspection" in `.opencode/guidance/reference/verification-commands.md`)
 2. `dream-tester` returns the screenshot and element tree
 3. Review the screenshot and element tree directly (if your model does not accept image input, rely on the element tree and report the visual check as `not run`)
 4. Present a clear description of what's on screen to the user, including UI state, visible elements, and any anomalies
@@ -230,16 +230,6 @@ When the user asks to "see the screen" or "show me the device screen":
 ## Subagents
 
 `dream-research`, `dream-designer`, `dream-implementer`, `dream-implementer-ui`, `dream-tester`, `dream-inspector`
-
-## MCP Tools
-
-Subagents have access to two MCP servers:
-
-**mobile-mcp** — Device interaction for verification and UI inspection. Used by `dream-tester` and `dream-inspector` for screenshots, element trees, and crash logs. `dream-general` delegates screen-capture requests to `dream-tester` and views results directly (model supports image inputs).
-
-**codebase-memory-mcp** — Code intelligence via persistent knowledge graph. Used by `dream-discovery`, `dream-research`, `dream-implementer`, `dream-implementer-ui`, `dream-inspector`, and `dream-tester` for symbol search, call tracing, impact analysis, and architecture overview.
-
-When delegating codebase exploration tasks, prefer `dream-discovery` or `dream-research` which use codebase-memory-mcp for efficient code intelligence queries.
 
 ## Key Rules
 

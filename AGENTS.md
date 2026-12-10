@@ -21,10 +21,9 @@ Prefer linking to those documents in discussions and change summaries instead of
 - [ONBOARDING.md](ONBOARDING.md): human-readable guide to the project architecture, workflow, and validation model
 - [temp/specs/](temp/specs): generated app contracts, feature specs, decisions, reports, and retrospectives
 - [temp/maestro/](temp/maestro): Android and iOS smoke-flow scaffolding
-- [temp/.opencode/opencode.json](temp/.opencode/opencode.json): packaged OpenCode instruction injection and MCP config
+- [temp/.opencode/opencode.json](temp/.opencode/opencode.json): packaged OpenCode instruction injection config
 - [temp/.opencode/agents/](temp/.opencode/agents): Dream agent definitions (dream-general, dream-research, dream-designer, dream-implementer, dream-implementer-ui, dream-tester, dream-inspector)
 - [temp/.opencode/commands/](temp/.opencode/commands): Dream slash-command workflows
-- [temp/.cbmignore](temp/.cbmignore): excludes files from codebase-memory-mcp indexing (build artifacts, generated files, Dream metadata)
   - `dream-init` — Initialize a Dream project (git, Android SDK, tooling check)
   - `dream-create` — Create a Dream MVP project
   - `dream-feature` — Generate or update a Dream feature
@@ -45,36 +44,12 @@ Prefer linking to those documents in discussions and change summaries instead of
 - [temp/build-logic/](temp/build-logic): Gradle convention plugins (`dream.kmp.library`, `dream.kmp.android`, `dream.compose`, `dream.feature.impl`, `dream.android.app`)
 - [temp/gradle/libs.versions.toml](temp/gradle/libs.versions.toml): version catalog (library, plugin and SDK versions)
 - [temp/.opencode/scripts/verify-feature.sh](temp/.opencode/scripts/verify-feature.sh): final gate for a feature (structure, architecture, wiring, then build and tests; `--quick` for structure only), with a self-test in `test-verify-feature.sh`
-- [temp/.opencode/scripts/start-codebase-memory-mcp.sh](temp/.opencode/scripts/start-codebase-memory-mcp.sh): launches codebase-memory-mcp binary for code intelligence via persistent knowledge graph
 
 ## Build system: Gradle + Kotlin Swift export
 
 The starter builds with Gradle (wrapper `./gradlew`, Gradle 9.9.3, Kotlin 2.5.0, AGP 9.5.3). Versions live in `temp/gradle/libs.versions.toml`; shared build settings live in convention plugins under `temp/build-logic`. Modules are included in `temp/settings.gradle.kts` and the Gradle path mirrors the directory (`:shared:core-domain`, `:feature:<name>-data`). iOS is native SwiftUI only (`temp/iosApp`); Android UI is Jetpack Compose in Android-only modules. AGP 9.5.3 is newer than the range Kotlin 2.5.0 is tested against (up to 9.4.1); try 9.4.1 first if the Kotlin/AGP integration breaks.
 
 iOS interop uses Kotlin Swift export (Beta), exported from `shared/umbrella-core` as the Swift modules `KotlinModules`, `SharedCoreDomain` and `SharedCoreData`. The hand-owned Xcode project `iosApp/iosApp.xcodeproj` (deployment target iOS 18) has an `app` target whose Build Kotlin phase runs `./gradlew :shared:umbrella-core:embedSwiftExportForXcode`, and a hosted `appTests` unit-test target (Swift tests in `iosApp/test`, run with `xcodebuild test`). Full reference: [temp/.opencode/guidance/reference/gradle-build.md](temp/.opencode/guidance/reference/gradle-build.md).
-
-## MCP Servers
-
-Two MCP servers are configured in `opencode.json`:
-
-### mobile-mcp
-
-Device interaction for verification and UI inspection.
-
-- **Used by**: `dream-tester`, `dream-inspector`
-- **Key tools**: `mobile_take_screenshot`, `mobile_list_elements_on_screen`, `mobile_list_crashes`, `mobile_get_crash`
-- **Launcher**: `.opencode/scripts/start-mobile-mcp.sh`
-
-### codebase-memory-mcp
-
-Code intelligence via persistent knowledge graph. Complements the prescriptive knowledge graph (rules/constraints) with descriptive code intelligence (what code actually does).
-
-- **Used by**: `dream-discovery`, `dream-research`, `dream-implementer`, `dream-implementer-ui`, `dream-inspector`, `dream-tester`
-- **Key tools**: `search_graph`, `trace_path`, `get_code_snippet`, `detect_changes`, `get_architecture`, `query_graph`
-- **Launcher**: `.opencode/scripts/start-codebase-memory-mcp.sh`
-- **Reference**: `.opencode/guidance/reference/codebase-memory-mcp-tools.md`
-
-**Rule**: Agents should prefer MCP queries over grep/read for codebase exploration. Fall back to grep/glob only for string literals, non-code files, or when MCP returns insufficient results.
 
 ## Working Rules
 

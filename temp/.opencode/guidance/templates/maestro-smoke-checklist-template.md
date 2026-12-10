@@ -65,17 +65,17 @@ Detail-screen rendered-row assertion examples:
     text: "Created: .*"
 ```
 
-## MCP Deep Inspection
+## Deep UI Inspection
 
-After Maestro flows complete, validate the rendered UI against the contract. Prefer mobile-mcp tools; fall back to mobilecli, then to Android CLI if MCP is unavailable:
+After Maestro flows complete, validate the rendered UI against the contract (see "UI Inspection" in `.opencode/guidance/reference/verification-commands.md` for commands):
 
-- [ ] Use `mobile_take_screenshot` (MCP) or `mobilecli screenshot --device <id> -o <file>` (mobilecli) or `adb exec-out screencap -p` (CLI) to capture the current screen state.
-- [ ] Use `mobile_list_elements_on_screen` (MCP) or `mobilecli dump ui --device <id>` (mobilecli) or `adb shell uiautomator dump` (CLI) to inspect the element tree and accessibility hierarchy.
+- [ ] Capture a screenshot of the current screen state.
+- [ ] Run `maestro hierarchy` to inspect the element tree and accessibility labels.
 - [ ] Verify contract-mandated UI elements appear in the element tree with matching accessibility labels.
 - [ ] Cross-reference visible text content against `shared/core-strings` string resources.
 - [ ] Verify that form save/output actions produce expected success-state content in the element tree.
 - [ ] Include screenshot descriptions and element tree excerpts in `specs/verification-report.md`.
-- [ ] If none of MCP, mobilecli, or device CLI are available, skip UI inspection and record it as `not run`.
+- [ ] If no device or Maestro is available, skip UI inspection and record it as `not run`.
 
 ## Environment Fallbacks
 

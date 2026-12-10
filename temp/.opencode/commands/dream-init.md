@@ -27,7 +27,6 @@ Treat `$ARGUMENTS` as optional override hints (e.g., app name, package name).
     - Check `xcodebuild -version` (macOS only; required for the iOS app)
     - Check `./gradlew --version` (Gradle wrapper)
     - Check `xcrun simctl list` (macOS only)
-    - Check `codebase-memory-mcp --version` (optional, for code intelligence)
     - Check Maestro via `/dream-e2e` preflight when needed
     - Report each as "passed" or "blocked by environment"
 
@@ -60,7 +59,6 @@ Treat `$ARGUMENTS` as optional override hints (e.g., app name, package name).
     | Maestro (via `/dream-e2e`) | available/blocked | |
     | Xcode                    | passed        |
     | JDK                      | 17+           |
-    | codebase-memory-mcp      | passed        |
     | specs/               | initialized   |
     | Gradle build             | passed        |
     | Models                   | current session model / custom |
@@ -72,7 +70,7 @@ Treat `$ARGUMENTS` as optional override hints (e.g., app name, package name).
    - Only for custom: write the choice to `.opencode/opencode.json` under the `agent` key, and confirm every model ID exists in `opencode models` first
    - Never overwrite an existing `agent` block without showing it to the user and getting a yes
    - Report "models: current session model" or "models: custom" in the readiness table
-   - If the chosen model has no image input, warn that `dream-tester` and `dream-inspector` cannot read screenshots; they must rely on `mobile_list_elements_on_screen` and crash logs, and the report must say which visual checks were not run
+   - If the chosen model has no image input, warn that `dream-tester` and `dream-inspector` cannot read screenshots; they must rely on the `maestro hierarchy` element tree and crash logs, and the report must say which visual checks were not run
 
 ### Notes
 

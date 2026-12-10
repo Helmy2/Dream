@@ -65,22 +65,6 @@ Do not assume a model can read images. Check whether the active model accepts im
 
 Optional for: single-line corrections, documentation updates, typo fixes.
 
-## Tooling
-
-### MCP Servers
-
-Two MCP servers are configured in `opencode.json`:
-
-**mobile-mcp** — Device interaction for verification and UI inspection. Used by `dream-general` (via delegation to `dream-tester`), `dream-tester`, and `dream-inspector` for screenshots, element trees, and crash logs.
-
-**codebase-memory-mcp** — Code intelligence via persistent knowledge graph. Used by `dream-discovery`, `dream-research`, `dream-implementer`, `dream-implementer-ui`, and `dream-inspector` for symbol search, call tracing, impact analysis, and architecture overview.
-
-**Rule**: Agents should prefer MCP queries over grep/read for codebase exploration. See `.opencode/guidance/reference/codebase-memory-mcp-tools.md` for tool reference and priority order.
-
-### Ignore Files
-
-- `.cbmignore` — Excludes files from codebase-memory-mcp indexing (build artifacts, generated files, Dream metadata)
-
 ## Non-Negotiable Rules
 
 See `.opencode/guidance/reference/non-negotiable-rules.md`
@@ -111,7 +95,7 @@ Should not: move logic to app shells, bypass shared infrastructure, introduce cr
 ### UI Fix Workflow
 
 1. `dream-general` interprets the UI issue → produces fix plan → user confirms.
-2. `dream-tester` captures screenshot + element tree via mobile-mcp (Phase 1: Capture).
+2. `dream-tester` captures screenshot + `maestro hierarchy` element tree (Phase 1: Capture).
 3. `dream-discovery` identifies affected UI source files (Phase 2: Diagnose).
 4. `dream-implementer-ui` applies fix (Phase 3: Fix).
 5. `dream-tester` re-captures screenshot + element tree for before/after comparison (Phase 4: Verify).

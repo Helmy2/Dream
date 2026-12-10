@@ -36,7 +36,7 @@ Defines which OpenCode agent owns each Dream workflow stage.
 
 By default no agent pins a model: every agent uses the model selected in the current OpenCode session, and subagents inherit the model of the agent that called them. `/dream-init` lets the user keep that default or pick a model per agent; custom choices are written to `opencode.json` under the `agent` key.
 
-Agents that read screenshots (`dream-general`, `dream-tester`, `dream-inspector`, and UI work in `dream-designer` and `dream-implementer-ui`) need a model with image input. If the active model has none, rely on `mobile_list_elements_on_screen` and crash logs, and report visual checks as `not run`.
+Agents that read screenshots (`dream-general`, `dream-tester`, `dream-inspector`, and UI work in `dream-designer` and `dream-implementer-ui`) need a model with image input. If the active model has none, rely on the `maestro hierarchy` element tree and crash logs, and report visual checks as `not run`.
 
 ### Overriding Models
 
@@ -53,29 +53,6 @@ Pin a model for one agent by adding it to `opencode.json`:
 ```
 
 Run `opencode models` to see all available models.
-
-## MCP Tools
-
-Two MCP servers are configured in `opencode.json`:
-
-### mobile-mcp
-
-Device interaction for verification and UI inspection.
-
-- **Used by**: `dream-general` (via delegation to `dream-tester`), `dream-tester`, `dream-inspector`
-- **Key tools**: `mobile_take_screenshot`, `mobile_list_elements_on_screen`, `mobile_list_crashes`, `mobile_get_crash`
-- **Launcher**: `.opencode/scripts/start-mobile-mcp.sh`
-
-### codebase-memory-mcp
-
-Code intelligence via persistent knowledge graph. Complements the prescriptive knowledge graph (rules/constraints) with descriptive code intelligence (what code actually does).
-
-- **Used by**: `dream-discovery`, `dream-research`, `dream-implementer`, `dream-implementer-ui`, `dream-inspector`
-- **Key tools**: `search_graph`, `trace_path`, `get_code_snippet`, `detect_changes`, `get_architecture`, `query_graph`
-- **Launcher**: `.opencode/scripts/start-codebase-memory-mcp.sh`
-- **Reference**: `.opencode/guidance/reference/codebase-memory-mcp-tools.md`
-
-**Rule**: Agents should prefer MCP queries over grep/read for codebase exploration. Fall back to grep/glob only for string literals, non-code files, or when MCP returns insufficient results.
 
 ## Default Ownership
 
@@ -182,7 +159,7 @@ Output: `APPROVED` or itemized defect list.
 
 1. `dream-general` interprets the UI issue description.
 2. **Phase 0: `dream-general` produces a fix plan, presents it to the user, and gets explicit confirmation.**
-3. `dream-tester` captures screenshot + element tree via mobile-mcp (Phase 1: Capture).
+3. `dream-tester` captures screenshot + `maestro hierarchy` element tree (Phase 1: Capture).
 4. `dream-research` identifies affected UI source files (Phase 2: Diagnose).
 5. `dream-implementer-ui` applies fix (Phase 3: Fix).
 6. `dream-tester` re-captures screenshot + element tree for before/after comparison (Phase 4: Verify).
