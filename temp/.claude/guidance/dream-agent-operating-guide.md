@@ -37,7 +37,7 @@ Details: "Feature Flow" in `.claude/agents/dream-general.md` and `.claude/comman
 - `Presentation -> Domain <- Data`; domain is pure Kotlin
 - Centralized navigation; routing stays out of feature UI where practical; shared MVI primitives stay small
 - User-visible strings in `shared/core-strings` and `iosApp/src/Localizable.xcstrings`
-- iOS is native SwiftUI only (`iosApp/`); Compose is Android-only. Load the iOS best-practice files 26 and 27 before editing iOS code (28, 29, 31 when the task needs them)
+- iOS is native SwiftUI only (`iosApp/`); Compose is Android-only. The iOS rule (`.claude/rules/ios.md`) loads with any `iosApp/` file and names best-practice files 26 and 27 (28, 29, 31 when the task needs them)
 - Android devices through `adb` (and the `android` CLI for emulators); iOS through `xcodebuild` and `xcrun simctl`
 - Do not collapse the modular template; replace the placeholder home when the first real feature lands (`new-feature-checklist.md`, First Feature)
 - Never report success until the Gate is green or a blocker is stated precisely
@@ -46,7 +46,7 @@ The architecture rules, each with an ID, are in `.claude/best-practices/README.m
 
 ## Context Loading
 
-`CLAUDE.md` already loads `AGENTS.md` and this guide for every agent, and each agent's own file is its system prompt; do not re-read them. Every agent loads `.claude/best-practices/README.md` (the key rules, one line each, plus the file list). Then only the best-practice files for the layers it touches. `dream-general` reads shared files once and passes the relevant content (plan, slice, READMEs, failures) in each subagent's brief, not the whole conversation. Each repair round is a fresh subagent call; its state travels in the brief.
+`CLAUDE.md` already loads `AGENTS.md` and this guide for every agent, and each agent's own file is its system prompt; do not re-read them. Every agent loads `.claude/best-practices/README.md` (the key rules, one line each, plus the file list). Path-scoped rules in `.claude/rules/` load by themselves when an agent reads or edits a file they cover (domain, data, Compose/impl, iOS, build and wiring) and name the full best-practice file to open when the task needs more. `dream-general` reads shared files once and passes the relevant content (plan, slice, READMEs, failures) in each subagent's brief, not the whole conversation. Each repair round is a fresh subagent call; its state travels in the brief.
 
 ## Module READMEs
 

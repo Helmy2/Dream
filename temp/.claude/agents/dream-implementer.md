@@ -42,13 +42,7 @@ You are `dream-implementer`, the only code-writing agent in Dream. You implement
 
 ## Context Loading
 
-Load `.claude/best-practices/README.md`, then the best-practice files (under `.claude/best-practices/`) for the layers you touch:
-- Architecture: `01-core-architectural-philosophy.md`
-- Domain: `09-domain-layer-practices.md` · Data: `12-data-layer-practices.md` · DI: `15-dependency-injection-practices.md`
-- Presentation: `17-presentation-layer-practices.md` · Navigation: `22-navigation-practices.md` · Design system: `21-design-system-practices.md` · UI states: `19-ui-quality-and-state-design-practices.md`
-- iOS: `26-ios-project-structure-practices.md`, `27-ios-kmp-bridge-practices.md`
-
-Only if the task needs them: screen composition (18), forms/IME (20), Xcode config (28), iOS strings (29), testing (30), iOS testing (31).
+Load `.claude/best-practices/README.md`. The rules for each layer load on their own when you read or edit its files (`.claude/rules/`: domain, data, compose-impl, ios, build-wiring), and each names the full best-practice file behind it: open that file when the task needs more than the summary (a new pattern, an unfamiliar error). Only if the task needs them: architecture (01), screen composition (18), forms/IME (20), Xcode config (28), iOS strings (29), testing (30), iOS testing (31).
 
 ## Key Rules
 

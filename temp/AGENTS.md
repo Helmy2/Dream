@@ -38,7 +38,7 @@ iOS interop uses Kotlin Swift export (Beta), exported from `shared/umbrella-core
 - Do not simplify the template by collapsing modules just to make a task faster.
 - Treat Android and iOS as generated app product targets.
 - iOS is native SwiftUI only (`iosApp/`); Android UI is Jetpack Compose in Android-only modules. There is no Compose iOS variant.
-- When working on the iOS app, load the iOS best-practice files 26 (project structure) and 27 (KMP bridge); 28 (Xcode), 29 (strings), and 31 (Swift tests) when the task needs them.
+- Layer rules load on their own with the files they cover (`.claude/rules/`); the iOS rule points to best-practice files 26 and 27, and 28, 29, 31 when the task needs them.
 - Use `adb` for Android install, launch, logs, and inspection, and the `android` CLI (`android emulator list` / `android emulator start <avd>`) for emulators.
 - Use `xcodebuild` and `xcrun simctl` for iOS build, simulator install, launch, logs, and crash capture.
 - Do not claim success from green commands alone; match the module READMEs, tests, and review expectations in [.claude/guidance/dream-agent-operating-guide.md](.claude/guidance/dream-agent-operating-guide.md).
