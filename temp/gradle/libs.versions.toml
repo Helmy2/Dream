@@ -25,6 +25,10 @@ splashscreen = "1.2.0"
 turbine = "1.2.1"
 ktor = "3.5.1"
 kotlinx-serialization-json = "1.11.0"
+ktlint = "15.0.1"
+ktlintEngine = "2.0.0"
+detekt = "1.23.8"
+composeRules = "0.6.10"
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
@@ -70,6 +74,11 @@ kotlin-serializationPlugin = { module = "org.jetbrains.kotlin:kotlin-serializati
 compose-compilerPlugin = { module = "org.jetbrains.kotlin:compose-compiler-gradle-plugin", version.ref = "kotlin" }
 compose-gradlePlugin = { module = "org.jetbrains.compose:compose-gradle-plugin", version.ref = "composeMultiplatform" }
 mokkery-gradlePlugin = { module = "dev.mokkery:mokkery-gradle", version.ref = "mokkery" }
+ktlint-gradlePlugin = { module = "org.jlleitschuh.gradle:ktlint-gradle", version.ref = "ktlint" }
+detekt-gradlePlugin = { module = "io.gitlab.arturbosch.detekt:detekt-gradle-plugin", version.ref = "detekt" }
+
+# detekt rule sets, used only by build-logic.
+detekt-compose-rules = { module = "io.nlopez.compose.rules:detekt", version.ref = "composeRules" }
 
 [plugins]
 koin-compiler = { id = "io.insert-koin.compiler.plugin", version.ref = "koin-plugin" }

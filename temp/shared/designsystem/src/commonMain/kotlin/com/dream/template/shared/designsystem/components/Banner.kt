@@ -23,24 +23,24 @@ fun Banner(
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
     dismissActionLabel: String? = null,
-    onDismiss: (() -> Unit)? = null
+    onDismiss: (() -> Unit)? = null,
 ) {
     Column(
         modifier = modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surface)
             .padding(DreamTheme.spacing.md),
-        verticalArrangement = Arrangement.spacedBy(DreamTheme.spacing.sm)
+        verticalArrangement = Arrangement.spacedBy(DreamTheme.spacing.sm),
     ) {
         Text(
             text = text,
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface
+            color = MaterialTheme.colorScheme.onSurface,
         )
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.End,
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             if (dismissActionLabel != null && onDismiss != null) {
                 TextButton(onClick = onDismiss) {
@@ -51,7 +51,7 @@ fun Banner(
                 TextButton(onClick = onAction) {
                     Text(
                         text = actionLabel,
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.primary,
                     )
                 }
             }
@@ -68,7 +68,7 @@ private fun BannerPreview() {
             actionLabel = "View",
             onAction = {},
             dismissActionLabel = "Dismiss",
-            onDismiss = {}
+            onDismiss = {},
         )
     }
 }

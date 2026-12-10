@@ -29,15 +29,11 @@ import com.dream.template.shared.designsystem.AppTheme
 import com.dream.template.shared.designsystem.DreamTheme
 
 @Composable
-fun Skeleton(
-    modifier: Modifier = Modifier,
-    width: Dp? = null,
-    height: Dp = 16.dp
-) {
+fun Skeleton(modifier: Modifier = Modifier, width: Dp? = null, height: Dp = 16.dp) {
     val shimmerColors = listOf(
         Color.LightGray.copy(alpha = 0.6f),
         Color.LightGray.copy(alpha = 0.2f),
-        Color.LightGray.copy(alpha = 0.6f)
+        Color.LightGray.copy(alpha = 0.6f),
     )
 
     val transition = rememberInfiniteTransition(label = "skeleton")
@@ -46,16 +42,16 @@ fun Skeleton(
         targetValue = 1000f,
         animationSpec = infiniteRepeatable(
             animation = tween(durationMillis = 1200),
-            repeatMode = RepeatMode.Restart
+            repeatMode = RepeatMode.Restart,
         ),
-        label = "shimmer"
+        label = "shimmer",
     )
 
     val density = LocalDensity.current
     val brush = Brush.linearGradient(
         colors = shimmerColors,
         start = Offset(translateAnim - 200f, 0f),
-        end = Offset(translateAnim, with(density) { height.toPx() })
+        end = Offset(translateAnim, with(density) { height.toPx() }),
     )
 
     Box(
@@ -63,7 +59,7 @@ fun Skeleton(
             .then(if (width != null) Modifier.width(width) else Modifier.fillMaxWidth())
             .height(height)
             .clip(RoundedCornerShape(DreamTheme.spacing.xs))
-            .background(brush)
+            .background(brush),
     )
 }
 
@@ -73,7 +69,7 @@ private fun SkeletonPreview() {
     AppTheme {
         Column(
             modifier = Modifier.padding(DreamTheme.spacing.md),
-            verticalArrangement = Arrangement.spacedBy(DreamTheme.spacing.sm)
+            verticalArrangement = Arrangement.spacedBy(DreamTheme.spacing.sm),
         ) {
             Skeleton(height = 24.dp, width = 200.dp)
             Skeleton(height = 16.dp)

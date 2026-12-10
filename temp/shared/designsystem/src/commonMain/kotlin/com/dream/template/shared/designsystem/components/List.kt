@@ -22,7 +22,7 @@ fun ListItem(
     supportingText: String? = null,
     leadingContent: (@Composable () -> Unit)? = null,
     trailingContent: (@Composable () -> Unit)? = null,
-    onClick: (() -> Unit)? = null
+    onClick: (() -> Unit)? = null,
 ) {
     Row(
         modifier = modifier
@@ -30,24 +30,24 @@ fun ListItem(
             .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
             .padding(
                 horizontal = DreamTheme.spacing.md,
-                vertical = DreamTheme.spacing.sm
+                vertical = DreamTheme.spacing.sm,
             ),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(DreamTheme.spacing.md)
+        horizontalArrangement = Arrangement.spacedBy(DreamTheme.spacing.md),
     ) {
         if (leadingContent != null) {
             leadingContent()
         }
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(DreamTheme.spacing.xs)
+            verticalArrangement = Arrangement.spacedBy(DreamTheme.spacing.xs),
         ) {
             Text(text = headline, style = MaterialTheme.typography.titleMedium)
             if (supportingText != null) {
                 Text(
                     text = supportingText,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -63,7 +63,7 @@ private fun ListItemPreview() {
     AppTheme {
         ListItem(
             headline = "Item Title",
-            supportingText = "Supporting text goes here."
+            supportingText = "Supporting text goes here.",
         )
     }
 }

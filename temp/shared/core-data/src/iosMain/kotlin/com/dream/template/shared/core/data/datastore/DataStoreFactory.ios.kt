@@ -13,22 +13,20 @@ import platform.Foundation.NSFileManager
 import platform.Foundation.NSUserDomainMask
 
 @OptIn(ExperimentalForeignApi::class)
-actual fun createDataStore(context: Any?): DataStore<Preferences> {
-    return DataStoreFactory.create(
-        storage = OkioStorage(
-            fileSystem = FileSystem.SYSTEM,
-            serializer = PreferencesSerializer,
-            producePath = {
-                val documentDirectory = NSFileManager.defaultManager
-                    .URLForDirectory(
-                        directory = NSDocumentDirectory,
-                        inDomain = NSUserDomainMask,
-                        appropriateForURL = null,
-                        create = false,
-                        error = null,
-                    )?.path ?: ""
-                "$documentDirectory/$DATA_STORE_FILE_NAME".toPath()
-            },
-        ),
-    )
-}
+actual fun createDataStore(context: Any?): DataStore<Preferences> = DataStoreFactory.create(
+    storage = OkioStorage(
+        fileSystem = FileSystem.SYSTEM,
+        serializer = PreferencesSerializer,
+        producePath = {
+            val documentDirectory = NSFileManager.defaultManager
+                .URLForDirectory(
+                    directory = NSDocumentDirectory,
+                    inDomain = NSUserDomainMask,
+                    appropriateForURL = null,
+                    create = false,
+                    error = null,
+                )?.path ?: ""
+            "$documentDirectory/$DATA_STORE_FILE_NAME".toPath()
+        },
+    ),
+)

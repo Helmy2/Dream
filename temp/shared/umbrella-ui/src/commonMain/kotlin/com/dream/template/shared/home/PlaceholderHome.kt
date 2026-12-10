@@ -11,9 +11,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.navigation3.runtime.NavKey
+import com.dream.template.shared.core.strings.Res
 import com.dream.template.shared.core.strings.placeholder_body
 import com.dream.template.shared.core.strings.placeholder_title
-import com.dream.template.shared.core.strings.Res
 import com.dream.template.shared.designsystem.DreamTheme
 import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.stringResource

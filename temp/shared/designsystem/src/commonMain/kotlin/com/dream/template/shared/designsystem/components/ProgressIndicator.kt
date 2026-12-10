@@ -12,31 +12,25 @@ import androidx.compose.ui.unit.dp
 import com.dream.template.shared.designsystem.AppTheme
 
 @Composable
-fun LinearProgressIndicator(
-    modifier: Modifier = Modifier,
-    progress: Float? = null
-) {
+fun LinearProgressIndicator(modifier: Modifier = Modifier, progress: Float? = null) {
     if (progress != null) {
         M3LinearProgressIndicator(
             progress = { progress },
             modifier = modifier.fillMaxWidth(),
             color = MaterialTheme.colorScheme.primary,
-            trackColor = MaterialTheme.colorScheme.surfaceVariant
+            trackColor = MaterialTheme.colorScheme.surfaceVariant,
         )
     } else {
         M3LinearProgressIndicator(
             modifier = modifier.fillMaxWidth(),
             color = MaterialTheme.colorScheme.primary,
-            trackColor = MaterialTheme.colorScheme.surfaceVariant
+            trackColor = MaterialTheme.colorScheme.surfaceVariant,
         )
     }
 }
 
 @Composable
-fun CircularProgressIndicator(
-    modifier: Modifier = Modifier,
-    size: ComponentSize = ComponentSize.Medium
-) {
+fun CircularProgressIndicator(modifier: Modifier = Modifier, size: ComponentSize = ComponentSize.Medium) {
     val strokeWidth = when (size) {
         ComponentSize.Small -> 2.dp
         ComponentSize.Medium -> 4.dp
@@ -45,7 +39,7 @@ fun CircularProgressIndicator(
     M3CircularProgressIndicator(
         modifier = modifier,
         color = MaterialTheme.colorScheme.primary,
-        strokeWidth = strokeWidth
+        strokeWidth = strokeWidth,
     )
 }
 

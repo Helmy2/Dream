@@ -9,13 +9,11 @@ import com.dream.template.shared.designsystem.AppTheme
 import com.dream.template.shared.designsystem.DreamTheme
 
 @Composable
-fun Divider(
-    modifier: Modifier = Modifier
-) {
+fun Divider(modifier: Modifier = Modifier) {
     HorizontalDivider(
         modifier = modifier,
         color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
-        thickness = DreamTheme.spacing.xs
+        thickness = DreamTheme.spacing.xs,
     )
 }
 

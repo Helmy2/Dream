@@ -1,0 +1,85 @@
+# Builds on detekt's default config (buildUponDefaultConfig); only Dream's changes are listed here.
+build:
+  maxIssues: 0
+
+complexity:
+  LongMethod:
+    ignoreAnnotated: ["Composable"]
+  LongParameterList:
+    functionThreshold: 8
+    ignoreAnnotated: ["Composable"]
+  CyclomaticComplexMethod:
+    ignoreAnnotated: ["Composable"]
+  TooManyFunctions:
+    thresholdInFiles: 20
+
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ["Composable"]
+  # A Compose file is named after its main composable, not after a helper class it also declares.
+  MatchingDeclarationName:
+    active: false
+  TopLevelPropertyNaming:
+    constantPattern: "[A-Z][A-Za-z0-9_]*"
+
+style:
+  MagicNumber:
+    # Design tokens, previews and tests are made of numbers.
+    excludes: ["**/designsystem/**", "**/*Test/**", "**/test/**"]
+    ignoreAnnotated: ["Preview", "Composable"]
+  UnusedPrivateMember:
+    ignoreAnnotated: ["Preview", "PreviewLightDark", "PreviewScreenSizes", "PreviewFontScale"]
+  ReturnCount:
+    excludeGuardClauses: true
+  ForbiddenComment:
+    active: false
+  WildcardImport:
+    active: true
+
+exceptions:
+  TooGenericExceptionCaught:
+    # runSuspendCatching is the one place a Throwable becomes an AppError; everything else catches specific types.
+    excludes: ["**/shared/core-domain/src/commonMain/**/Result.kt"]
+
+coroutines:
+  GlobalCoroutineUsage:
+    active: true
+  InjectDispatcher:
+    active: true
+
+# Compose rules (io.nlopez.compose.rules).
+Compose:
+  ComposableAnnotationNaming:
+    active: true
+  CompositionLocalAllowlist:
+    active: true
+  ContentEmitterReturningValues:
+    active: true
+  ModifierMissing:
+    active: true
+  ModifierNaming:
+    active: true
+  ModifierNotUsedAtRoot:
+    active: true
+  ModifierReused:
+    active: true
+  ModifierWithoutDefault:
+    active: true
+  MultipleEmitters:
+    active: true
+  MutableParams:
+    active: true
+  MutableStateParam:
+    active: true
+  ParameterNaming:
+    active: true
+  PreviewPublic:
+    active: true
+  RememberMissing:
+    active: true
+  UnstableCollections:
+    active: true
+  ViewModelForwarding:
+    active: true
+  ViewModelInjection:
+    active: true

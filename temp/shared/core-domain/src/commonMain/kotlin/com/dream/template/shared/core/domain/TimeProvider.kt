@@ -1,10 +1,10 @@
 package com.dream.template.shared.core.domain
 
+import kotlin.time.Clock
+import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Clock
-import kotlin.time.Instant
 
 interface TimeProvider {
     fun nowMillis(): Long
@@ -15,15 +15,10 @@ interface TimeProvider {
 
     fun currentYearMonth(): YearMonth = today().toYearMonth()
 
-    fun formatDate(
-        millis: Long,
-        style: DateFormatStyle = DateFormatStyle.Medium
-    ): String = localDateTime(millis).date.toEnglishString(style)
+    fun formatDate(millis: Long, style: DateFormatStyle = DateFormatStyle.Medium): String =
+        localDateTime(millis).date.toEnglishString(style)
 
-    fun formatDateTime(
-        millis: Long,
-        style: DateTimeFormatStyle = DateTimeFormatStyle.Medium
-    ): String {
+    fun formatDateTime(millis: Long, style: DateTimeFormatStyle = DateTimeFormatStyle.Medium): String {
         val dateTime = localDateTime(millis)
         val time = "${dateTime.hour.twoDigits()}:${dateTime.minute.twoDigits()}"
         return when (style) {
@@ -41,10 +36,7 @@ object SystemTimeProvider : TimeProvider {
     override fun nowMillis(): Long = Clock.System.now().toEpochMilliseconds()
 }
 
-data class YearMonth(
-    val year: Int,
-    val month: Int,
-)
+data class YearMonth(val year: Int, val month: Int)
 
 enum class DateFormatStyle {
     Short,
@@ -63,7 +55,7 @@ fun LocalDate.toYearMonth(): YearMonth = YearMonth(
 )
 
 private fun LocalDate.toEnglishString(style: DateFormatStyle): String = when (style) {
-    DateFormatStyle.Short -> "${year}-${monthIndex.twoDigits()}-${day.twoDigits()}"
+    DateFormatStyle.Short -> "$year-${monthIndex.twoDigits()}-${day.twoDigits()}"
     DateFormatStyle.Medium -> "${shortMonthNames[monthIndex - 1]} $day, $year"
     DateFormatStyle.Long -> "${longMonthNames[monthIndex - 1]} $day, $year"
 }
@@ -71,7 +63,7 @@ private fun LocalDate.toEnglishString(style: DateFormatStyle): String = when (st
 private val LocalDate.monthIndex: Int
     get() = month.ordinal + 1
 
-private fun Int.twoDigits(): String = if (this < 10) "0$this" else toString()
+private fun Int.twoDigits(): String = toString().padStart(2, '0')
 
 private val shortMonthNames = listOf(
     "Jan",

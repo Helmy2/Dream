@@ -18,7 +18,7 @@ fun SegmentedButton(
     onOptionSelect: (Int) -> Unit,
     options: List<String>,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true
+    enabled: Boolean = true,
 ) {
     SingleChoiceSegmentedButtonRow(modifier = modifier) {
         options.forEachIndexed { index, label ->
@@ -28,12 +28,12 @@ fun SegmentedButton(
                 enabled = enabled,
                 shape = SegmentedButtonDefaults.itemShape(
                     index = index,
-                    count = options.size
-                )
+                    count = options.size,
+                ),
             ) {
                 Text(
                     text = label,
-                    style = MaterialTheme.typography.labelLarge
+                    style = MaterialTheme.typography.labelLarge,
                 )
             }
         }
@@ -47,7 +47,7 @@ private fun SegmentedButtonPreview() {
         SegmentedButton(
             selectedIndex = 0,
             onOptionSelect = {},
-            options = listOf("Day", "Week", "Month")
+            options = listOf("Day", "Week", "Month"),
         )
     }
 }

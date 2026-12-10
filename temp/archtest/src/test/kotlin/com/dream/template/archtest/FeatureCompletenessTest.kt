@@ -11,9 +11,11 @@ class FeatureCompletenessTest {
 
     @Test
     fun `T1 domain, data and impl have tests`() = check {
-        for (f in features) for (layer in listOf("domain", "data", "impl").filter(f::exists)) {
-            if (Project.sources(f.path(layer), tests = true).none { it.name.endsWith("Test.kt") }) {
-                add("T1", f.path(layer), "has no *Test.kt in a test source set")
+        for (f in features) {
+            for (layer in listOf("domain", "data", "impl").filter(f::exists)) {
+                if (Project.sources(f.path(layer), tests = true).none { it.name.endsWith("Test.kt") }) {
+                    add("T1", f.path(layer), "has no *Test.kt in a test source set")
+                }
             }
         }
     }
@@ -22,11 +24,20 @@ class FeatureCompletenessTest {
     fun `E1 every feature with a screen has an Android Maestro flow`() = check {
         for (f in features.filter { it.exists("impl") }) {
             val flow = Project.file("maestro/features/${f.name}/android.yaml")
+            val appId =
+                Regex(
+                    """^appId:\s*["']?${Regex.escape(Project.applicationId.orEmpty())}["']?\s*$""",
+                    RegexOption.MULTILINE,
+                )
             when {
-                !flow.isFile -> add("E1", f.name, "no ${Project.relative(flow)}; template: .claude/guidance/templates/maestro-smoke-checklist-template.md")
-                Regex("""^appId:\s*["']?${Regex.escape(Project.applicationId.orEmpty())}["']?\s*$""", RegexOption.MULTILINE)
-                    .find(flow.readText()) == null ->
-                    add("E1", Project.relative(flow), "appId is not ${Project.applicationId} (applicationId in androidApp/build.gradle.kts)")
+                !flow.isFile -> add("E1", f.name, "no ${Project.relative(flow)}; template: $MAESTRO_TEMPLATE")
+
+                appId.find(flow.readText()) == null ->
+                    add(
+                        "E1",
+                        Project.relative(flow),
+                        "appId is not ${Project.applicationId} (androidApp/build.gradle.kts)",
+                    )
             }
         }
     }
@@ -50,7 +61,17 @@ class FeatureCompletenessTest {
                 add("I2", Project.relative(dir), "has no Swift files in Bridge/ although the feature has -data")
             }
             val swiftTests = Project.file("iosApp/test").walkTopDown().filter { it.extension == "swift" }
-            if (swiftTests.none { f.iosDir in it.readText() }) add("I3", f.iosDir, "no Swift test in iosApp/test references it")
+            if (swiftTests.none { f.iosDir in it.readText() }) {
+                add(
+                    "I3",
+                    f.iosDir,
+                    "no Swift test in iosApp/test references it",
+                )
+            }
         }
+    }
+
+    private companion object {
+        const val MAESTRO_TEMPLATE = ".claude/guidance/templates/maestro-smoke-checklist-template.md"
     }
 }

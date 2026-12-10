@@ -22,7 +22,7 @@ fun Sheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
     sheetState: SheetState = rememberModalBottomSheetState(),
-    content: @Composable ColumnScope.() -> Unit
+    content: @Composable ColumnScope.() -> Unit,
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
@@ -30,15 +30,15 @@ fun Sheet(
         modifier = modifier,
         shape = RoundedCornerShape(topStart = DreamTheme.spacing.lg, topEnd = DreamTheme.spacing.lg),
         containerColor = MaterialTheme.colorScheme.surface,
-        contentColor = contentColorFor(MaterialTheme.colorScheme.surface)
+        contentColor = contentColorFor(MaterialTheme.colorScheme.surface),
     ) {
         androidx.compose.foundation.layout.Column(
             modifier = Modifier.padding(
                 start = DreamTheme.spacing.md,
                 end = DreamTheme.spacing.md,
-                bottom = DreamTheme.spacing.lg
+                bottom = DreamTheme.spacing.lg,
             ),
-            content = content
+            content = content,
         )
     }
 }

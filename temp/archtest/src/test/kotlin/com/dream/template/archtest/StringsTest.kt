@@ -1,9 +1,9 @@
 package com.dream.template.archtest
 
+import kotlin.test.Test
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import kotlin.test.Test
 
 /**
  * Structure Check S4 (S1-S3 as warnings): Android and iOS show the same copy under the same keys.
@@ -33,12 +33,15 @@ class StringsTest {
             val iosValue = ios[key]
             when {
                 key !in ios -> add("S4", key, "missing from iosApp/src/Localizable.xcstrings")
+
                 iosValue == null || normalize(iosValue) != normalize(value) ->
                     add("S4", key, "Android \"$value\" but iOS \"$iosValue\" (`%1\$s` maps to `%@`)")
             }
         }
         ios.keys.filter { it !in android && "_ios_" !in it && !it.startsWith("ios_") }
-            .forEach { add("S4", it, "iOS-only key without an `ios_` infix; add it to shared/core-strings or rename it") }
+            .forEach {
+                add("S4", it, "iOS-only key without an `ios_` infix; add it to shared/core-strings or rename it")
+            }
     }
 
     @Test
@@ -46,9 +49,15 @@ class StringsTest {
         for (f in Project.features.filter { it.exists("impl") }) {
             for (source in Project.sources(f.path("impl"))) {
                 val text = source.readText()
-                if ("Text(\"" in text) warn("S1", Project.relative(source), "hardcoded Text(\"...\"); use a shared/core-strings key")
+                if ("Text(\"" in text) {
+                    warn("S1", Project.relative(source), "hardcoded Text(\"...\"); use a shared/core-strings key")
+                }
                 if ("import androidx.compose.material3" in text) {
-                    warn("S2", Project.relative(source), "raw Material3 import; use shared/designsystem or document the exception")
+                    warn(
+                        "S2",
+                        Project.relative(source),
+                        "raw Material3 import; use shared/designsystem or document the exception",
+                    )
                 }
             }
             val prefix = f.name.replace('-', '_') + "_"

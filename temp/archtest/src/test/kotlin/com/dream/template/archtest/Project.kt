@@ -25,7 +25,8 @@ object Project {
     }
 
     val applicationId: String? by lazy {
-        Regex("""applicationId\s*=\s*"([^"]+)"""").find(file("androidApp/build.gradle.kts").readText())?.groupValues?.get(1)
+        val build = file("androidApp/build.gradle.kts").readText()
+        Regex("""applicationId\s*=\s*"([^"]+)"""").find(build)?.groupValues?.get(1)
     }
 
     fun file(relative: String) = File(root, relative)
@@ -37,32 +38,28 @@ object Project {
     fun buildText(gradlePath: String) = buildFile(gradlePath).takeIf { it.isFile }?.readText().orEmpty()
 
     /** `projects.shared.coreDomain` accessors a build file names, as Gradle paths (`:shared:core-domain`). */
-    fun projectDeps(gradlePath: String): List<String> =
-        Regex("""projects((?:\.\w+)+)""").findAll(buildText(gradlePath))
-            .map { accessorToPath(it.groupValues[1]) }
-            .distinct()
-            .toList()
+    fun projectDeps(gradlePath: String): List<String> = Regex("""projects((?:\.\w+)+)""").findAll(buildText(gradlePath))
+        .map { accessorToPath(it.groupValues[1]) }
+        .distinct()
+        .toList()
 
     /** Kotlin source files under `src/`, main sources only unless [tests] is true. */
-    fun sources(gradlePath: String, tests: Boolean = false): List<File> =
-        File(dir(gradlePath), "src").walkTopDown()
-            .filter { it.isFile && it.extension == "kt" }
-            .filter { isTestSource(it) == tests }
-            .toList()
+    fun sources(gradlePath: String, tests: Boolean = false): List<File> = File(dir(gradlePath), "src").walkTopDown()
+        .filter { it.isFile && it.extension == "kt" }
+        .filter { isTestSource(it) == tests }
+        .toList()
 
     /** The source set is the folder right under `src/`: `commonTest`, `androidHostTest`, `test`. */
     fun isTestSource(file: File) = file.invariantSeparatorsPath.substringAfter("/src/").substringBefore('/')
         .let { it.endsWith("Test") || it == "test" }
 
-    fun imports(gradlePath: String): List<Pair<File, String>> =
-        sources(gradlePath).flatMap { source ->
-            source.readLines().filter { it.startsWith("import ") }.map { source to it.removePrefix("import ").trim() }
-        }
+    fun imports(gradlePath: String): List<Pair<File, String>> = sources(gradlePath).flatMap { source ->
+        source.readLines().filter { it.startsWith("import ") }.map { source to it.removePrefix("import ").trim() }
+    }
 
     fun relative(file: File) = file.relativeTo(root).invariantSeparatorsPath
 
-    fun accessorToPath(accessor: String) =
-        accessor.trimStart('.').split('.').joinToString("") { ":" + kebab(it) }
+    fun accessorToPath(accessor: String) = accessor.trimStart('.').split('.').joinToString("") { ":" + kebab(it) }
 
     fun kebab(camel: String) = camel.replace(Regex("([a-z0-9])([A-Z])"), "$1-$2").lowercase()
 

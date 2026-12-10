@@ -2,6 +2,7 @@
 // so this module depends on no project module.
 plugins {
     kotlin("jvm")
+    id("dream.quality")
 }
 
 dependencies {

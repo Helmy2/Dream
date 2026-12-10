@@ -16,10 +16,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.dream.template.shared.designsystem.AppTheme
-import com.dream.template.shared.designsystem.DreamAccentSun
 import com.dream.template.shared.designsystem.DreamTheme
 
 @Composable
@@ -29,23 +27,22 @@ fun Card(
     modifier: Modifier = Modifier,
     variant: CardVariant = CardVariant.Elevated,
     enabled: Boolean = true,
-    accentColor: Color? = null,
     leadingContent: (@Composable () -> Unit)? = null,
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
     onClick: (() -> Unit)? = null,
-    content: @Composable ColumnScope.() -> Unit = {}
+    content: @Composable ColumnScope.() -> Unit = {},
 ) {
     val shape = RoundedCornerShape(DreamTheme.spacing.lg)
     val cardContent: @Composable ColumnScope.() -> Unit = {
         Column(
             modifier = Modifier.padding(DreamTheme.spacing.md),
-            verticalArrangement = Arrangement.spacedBy(DreamTheme.spacing.sm)
+            verticalArrangement = Arrangement.spacedBy(DreamTheme.spacing.sm),
         ) {
             if (title != null || leadingContent != null) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(DreamTheme.spacing.sm)
+                    horizontalArrangement = Arrangement.spacedBy(DreamTheme.spacing.sm),
                 ) {
                     if (leadingContent != null) {
                         leadingContent()
@@ -59,7 +56,7 @@ fun Card(
                 Text(
                     text = body,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             if (actionLabel != null && onAction != null) {
@@ -80,9 +77,9 @@ fun Card(
                 shape = shape,
                 colors = CardDefaults.elevatedCardColors(
                     containerColor = MaterialTheme.colorScheme.surface,
-                    contentColor = MaterialTheme.colorScheme.onSurface
+                    contentColor = MaterialTheme.colorScheme.onSurface,
                 ),
-                content = cardContent
+                content = cardContent,
             )
         }
 
@@ -94,9 +91,9 @@ fun Card(
                 shape = shape,
                 colors = CardDefaults.outlinedCardColors(
                     containerColor = MaterialTheme.colorScheme.surface,
-                    contentColor = MaterialTheme.colorScheme.onSurface
+                    contentColor = MaterialTheme.colorScheme.onSurface,
                 ),
-                content = cardContent
+                content = cardContent,
             )
         }
 
@@ -108,9 +105,9 @@ fun Card(
                 shape = shape,
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    contentColor = MaterialTheme.colorScheme.onSurface
+                    contentColor = MaterialTheme.colorScheme.onSurface,
                 ),
-                content = cardContent
+                content = cardContent,
             )
         }
     }
@@ -123,7 +120,6 @@ private fun CardElevatedPreview() {
         Card(
             title = "Getting Started",
             body = "Explore the core features of this app.",
-            accentColor = DreamAccentSun
         )
     }
 }
@@ -136,7 +132,6 @@ private fun CardFilledPreview() {
             title = "No Data",
             body = "There is nothing to display here yet.",
             variant = CardVariant.Filled,
-            accentColor = MaterialTheme.colorScheme.secondary
         )
     }
 }
@@ -149,9 +144,8 @@ private fun CardWithActionPreview() {
             title = "Something went wrong",
             body = "Please try again.",
             variant = CardVariant.Filled,
-            accentColor = MaterialTheme.colorScheme.error,
             actionLabel = "Retry",
-            onAction = {}
+            onAction = {},
         )
     }
 }

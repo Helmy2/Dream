@@ -16,7 +16,7 @@ fun Snackbar(
     message: String,
     modifier: Modifier = Modifier,
     actionLabel: String? = null,
-    onAction: (() -> Unit)? = null
+    onAction: (() -> Unit)? = null,
 ) {
     M3Snackbar(
         modifier = modifier,
@@ -27,11 +27,11 @@ fun Snackbar(
                 TextButton(onClick = onAction) {
                     Text(
                         text = actionLabel,
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.primary,
                     )
                 }
             }
-        }
+        },
     ) {
         Text(text = message)
     }
@@ -44,7 +44,7 @@ private fun SnackbarPreview() {
         Snackbar(
             message = "Changes saved",
             actionLabel = "Undo",
-            onAction = {}
+            onAction = {},
         )
     }
 }

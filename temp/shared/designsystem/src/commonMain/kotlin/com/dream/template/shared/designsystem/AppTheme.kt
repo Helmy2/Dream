@@ -5,8 +5,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.unit.dp
 
 private val LightColors = lightColorScheme(
@@ -21,7 +21,7 @@ private val LightColors = lightColorScheme(
     onSurfaceVariant = DreamOnSurfaceVariantLight,
     outline = DreamOutlineLight,
     error = DreamErrorLight,
-    onError = DreamOnErrorLight
+    onError = DreamOnErrorLight,
 )
 
 private val DarkColors = darkColorScheme(
@@ -36,7 +36,7 @@ private val DarkColors = darkColorScheme(
     onSurfaceVariant = DreamOnSurfaceVariantDark,
     outline = DreamOutlineDark,
     error = DreamErrorDark,
-    onError = DreamOnErrorDark
+    onError = DreamOnErrorDark,
 )
 
 data class DreamSpacing(
@@ -44,7 +44,7 @@ data class DreamSpacing(
     val sm: androidx.compose.ui.unit.Dp = 8.dp,
     val md: androidx.compose.ui.unit.Dp = 16.dp,
     val lg: androidx.compose.ui.unit.Dp = 24.dp,
-    val xl: androidx.compose.ui.unit.Dp = 32.dp
+    val xl: androidx.compose.ui.unit.Dp = 32.dp,
 )
 
 val LocalDreamSpacing = staticCompositionLocalOf { DreamSpacing() }
@@ -60,7 +60,7 @@ fun AppTheme(content: @Composable () -> Unit) {
         MaterialTheme(
             colorScheme = if (isSystemInDarkTheme()) DarkColors else LightColors,
             typography = DreamTypography,
-            content = content
+            content = content,
         )
     }
 }

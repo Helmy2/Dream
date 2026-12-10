@@ -29,7 +29,7 @@ fun Button(
     size: ComponentSize = ComponentSize.Medium,
     enabled: Boolean = true,
     leadingIcon: (@Composable () -> Unit)? = null,
-    trailingIcon: (@Composable () -> Unit)? = null
+    trailingIcon: (@Composable () -> Unit)? = null,
 ) {
     val contentPadding = when (size) {
         ComponentSize.Small -> PaddingValues(horizontal = DreamTheme.spacing.sm)
@@ -62,27 +62,29 @@ fun Button(
                 contentPadding = contentPadding,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = containerColor,
-                    contentColor = contentColor
+                    contentColor = contentColor,
                 ),
-                content = content
+                content = content,
             )
         }
+
         ButtonVariant.Outlined -> {
             OutlinedButton(
                 onClick = onClick,
                 modifier = modifier,
                 enabled = enabled,
                 contentPadding = contentPadding,
-                content = content
+                content = content,
             )
         }
+
         ButtonVariant.Tertiary -> {
             TextButton(
                 onClick = onClick,
                 modifier = modifier,
                 enabled = enabled,
                 contentPadding = contentPadding,
-                content = content
+                content = content,
             )
         }
     }
@@ -95,7 +97,7 @@ private fun ButtonPrimaryPreview() {
         Button(
             text = "Primary",
             onClick = {},
-            leadingIcon = { Icon(Icons.Default.Favorite, contentDescription = null) }
+            leadingIcon = { Icon(Icons.Default.Favorite, contentDescription = null) },
         )
     }
 }
@@ -108,7 +110,7 @@ private fun ButtonOutlinedPreview() {
             text = "Outlined",
             onClick = {},
             variant = ButtonVariant.Outlined,
-            leadingIcon = { Icon(Icons.Default.Add, contentDescription = null) }
+            leadingIcon = { Icon(Icons.Default.Add, contentDescription = null) },
         )
     }
 }
@@ -121,7 +123,7 @@ private fun ButtonTertiaryPreview() {
             text = "Edit",
             onClick = {},
             variant = ButtonVariant.Tertiary,
-            leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) }
+            leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
         )
     }
 }
@@ -134,7 +136,7 @@ private fun ButtonDestructivePreview() {
             text = "Delete",
             onClick = {},
             variant = ButtonVariant.Destructive,
-            leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null) }
+            leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null) },
         )
     }
 }
@@ -147,7 +149,7 @@ private fun ButtonLargePreview() {
             text = "Large Button",
             onClick = {},
             size = ComponentSize.Large,
-            leadingIcon = { Icon(Icons.Default.Favorite, contentDescription = null) }
+            leadingIcon = { Icon(Icons.Default.Favorite, contentDescription = null) },
         )
     }
 }

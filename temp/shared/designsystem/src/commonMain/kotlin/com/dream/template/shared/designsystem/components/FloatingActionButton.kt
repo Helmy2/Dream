@@ -11,17 +11,13 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.dream.template.shared.designsystem.AppTheme
 
 @Composable
-fun FloatingActionButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit
-) {
+fun FloatingActionButton(onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     M3FloatingActionButton(
         onClick = onClick,
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.primary,
         contentColor = MaterialTheme.colorScheme.onPrimary,
-        content = content
+        content = content,
     )
 }
 

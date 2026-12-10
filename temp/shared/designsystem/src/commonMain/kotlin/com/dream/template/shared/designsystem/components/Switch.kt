@@ -19,11 +19,11 @@ fun Switch(
     onCheckedChange: ((Boolean) -> Unit)?,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    label: String? = null
+    label: String? = null,
 ) {
     Row(
         modifier = modifier,
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         M3Switch(
             checked = checked,
@@ -33,14 +33,14 @@ fun Switch(
                 checkedThumbColor = MaterialTheme.colorScheme.primary,
                 checkedTrackColor = MaterialTheme.colorScheme.primaryContainer,
                 uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant
-            )
+                uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant,
+            ),
         )
         if (label != null) {
             Text(
                 text = label,
                 style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(start = DreamTheme.spacing.sm)
+                modifier = Modifier.padding(start = DreamTheme.spacing.sm),
             )
         }
     }

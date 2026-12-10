@@ -16,7 +16,7 @@ fun Slider(
     enabled: Boolean = true,
     valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
     steps: Int = 0,
-    onValueChangeFinished: (() -> Unit)? = null
+    onValueChangeFinished: (() -> Unit)? = null,
 ) {
     M3Slider(
         value = value,
@@ -29,8 +29,8 @@ fun Slider(
         colors = SliderDefaults.colors(
             thumbColor = MaterialTheme.colorScheme.primary,
             activeTrackColor = MaterialTheme.colorScheme.primary,
-            inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant
-        )
+            inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant,
+        ),
     )
 }
 

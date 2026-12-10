@@ -15,8 +15,10 @@ class WiringTest {
     @Test
     fun `W1 umbrella-ui depends on the feature's impl and api`() = check {
         val deps = Project.projectDeps(umbrellaUi)
-        for (f in features.filter { it.exists("impl") }) for (layer in listOf("impl", "api")) {
-            if (f.path(layer) !in deps) add("W1", umbrellaUi, "does not depend on ${f.path(layer)}")
+        for (f in features.filter { it.exists("impl") }) {
+            for (layer in listOf("impl", "api")) {
+                if (f.path(layer) !in deps) add("W1", umbrellaUi, "does not depend on ${f.path(layer)}")
+            }
         }
     }
 
@@ -26,7 +28,9 @@ class WiringTest {
         for (f in features.filter { it.exists("impl") }) {
             declared(f.path("impl"), Regex("""^val\s+(\w+)\s*=\s*module\b""", RegexOption.MULTILINE))
                 .filter { !Regex("""\b$it\b""").containsMatchIn(umbrella) }
-                .forEach { add("W2", f.path("impl"), "Koin module `$it` is not installed in appModules (shared/umbrella-ui)") }
+                .forEach {
+                    add("W2", f.path("impl"), "Koin module `$it` is not installed in appModules (shared/umbrella-ui)")
+                }
         }
     }
 
@@ -44,7 +48,9 @@ class WiringTest {
         val umbrellas = text(Project.dir(umbrellaUi).resolve("src")) + text(Project.dir(umbrellaCore).resolve("src"))
         for (f in features.filter { it.exists("data") }) {
             declared(f.path("data"), Regex("""\bfun\s+(\w+Module)\s*\(""")).filter { "$it(" !in umbrellas }
-                .forEach { add("W4", f.path("data"), "`$it()` is not called from shared/umbrella-ui or shared/umbrella-core") }
+                .forEach {
+                    add("W4", f.path("data"), "`$it()` is not called from shared/umbrella-ui or shared/umbrella-core")
+                }
         }
     }
 
@@ -54,12 +60,14 @@ class WiringTest {
         for (f in features.filter { it.exists("data") && it.hasIos }) {
             val accessor = f.accessor("data")
             if ("api($accessor)" !in build) add("I4", umbrellaCore, "has no `api($accessor)`")
-            if ("configure($accessor)" !in build) add("I4", umbrellaCore, "has no `configure($accessor) { rootPackage = ... }`")
+            if ("configure($accessor)" !in build) add("I4", umbrellaCore, "has no `configure($accessor) { ... }`")
         }
     }
 
-    private fun declared(module: String, pattern: Regex) =
-        Project.sources(module).flatMap { file -> pattern.findAll(file.readText()).map { it.groupValues[1] }.toList() }.distinct()
+    private fun declared(module: String, pattern: Regex) = Project.sources(module)
+        .flatMap { file -> pattern.findAll(file.readText()).map { it.groupValues[1] }.toList() }
+        .distinct()
 
-    private fun text(dir: File) = dir.walkTopDown().filter { it.isFile && it.extension == "kt" }.joinToString("\n") { it.readText() }
+    private fun text(dir: File) =
+        dir.walkTopDown().filter { it.isFile && it.extension == "kt" }.joinToString("\n") { it.readText() }
 }

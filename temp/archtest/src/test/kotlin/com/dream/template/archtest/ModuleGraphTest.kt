@@ -11,16 +11,26 @@ class ModuleGraphTest {
 
     @Test
     fun `M1 every feature has domain, api and impl modules`() = check {
-        for (f in features) for (layer in listOf("domain", "api", "impl")) {
-            if (!f.exists(layer)) add("M1", f.path(layer), "missing; create feature/${f.name}-$layer/build.gradle.kts")
+        for (f in features) {
+            for (layer in listOf("domain", "api", "impl")) {
+                if (!f.exists(layer)) {
+                    add(
+                        "M1",
+                        f.path(layer),
+                        "missing; create feature/${f.name}-$layer/build.gradle.kts",
+                    )
+                }
+            }
         }
     }
 
     @Test
     fun `M2 every feature module on disk is included`() = check {
-        for (f in features) for (layer in Feature.LAYERS) {
-            if (f.exists(layer) && f.path(layer) !in Project.modules) {
-                add("M2", f.path(layer), "not included; add include(\"${f.path(layer)}\") to settings.gradle.kts")
+        for (f in features) {
+            for (layer in Feature.LAYERS) {
+                if (f.exists(layer) && f.path(layer) !in Project.modules) {
+                    add("M2", f.path(layer), "not included; add include(\"${f.path(layer)}\") to settings.gradle.kts")
+                }
             }
         }
     }
@@ -34,7 +44,17 @@ class ModuleGraphTest {
 
     @Test
     fun `D1 domain is pure Kotlin`() = check {
-        val bannedDeps = listOf("-data", "-impl", "-api", ":core-data", ":designsystem", ":navigation", ":core-presentation", ":umbrella-")
+        val bannedDeps =
+            listOf(
+                "-data",
+                "-impl",
+                "-api",
+                ":core-data",
+                ":designsystem",
+                ":navigation",
+                ":core-presentation",
+                ":umbrella-",
+            )
         for (f in features.filter { it.exists("domain") }) {
             val path = f.path("domain")
             Project.projectDeps(path).filter { dep -> bannedDeps.any { it in dep } }
@@ -71,7 +91,8 @@ class ModuleGraphTest {
         for (f in features.filter { it.exists("data") }) {
             val path = f.path("data")
             Project.projectDeps(path).filter { dep ->
-                dep.endsWith("-impl") || listOf(":core-presentation", ":designsystem", ":navigation").any { dep.endsWith(it) }
+                dep.endsWith("-impl") ||
+                    listOf(":core-presentation", ":designsystem", ":navigation").any { dep.endsWith(it) }
             }.forEach { add("D4", path, "depends on $it") }
             libraries(path, "compose").forEach { add("D4", path, "uses library $it") }
         }
@@ -85,26 +106,38 @@ class ModuleGraphTest {
             for (layer in listOf("api", "domain")) {
                 if (f.path(layer) !in deps) add("D5", path, "does not depend on ${f.path(layer)}")
             }
-            if (f.path("data") in deps) add("D5", path, "depends on ${f.path("data")}; data is wired in shared/umbrella-ui")
+            if (f.path("data") in
+                deps
+            ) {
+                add("D5", path, "depends on ${f.path("data")}; data is wired in shared/umbrella-ui")
+            }
         }
     }
 
     @Test
     fun `X1 only umbrella-ui depends on a feature impl`() = check {
-        for (f in features) for (module in Project.modules) {
-            if (module in f.ownModules || module == ":shared:umbrella-ui") continue
-            if (f.path("impl") in Project.projectDeps(module)) {
-                add("X1", module, "depends on ${f.path("impl")}; callers use ${f.path("api")}")
+        for (f in features) {
+            for (module in Project.modules) {
+                if (module in f.ownModules || module == ":shared:umbrella-ui") continue
+                if (f.path("impl") in Project.projectDeps(module)) {
+                    add("X1", module, "depends on ${f.path("impl")}; callers use ${f.path("api")}")
+                }
             }
         }
     }
 
     @Test
     fun `X2 no other module depends on a feature's data (warning)`() {
-        for (f in features) for (module in Project.modules) {
-            if (module in f.ownModules || module.startsWith(":shared:umbrella-")) continue
-            if (f.path("data") in Project.projectDeps(module)) {
-                warn("X2", module, "depends on ${f.path("data")}; record the cross-feature reuse in specs/decisions.yaml")
+        for (f in features) {
+            for (module in Project.modules) {
+                if (module in f.ownModules || module.startsWith(":shared:umbrella-")) continue
+                if (f.path("data") in Project.projectDeps(module)) {
+                    warn(
+                        "X2",
+                        module,
+                        "depends on ${f.path("data")}; record the cross-feature reuse in specs/decisions.yaml",
+                    )
+                }
             }
         }
     }

@@ -1,9 +1,9 @@
 package com.dream.template.shared.core.domain
 
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 
 class TimeProviderTest {
     private val timeProvider = FixedTimeProvider(
@@ -54,9 +54,7 @@ class TimeProviderTest {
         )
     }
 
-    private class FixedTimeProvider(
-        private val millis: Long,
-    ) : TimeProvider {
+    private class FixedTimeProvider(private val millis: Long) : TimeProvider {
         override fun nowMillis(): Long = millis
 
         override fun timeZone(): TimeZone = TimeZone.UTC
