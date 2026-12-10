@@ -128,7 +128,7 @@ When a rule changes, edit its file and its line here together.
 - [di-4] `factory { }` for stateless helpers (mappers), `single { }` for repositories
 - [di-5] Feature `impl` Koin modules install Navigation 3 entry providers
 - [di-6] `shared/umbrella-ui` aggregates all feature Koin modules before `NavDisplay` renders
-- [di-7] `./gradlew :shared:umbrella-core:testAndroidHostTest` runs `CoreModuleTest`, which only checks that `coreModule()` resolves `TimeProvider`; feature registrations are not covered
+- [di-7] Every feature Koin module goes in `appModules` (shared/umbrella-ui); `KoinGraphTest` (`./gradlew :shared:umbrella-ui:testAndroidHostTest`) verifies the whole graph
 
 ## Composition Root [16]
 

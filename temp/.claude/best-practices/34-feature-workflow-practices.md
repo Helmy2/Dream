@@ -5,7 +5,7 @@ The starter has no feature modules. Features are built from the architecture rul
 ### 34.1 The placeholder home and the first feature
 
 - The starter ships a placeholder home screen: `HomeRoute` and `placeholderHomeModule` in `shared/umbrella-ui` on Android, and an empty state in `ContentView.swift` on iOS.
-- The first real feature replaces the placeholder: point `navigatorModule` at the feature's route, add the feature's Koin modules to `initKoin`, delete `PlaceholderHome.kt`, and remove the `placeholder_*` strings on both platforms.
+- The first real feature replaces the placeholder: point `navigatorModule` at the feature's route, add the feature's Koin modules to `appModules`, delete `PlaceholderHome.kt`, and remove the `placeholder_*` strings on both platforms.
 - The "First Feature" section of `.claude/guidance/new-feature-checklist.md` lists every step.
 
 ### 34.2 Finish with the Gate

@@ -19,5 +19,8 @@ kotlin {
             implementation(libs.koin.core)
             implementation(libs.koin.composeNavigation3)
         }
+        getByName("androidHostTest").dependencies {
+            implementation(libs.koin.test)
+        }
     }
 }

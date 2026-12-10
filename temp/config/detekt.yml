@@ -16,6 +16,8 @@ complexity:
 naming:
   FunctionNaming:
     ignoreAnnotated: ["Composable"]
+    # Test names are sentences in backticks; the default excludes miss KMP's androidHostTest and iosTest.
+    excludes: ["**/test/**", "**/*Test/**"]
   # A Compose file is named after its main composable, not after a helper class it also declares.
   MatchingDeclarationName:
     active: false

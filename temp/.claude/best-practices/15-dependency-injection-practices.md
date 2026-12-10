@@ -124,17 +124,14 @@ fun featureDataModule() = module {
 }
 ```
 
-**Umbrella import** (in `shared/umbrella-ui/src/commonMain/kotlin/.../di/UiModule.kt`): add both to the `modules(...)` list in `initKoin`:
+**Umbrella import** (in `shared/umbrella-ui/src/commonMain/kotlin/.../di/UiModule.kt`): add both to `appModules`, the list `initKoin` starts and `KoinGraphTest` verifies:
 ```kotlin
-startKoin {
-    appDeclaration()
-    modules(
-        coreModule(appContext),
-        featureDataModule(),
-        featureModule,
-        navigatorModule,
-    )
-}
+fun appModules(appContext: Any? = null): List<Module> = listOf(
+    coreModule(appContext),
+    featureDataModule(),
+    featureModule,
+    navigatorModule,
+)
 ```
 
 Best practice:
@@ -144,6 +141,6 @@ Best practice:
 - use `single { }` for repositories and shared services (one instance per app)
 - import `viewModel` from `org.koin.plugin.module.dsl.viewModel` only
 - do not use `@KoinViewModel`, `@Module`, `@ComponentScan`, or `@ComponentWithoutAnnotation` unless the user explicitly requests annotation style
-- run `./gradlew :shared:umbrella-core:testAndroidHostTest`; `CoreModuleTest` checks that `coreModule()` resolves `TimeProvider` (umbrella-ui has no tests, so feature registrations are not covered by it)
+- run `./gradlew :shared:umbrella-ui:testAndroidHostTest`; `KoinGraphTest` verifies that every definition in `appModules()` has a definition for each constructor parameter, so a module missing from `appModules` or a dependency nobody provides fails here, not at launch
 
 > **Reference:** [Koin KMP documentation](https://insert-koin.io/docs/reference/koin-mp/kmp/)

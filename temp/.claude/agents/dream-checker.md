@@ -39,10 +39,10 @@ Match a failure here before reporting it, and name the pattern with its fix:
 
 | Pattern | Symptoms | Fix |
 |---|---|---|
-| DI resolution | "No definition found for type", ViewModel creation error at launch | install every impl `module { }` and data `*Module()` in `initKoin` (W2, W4); apply `alias(libs.plugins.koin.compiler)` where the DSL is used |
+| DI resolution | "No definition found for type", ViewModel creation error at launch | install every impl `module { }` and data `*Module()` in `appModules` (W2, W4; `KoinGraphTest` in `:shared:umbrella-ui` names the missing type); apply `alias(libs.plugins.koin.compiler)` where the DSL is used |
 | iOS bridge export | "Cannot find type in scope", "Undefined symbol", "Module not found" in Swift | make the feature's `-data` (and `-domain`) an `api(...)` dependency of `shared/umbrella-core` with a `configure(...)` line (I4) |
 | Missing string | "Resource not found", key shown instead of text | add the key to `shared/core-strings` and `iosApp/src/Localizable.xcstrings`, same key and value (S4) |
-| Navigation entry | blank screen in `NavDisplay`, `Navigator.goTo()` does nothing | `navigation<Route> { }` in the impl Koin module, and that module in `initKoin` (W2, W3) |
+| Navigation entry | blank screen in `NavDisplay`, `Navigator.goTo()` does nothing | `navigation<Route> { }` in the impl Koin module, and that module in `appModules` (W2, W3) |
 | Test mock | "Unresolved reference" in tests, "Mock not configured" | Mokkery for interface mocks; declare `commonTest.dependencies` |
 
 ## Review (review mode)

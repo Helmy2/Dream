@@ -79,7 +79,7 @@ The builds, tests, and device launches that follow these checks are listed under
 - [ ] Install Navigation 3 entry providers in `feature/<feature-name>-impl` Koin module.
 - [ ] Keep shared navigation centralized in `shared/navigation`.
 - [ ] Import feature `impl` Koin modules in `shared/umbrella-ui`.
-- [ ] Add the feature's data `*Module()` to `initKoin` in `shared/umbrella-ui`; for Swift, add `api(...)` and a `configure(...)` line in `shared/umbrella-core/build.gradle.kts` (I4).
+- [ ] Add the feature's data `*Module()` and UI module to `appModules` in `shared/umbrella-ui` (`KoinGraphTest` then verifies them); for Swift, add `api(...)` and a `configure(...)` line in `shared/umbrella-core/build.gradle.kts` (I4).
 - [ ] Use Koin compiler plugin DSL; no `@KoinViewModel`, `@Module`, or `@ComponentScan`.
 - [ ] Apply the Koin compiler plugin (`alias(libs.plugins.koin.compiler)`) in `build.gradle.kts` of modules using compiler DSL.
 - [ ] Add all user-visible strings to `shared/core-strings` before writing UI text.
@@ -156,8 +156,8 @@ Apply only when feature uses dates, timestamps, or time-sensitive logic:
 
 Apply only when adding the first real feature to the empty starter. The starter ships a placeholder home screen that the first feature replaces:
 
-- [ ] Point `navigatorModule` in `shared/umbrella-ui/src/**/di/UiModule.kt` at the feature's route (`Navigator(startDestination = <FeatureRoute>)`) and add the feature's data and UI Koin modules to `initKoin`, passing any platform factories they need.
-- [ ] Delete `shared/umbrella-ui/src/**/home/PlaceholderHome.kt` and remove `placeholderHomeModule` from `initKoin`.
+- [ ] Point `navigatorModule` in `shared/umbrella-ui/src/**/di/UiModule.kt` at the feature's route (`Navigator(startDestination = <FeatureRoute>)`) and add the feature's data and UI Koin modules to `appModules`, passing any platform factories they need.
+- [ ] Delete `shared/umbrella-ui/src/**/home/PlaceholderHome.kt` and remove `placeholderHomeModule` from `appModules`.
 - [ ] Remove the `placeholder_*` keys from `shared/core-strings` and `iosApp/src/Localizable.xcstrings`.
 - [ ] iOS: replace the body of `iosApp/src/ContentView.swift` with the feature's root view (the placeholder uses `DreamEmptyStateView`).
 - [ ] Keep `iosApp/test/BridgeErrorTests.swift`; it covers generic bridge code and keeps the `appTests` bundle non-empty.
