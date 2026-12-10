@@ -36,5 +36,5 @@ Best practice:
 
 - use `xcodebuild build -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO` for structural validation of the native iOS host
 - use `./gradlew iosSimulatorArm64Test` for Kotlin tests running on the iOS simulator
-- use the `xcodebuild test` command from 38.1 for Swift unit tests (it covers the app build too)
+- use the `xcodebuild test` command from 31.1 for Swift unit tests (it covers the app build too)
 - use `xcrun simctl` for install, launch, and log inspection

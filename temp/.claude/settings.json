@@ -17,8 +17,20 @@
       "Bash(git checkout -b *)",
       "Bash(git switch -c *)",
       "Bash(git merge --squash *)",
-      "Bash(git branch -d *)",
-      "Edit(build/screens/**)"
+      "Bash(git switch main)",
+      "Bash(git checkout main)",
+      "Bash(git branch -D dream/*)",
+      "Bash(git rm *)",
+      "Bash(mkdir -p build/screens)",
+      "Edit(/build/screens/**)"
+    ],
+    "deny": [
+      "Agent(dream-general)",
+      "Agent(general-purpose)",
+      "Agent(claude)"
     ]
+  },
+  "env": {
+    "CLAUDE_CODE_FORK_SUBAGENT": "0"
   }
 }

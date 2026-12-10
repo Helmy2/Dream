@@ -103,7 +103,7 @@ The builds, tests, and device launches that follow these checks are listed under
 - [ ] After the user confirms the plan in the chat, create `dream/feature/<name>` from main.
 - [ ] Commit each green slice on the feature branch (`<feature>: slice N - <title>`); never commit to main.
 - [ ] After the Gate and the `dream-checker` review are green, present the merge summary in the chat (slices, commit hashes, checks with status) and get explicit approval.
-- [ ] On confirm: squash merge to main, delete the branch. On deny: keep the branch.
+- [ ] On confirm: `git switch main`, `git merge --squash <branch>`, `git commit -m "feat: <feature>"`, `git branch -D <branch>` (`-D`, because git does not see a squash-merged branch as merged). On deny: keep the branch.
 
 ## Slice Loop (Always)
 
@@ -161,6 +161,6 @@ Apply only when adding the first real feature to the empty starter. The starter 
 - [ ] Remove the `placeholder_*` keys from `shared/core-strings` and `iosApp/src/Localizable.xcstrings`.
 - [ ] iOS: replace the body of `iosApp/src/ContentView.swift` with the feature's root view (the placeholder uses `DreamEmptyStateView`).
 - [ ] Keep `iosApp/test/BridgeErrorTests.swift`; it covers generic bridge code and keeps the `appTests` bundle non-empty.
-- [ ] Update `AGENTS.md` and `maestro/README.md`.
+- [ ] Update `AGENTS.md` (replace the starter's placeholder-home wording with the app and its first feature) and `maestro/README.md` (list the feature's flows).
 - [ ] Run the Structure Checks and the full Gate.
 

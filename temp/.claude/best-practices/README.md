@@ -53,7 +53,7 @@ When a rule changes, edit its file and its line here together.
 
 ## Feature Module [04]
 
-- [feat-1] `domain`: entities, repository interfaces, use cases, domain errors
+- [feat-1] `domain`: entities, repository interfaces, use cases (failures use the shared `AppError`)
 - [feat-2] `data`: repository implementations, DAOs, DTOs, mappers, remote/local sources
 - [feat-3] `api`: NavKey route types only — no screens, ViewModels, Koin definitions
 - [feat-4] `impl`: screens, ViewModels, UI models, mappers, Koin module with navigation entries
@@ -65,8 +65,8 @@ When a rule changes, edit its file and its line here together.
 
 - [dep-1] `:feature:x-domain` depends only on `shared/core-domain`
 - [dep-2] `:feature:x-data` depends on its own `domain` + shared runtime
-- [dep-3] `:feature:x-api` depends only on shared navigation (NavKey)
-- [dep-4] `:feature:x-impl` depends on its own `api`, `domain`, shared presentation, design system
+- [dep-3] `:feature:x-api` depends only on the KMP Navigation 3 runtime (`libs.navigation3.runtime`, for `NavKey`) — not on `shared/navigation`, which is Compose
+- [dep-4] `:feature:x-impl` depends on its own `api`, `domain`, `shared/navigation`, `core-presentation`, `designsystem`, `core-strings`
 - [dep-5] No module outside a feature depends on `:feature:x-impl`
 - [dep-6] Other features navigate via `:feature:x-api` only
 - [dep-7] Aggregator exception: dashboard may depend on other features' `domain` only, never `impl`
@@ -75,7 +75,7 @@ When a rule changes, edit its file and its line here together.
 ## Domain [09]
 
 - [dom-1] Domain models describe business meaning, not storage shape
-- [dom-2] Use typed result wrappers: `sealed interface Result<out D, out E : DomainError>`
+- [dom-2] Return `Result<T>` from `shared/core-domain` (`Result.Success(value)` / `Result.Failure(error: AppError)`) for expected failures
 - [dom-3] Always rethrow `CancellationException` in suspend helpers
 - [dom-4] Name use cases after business intent: `ObserveX`, `SetX`, `ToggleX`, `MarkX`
 - [dom-5] Time access through `TimeProvider` only — no direct `Clock.System.now()`
@@ -118,17 +118,17 @@ When a rule changes, edit its file and its line here together.
 
 - [i18n-1] No hardcoded locale-specific symbols (currency, date separators, AM/PM) in shared code — use locale-aware formatting
 - [i18n-2] Currency formatting must accept a locale parameter or use a platform locale provider
-- [i18n-3] Date/time formatting must use locale-aware patterns, not hardcoded separators
+- [i18n-3] Date/time formatting goes through `TimeProvider.formatDate`/`formatDateTime`, which is English-only (fixed English month names); locale-aware formatting needs a platform formatter behind a shared interface
 
 ## Dependency Injection [15]
 
 - [di-1] Start Koin only through the guarded `initKoin`, called once from the host app (the starter calls it in `MainActivity.onCreate`)
 - [di-2] Koin compiler plugin DSL — no `@KoinViewModel`, `@Module`, `@ComponentScan`
-- [di-3] `viewModel<T>()` syntax — not `viewModel { }` lambda (unsupported by compiler plugin)
+- [di-3] ViewModels: `viewModel<T>()` imported from `org.koin.plugin.module.dsl.viewModel` (constructor resolved at compile time) — not a `viewModel { }` lambda
 - [di-4] `factory { }` for stateless helpers (mappers), `single { }` for repositories
 - [di-5] Feature `impl` Koin modules install Navigation 3 entry providers
 - [di-6] `shared/umbrella-ui` aggregates all feature Koin modules before `NavDisplay` renders
-- [di-7] Verify DI resolution: `./gradlew :shared:umbrella-core:testAndroidHostTest` (`CoreModuleTest` checks that `coreModule()` resolves `TimeProvider`)
+- [di-7] `./gradlew :shared:umbrella-core:testAndroidHostTest` runs `CoreModuleTest`, which only checks that `coreModule()` resolves `TimeProvider`; feature registrations are not covered
 
 ## Composition Root [16]
 
@@ -185,12 +185,12 @@ When a rule changes, edit its file and its line here together.
 - [anti-8] No overbuilt MVI framework (keep base small)
 - [anti-9] No `String.format`/`java.text.*`/`java.util.*` in `src/commonMain`
 - [anti-10] No `viewModel { }` lambda in Koin compiler plugin DSL
-- [anti-11] No hardcoded `SystemTimeProvider()` in composables — inject via Koin
+- [anti-11] No hardcoded `SystemTimeProvider` in composables — inject via Koin
 - [anti-12] No `menuAnchor()` on `ExposedDropdownMenuBox` (deprecated; use `MenuAnchorType`)
 - [anti-13] No dead code in shared core (unused classes, unused expect/actual)
 - [anti-14] No docs (READMEs, AGENTS.md) naming modules that no longer exist
 - [anti-15] No presentation-only feature tests; domain and data tests are required too
-- [anti-16] No feature-local date formatting in common code (use `TimeProvider.formatDate`/`formatDateTime`)
+- [anti-16] No feature-local date formatting in common code (use `TimeProvider.formatDate`/`formatDateTime`; English-only, see [i18n-3])
 - [anti-17] No annotation-based Koin (`@KoinViewModel`, `@Module`, `@ComponentScan`)
 - [anti-18] No SwiftUI use of Kotlin types hidden behind `implementation(...)`; Swift sees only `umbrella-core` and its `api(...)` deps
 - [anti-19] No Kotlin-to-Swift mapping spread across SwiftUI views (keep it in the bridge)

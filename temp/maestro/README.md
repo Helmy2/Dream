@@ -48,7 +48,7 @@ If Maestro `launchApp` fails on a physical Android device but `adb install` and 
 
 If iOS simulator keyboard behavior makes a flow unreliable, use the `pressKey: Enter` fallback for single-line fields and verify the completed user outcome rather than the keyboard state itself.
 
-App IDs: Android is the `applicationId` in `androidApp/build.gradle.kts` (default `com.dream.template.android`), iOS `com.dream.template.ios`. Build the apps with `./gradlew :androidApp:assembleDebug` and `xcodebuild build -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO` (see `.claude/guidance/gradle-build.md` for the artifact paths).
+App IDs: Android is the `applicationId` in `androidApp/build.gradle.kts`, iOS `com.dream.template.ios`. Build the apps with `./gradlew :androidApp:assembleDebug` and `xcodebuild build -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'generic/platform=iOS Simulator' -derivedDataPath build/xcode CODE_SIGNING_ALLOWED=NO` (see `.claude/guidance/gradle-build.md` for the artifact paths).
 
 Recommended use:
 

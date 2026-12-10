@@ -6,7 +6,7 @@ Aggregates the non-UI shared and feature modules, provides the core Koin module,
 
 - `di/coreModule(appContext)` — Koin module with `TimeProvider`, Preferences DataStore, `SessionStorage`, `HttpClientFactory`
 - Swift export config: exports `:shared:core-domain` and `:shared:core-data` (and every feature `-data` / `-domain` added with `api(...)`) as Swift modules
-- Tests: `coreModule` resolves its definitions
+- Tests: `CoreModuleTest` checks only that `coreModule()` resolves `TimeProvider`
 
 ## Uses
 

@@ -32,7 +32,7 @@ If a small fix turns out bigger, switch to normal. If it needs a new module or s
 
 Have `dream-checker` (run mode) run what fits the issue and report the output; you read it, you do not run builds or device commands yourself:
 
-- **Crash**: `adb logcat -b crash -d` / `adb logcat -d | grep -A30 'FATAL EXCEPTION'`; iOS crash reports in `~/Library/Logs/DiagnosticReports/` and `xcrun simctl spawn booted log show --last 5m --predicate 'messageType == error'`. Never use a log command that does not exit (`adb logcat` without `-d`, `log stream`). Reproduce if no steps were given.
+- **Crash**: check `adb devices` lists a device first (without one, `adb logcat` hangs); `adb logcat -b crash -d` / `adb logcat -d | grep -A30 'FATAL EXCEPTION'`; iOS crash reports in `~/Library/Logs/DiagnosticReports/` and `xcrun simctl spawn booted log show --last 5m --predicate 'messageType == error'`. Never use a log command that does not exit (`adb logcat` without `-d`, `log stream`). Reproduce if no steps were given.
 - **Logic, data, state, navigation**: run the affected modules' tests (`./gradlew :feature:<name>-<layer>:testAndroidHostTest`); if they pass but behavior is wrong, compare the behavior with the module READMEs and trace the data flow.
 - **Build**: `./gradlew :androidApp:assembleDebug` or the `xcodebuild build` command; capture the first error. Use `dream-research` (external mode) for unfamiliar errors.
 - **Visual or layout**: have `dream-checker` capture a screenshot and the `maestro hierarchy` element tree (before). Compare with the states and components the impl README lists. No device? Ask the user for a screenshot.
@@ -58,7 +58,7 @@ Have `dream-checker` run the targeted checks for the layer fixed (run mode) plus
 
 | Fixed layer | Checks |
 |---|---|
-| domain / data / api | `./gradlew :feature:<name>-<layer>:testAndroidHostTest` |
+| domain / data / api | `./gradlew :feature:<name>-<layer>:testAndroidHostTest` + `:iosSimulatorArm64Test`, + `xcodebuild test` when the module is exported to Swift |
 | impl (Android) | `./gradlew :feature:<name>-impl:testAndroidHostTest` + `./gradlew :androidApp:assembleDebug` + launch |
 | iosApp | `xcodebuild test` + `xcrun simctl` install and launch |
 | umbrella / wiring / shared | the full Gate in `.claude/agents/dream-general.md` |
@@ -72,8 +72,8 @@ Repair until green or a repair limit is hit ("Repair Limits" in `.claude/agents/
 ## 6. Finish
 
 - Run `git status` and `git diff --stat`; stage only intended files.
-- `dream-checker` reviews the change (review mode) when more than 2 files changed or a shared module changed.
+- `dream-checker` reviews the change (review mode) when more than 2 files changed or a shared module changed. Its `critical` and `warning` defects go back to `dream-implementer` without asking, max 2 rounds, then to the user.
 - **Small fix**: commit on the current branch (never `main`; see step 1) after the checks pass and report the commit.
-- **Normal fix**: commit on the fix branch, present the summary in the chat (root cause, files changed, checks with status), and ask before squash-merging to main. On deny, keep the branch.
+- **Normal fix**: commit on the fix branch, present the summary in the chat (root cause, files changed, checks with status), and ask before squash-merging to main (the merge steps in "After the last slice" in `.claude/agents/dream-general.md`). On deny, keep the branch.
 
 Never commit a red or partial state, and never merge an unreviewed one.

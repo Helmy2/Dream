@@ -46,9 +46,9 @@ Best practice:
 
 ### 30.6 Use Mokkery for mocks
 
-The project bundles [Mokkery](https://mokkery.dev) 3.4.1 as the KMP-native mocking library. It uses a Kotlin compiler plugin (not reflection), so it works on all targets including iOS and Wasm.
+The project bundles [Mokkery](https://mokkery.dev) (version `mokkery` in `gradle/libs.versions.toml`, currently 3.7.0) as the KMP-native mocking library. It uses a Kotlin compiler plugin (not reflection), so it works on all targets including iOS and Wasm.
 
-- **No per-module setup** — Mokkery is test-only: the dependency and compiler plugin are applied through `test-dependencies` and `test-settings.kotlin.compilerPlugins` in the common template; never in main code
+- **No per-module setup** — the `dream.kmp.android` convention plugin (`build-logic`) applies the `dev.mokkery` Gradle plugin and adds `mokkery-coroutines` to `commonTest`; use it only in tests, never in main code
 - **Suspend-friendly** — use `everySuspend` for coroutine methods and `verifySuspend` for interaction checks
 - **Mock at method level** — create mocks inside individual test methods rather than as shared fields to keep tests isolated
 

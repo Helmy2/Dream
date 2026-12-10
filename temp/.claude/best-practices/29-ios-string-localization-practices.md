@@ -102,8 +102,8 @@ plutil -p /path/to/build/Products/Debug-iphonesimulator/iosApp.app/en.lproj/Loca
 
 - confirm expected keys are present with the correct English values
 - a missing key at runtime is most likely an xcstrings format issue (trailing comma, missing stringUnit wrapper, or encoding) — `plutil` will surface structural errors before the app runs
-- check that the source `.xcstrings` file (JSON) parses as a pre-build sanity check:
+- check that the source `.xcstrings` file is strict JSON as a pre-build sanity check (`plutil -convert xml1` accepts trailing commas, so it is not enough):
 
 ```bash
-plutil -convert xml1 -o /dev/null iosApp/src/Localizable.xcstrings
+python3 -m json.tool iosApp/src/Localizable.xcstrings >/dev/null
 ```

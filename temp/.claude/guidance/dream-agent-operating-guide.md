@@ -60,19 +60,19 @@ A slice, normal fix, or feature is green only when the Gate passes: the Structur
 
 ## Git
 
-- Branch after the plan is confirmed, before any code: `dream/feature/<name>`, `dream/fix/<desc>`, `dream/repair/<desc>`. Small fixes may commit on the current branch unless it is `main`
-- Never commit to main (the one exception is `/dream-init`'s initial scaffold commit). Commit each green slice on the branch (`<feature>: slice N - <title>`) without asking; those commits are the checkpoints, and a failed later slice can roll back to the last one
+- Branch after the plan is confirmed, before any code (a `/dream-fix` with a crash log branches right after diagnosis): `dream/feature/<name>`, `dream/fix/<desc>`, `dream/repair/<desc>`. Small fixes may commit on the current branch unless it is `main`
+- Never commit to main (the one exception is `/dream-init`'s initial scaffold commit). Commit each green slice on the branch (`<feature>: slice N - <title>`; a slice the user chose to skip checks for gets `(unverified: <checks>)`) without asking; those commits are the checkpoints, and a failed later slice can roll back to the last one
 - Before committing: `git status`, `git diff`, `git log --oneline -10`; stage only intended files; conventional messages (`feat:`, `fix:`, `chore:`, `docs:`), except slice and review commits, which use `<feature>: slice N - <title>` and `<feature>: review fixes`
 - Never commit a red Gate or a partial state, and never merge to main before the review and the user's yes. Never amend, force push, or reset unless the user asks
 - Review defects: fix `critical` and `warning` ones through `dream-implementer` without asking, re-run the Gate and the review, and commit `<feature>: review fixes`; after 2 rounds present what is left by severity. Open defects go in the merge summary
-- When the Gate and review are green, present the merge summary and wait for an explicit yes; then squash-merge to main and delete the branch. On no, keep the branch
+- When the Gate and review are green, present the merge summary and wait for an explicit yes; then `git switch main`, `git merge --squash <branch>`, `git commit -m "feat: <feature>"`, `git branch -D <branch>` (`-D`, because git does not see a squash-merged branch as merged). On no, keep the branch
 
 ## Models
 
-No agent pins a model: `dream-general` uses the session's model, and subagents use Claude Code's default subagent model (normally the session's). `/dream-init` lets the user pin one per agent with a `model:` line in its frontmatter in `.claude/agents/` (for `dream-general`, which runs as the main session, this sets the session's model):
+No agent pins a model: `dream-general` uses the session's model, and subagents use Claude Code's default subagent model (normally the session's). `/dream-init` lets the user pin one per agent with a `model:` line in its frontmatter in `.claude/agents/` (for `dream-general`, which runs as the main session, this sets the session's model). Claude Code always asks before editing files under `.claude/`:
 
 ```yaml
-model: sonnet   # opus, sonnet, haiku, inherit, or a full model ID
+model: sonnet   # opus, sonnet, haiku, fable, inherit, or a full model ID
 ```
 
 Agents that read screenshots (`dream-general`, `dream-checker`, and `dream-implementer` for UI work) need image input. Without it, use the `maestro hierarchy` element tree and crash logs and report visual checks as `not run`.

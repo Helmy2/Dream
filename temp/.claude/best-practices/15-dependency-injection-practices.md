@@ -37,11 +37,11 @@ If a screen state holder is a lifecycle `ViewModel`, register it with the DI con
 
 Best practice:
 
-- use Koin's `viewModel` or `viewModelOf` DSL for shared view models inside the feature `impl` Koin module
+- register view models with `viewModel<FeatureViewModel>()` inside the feature `impl` Koin module
 - let Compose retrieve view models through `koinViewModel()` instead of building them from `rememberCoroutineScope()`
 - keep runtime parameters explicit and rare
 - keep ViewModel and Navigation 3 entry-provider modules out of SwiftUI-facing `umbrella-core` modules
-- use compiler-plugin DSL imports from `org.koin.plugin.module.dsl.*` when using compile-safe registrations such as `viewModel<FeatureViewModel>()`
+- import it as `org.koin.plugin.module.dsl.viewModel`; the Koin compiler plugin resolves the constructor at compile time, so there is no lambda
 - do not use annotation-based DI such as `@KoinViewModel`, `@Module`, or `@ComponentScan` unless the user explicitly requests annotation style
 
 ### 15.5 Feature impl installs Navigation 3 entry providers
@@ -67,7 +67,7 @@ Best practice:
 
 ### 15.7 Koin compiler plugin setup reference
 
-**Plugin setup** (per module in `build.gradle.kts`, only in modules that declare Koin modules):
+**Plugin setup** (per module in `build.gradle.kts`, only in modules that use the Koin compiler-plugin DSL, such as `viewModel<T>()`; plain `module { single { } }` needs no plugin):
 ```kotlin
 plugins {
     id("dream.feature.impl")
@@ -88,18 +88,16 @@ commonMain.dependencies {
 
 **Compiler DSL registrations** (in `feature/<name>-impl/src/commonMain/kotlin/.../di/FeatureModule.kt`):
 ```kotlin
+import org.koin.compose.koinInject
+import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.dsl.module
-import org.koin.core.module.dsl.viewModel
-import org.koin.core.module.dsl.factory
-import org.koin.compose.navigation.koinNavViewModel
+import org.koin.dsl.navigation3.navigation
+import org.koin.plugin.module.dsl.viewModel
 
 @OptIn(KoinExperimentalAPI::class)
 val featureModule = module {
-    // Repository (singleton)
-    single<FeatureRepository> { FeatureRepositoryImpl(get(), get()) }
-
-    // ViewModel (lifecycle-backed)
-    viewModel<FeatureViewModel> { FeatureViewModel(get(), get()) }
+    // ViewModel (lifecycle-backed; constructor resolved by the compiler plugin)
+    viewModel<FeatureViewModel>()
 
     // PresentationMapper (factory — new instance per injection)
     factory { FeaturePresentationMapper(get()) }
@@ -114,19 +112,37 @@ val featureModule = module {
 }
 ```
 
-**Umbrella import** (in `shared/umbrella-ui/src/commonMain/kotlin/.../UiModule.kt`):
+The repository binding does not belong here: `impl` never depends on its own `-data` (check D5).
+
+**Data module** (in `feature/<name>-data/src/commonMain/kotlin/.../di/FeatureDataModule.kt`):
 ```kotlin
-val UiModule = module {
-    includes(featureModule)
+import org.koin.dsl.module
+
+fun featureDataModule() = module {
+    // Repository (singleton)
+    single<FeatureRepository> { FeatureRepositoryImpl(get(), get()) }
+}
+```
+
+**Umbrella import** (in `shared/umbrella-ui/src/commonMain/kotlin/.../di/UiModule.kt`): add both to the `modules(...)` list in `initKoin`:
+```kotlin
+startKoin {
+    appDeclaration()
+    modules(
+        coreModule(appContext),
+        featureDataModule(),
+        featureModule,
+        navigatorModule,
+    )
 }
 ```
 
 Best practice:
 
-- use `viewModel<T> { }` for ViewModels (lifecycle-aware scoping; the bare `viewModel { }` lambda is unsupported by the compiler plugin, [di-3])
+- use `viewModel<T>()` for ViewModels, never a `viewModel { }` lambda ([di-3])
 - use `factory { }` for stateless helpers like mappers (new instance per injection)
 - use `single { }` for repositories and shared services (one instance per app)
-- import from `org.koin.plugin.module.dsl.*` for compile-safe registrations
+- import `viewModel` from `org.koin.plugin.module.dsl.viewModel` only
 - do not use `@KoinViewModel`, `@Module`, `@ComponentScan`, or `@ComponentWithoutAnnotation` unless the user explicitly requests annotation style
 - run `./gradlew :shared:umbrella-core:testAndroidHostTest`; `CoreModuleTest` checks that `coreModule()` resolves `TimeProvider` (umbrella-ui has no tests, so feature registrations are not covered by it)
 

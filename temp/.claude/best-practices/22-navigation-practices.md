@@ -113,14 +113,16 @@ val navigatorModule = module { single { Navigator(startDestination = SampleListR
 
 **NavDisplay** (in `shared/navigation` or app shell):
 ```kotlin
+@OptIn(KoinExperimentalAPI::class)
 @Composable
-fun AppNavigation(navigator: Navigator) {
+fun AppNavigation() {
+    val navigator = koinInject<Navigator>()
+
     NavDisplay(
         backStack = navigator.backStack,
         onBack = { navigator.goBack() },
-        entryProvider = entryProvider {
-            // Entry providers are installed by feature Koin modules
-        }
+        // Collects the navigation<Route> { } entries installed by feature Koin modules
+        entryProvider = koinEntryProvider<NavKey>()
     )
 }
 ```

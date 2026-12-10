@@ -182,8 +182,8 @@ suspend fun <Feature>Repository.loadItemsOrThrow(): List<<Type>> = when (val res
 
 Error fidelity note:
 
-- `RuntimeException(result.error.toString())` loses typed `DomainError` information
-- for MVP this is acceptable; for production, consider mapping domain errors to typed Swift enums at the bridge boundary
+- `RuntimeException(result.error.toString())` loses the typed `AppError` (`Unknown` / `Message`)
+- for MVP this is acceptable; for production, consider mapping `AppError` cases to typed Swift errors at the bridge boundary
 
 ### 27.11 Flows in Swift with Swift export
 

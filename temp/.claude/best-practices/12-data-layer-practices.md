@@ -65,7 +65,7 @@ Recommended mapper placement:
 - data layer: DTO <-> entity <-> domain mapping stays in the **feature's** data layer, not the shared data layer
 - presentation layer: domain -> UI mapping stays in presentation
 
-Anti-example: mappers that convert `Entity → FeatureDomainModel` belong in `feature/<name>-data/.../mapper/`, not in `shared/core-data/mapper/`. The shared data module owns entities and DAOs, not domain-bound mappers. Placing feature mappers in shared data creates unnecessary coupling and breaks the feature boundary.
+Anti-example: mappers that convert `Entity → FeatureDomainModel` belong in `feature/<name>-data/.../mapper/`, not in `shared/core-data/mapper/`. Feature entities, DAOs, and the Room database live in the feature's own `-data` module too; `shared/core-data` keeps only feature-independent infrastructure such as the Room builder policy, DataStore, and the HTTP client factory. Placing feature mappers in shared data creates unnecessary coupling and breaks the feature boundary.
 
 Recommended mapper style:
 

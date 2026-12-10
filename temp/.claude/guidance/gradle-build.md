@@ -11,7 +11,7 @@ Dream builds with **Gradle** (Kotlin DSL, wrapper `./gradlew`, Gradle 9.9.3), Ko
 | iOS simulator unit tests, all KMP modules | `./gradlew iosSimulatorArm64Test` |
 | Test one module | `./gradlew :feature:<name>-impl:testAndroidHostTest` (or `:shared:core-domain:allTests` for every platform) |
 | Android debug APK | `./gradlew :androidApp:assembleDebug` |
-| iOS app build | `xcodebuild build -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO` |
+| iOS app build | `xcodebuild build -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'generic/platform=iOS Simulator' -derivedDataPath build/xcode CODE_SIGNING_ALLOWED=NO` |
 | Swift tests (also builds the app) | `xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=<iPhone>' CODE_SIGNING_ALLOWED=NO` |
 | List a module's tasks | `./gradlew :shared:core-data:tasks --all` |
 | Clean | `./gradlew clean` |
@@ -67,7 +67,7 @@ Change shared build settings in `build-logic`, not in individual modules.
 ```kotlin
 plugins {
     id("dream.kmp.library")                 // or dream.compose / dream.feature.impl
-    alias(libs.plugins.koin.compiler)       // modules that declare Koin modules (-data, -impl, navigation, umbrella-core)
+    alias(libs.plugins.koin.compiler)       // modules that use the Koin compiler-plugin DSL (-data, -impl, navigation, umbrella-core)
 }
 
 kotlin {

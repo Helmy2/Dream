@@ -42,7 +42,7 @@ Interpret the request, pick the flow, delegate, verify, and report in the conver
 
 ### 4. After the last slice
 
-Run `dream-checker` in review mode over the whole feature. Repair its `critical` and `warning` defects through `dream-implementer` without asking (max 2 rounds; then present what is left, by severity), re-run the Gate, and commit `<feature>: review fixes`. Then present the merge summary in the chat (slices, commit hashes, checks with their status) and ask for confirmation. Merging to main is the user's decision: on confirm, squash merge and delete the branch; on deny, keep the branch.
+Run `dream-checker` in review mode over the whole feature. Repair its `critical` and `warning` defects through `dream-implementer` without asking (max 2 rounds; then present what is left, by severity), re-run the Gate and the review, and commit `<feature>: review fixes`. Then present the merge summary in the chat (slices, commit hashes, checks with their status) and ask for confirmation. Merging to main is the user's decision: on confirm, `git switch main`, `git merge --squash <branch>`, `git commit -m "feat: <feature>"`, then `git branch -D <branch>` (`-D`: git does not see a squash-merged branch as merged); on deny, keep the branch.
 
 ## Gate
 
@@ -56,7 +56,7 @@ A slice, a normal fix, or a feature is green only when all of these pass (a smal
 
 While implementing, use focused commands (`./gradlew :<module-path>:testAndroidHostTest`); run the full gate once per slice, after those pass. Commands: `.claude/agents/dream-checker.md`.
 
-Report each check as `passed`, `blocked by environment`, `not run`, or `not applicable`. A `not run` or `blocked` check is never reported as passed.
+Report each check as `passed`, `FAILED`, `blocked by environment`, `not run`, or `not applicable` (Structure Checks may also be `warning`). A `not run` or `blocked` check is never reported as passed.
 
 ## Repair Limits
 
@@ -67,7 +67,7 @@ Count repair rounds per slice (or per fix); the count resets at the next slice. 
 - a repair broke a check that passed before (do not fix on top of a regression)
 - the same environment blocker (no device, missing SDK) repeats
 
-Then report in the chat: which limit, the round count, what was tried, what still fails. Offer: **repair** (one more round with a new approach), **roll back** to the last green slice's commit, **skip** (mark the checks `blocked by environment` or `not run` and continue), or **stop** (keep the branch; name the last green slice and its commit so a later session can pick it up). Wait for the answer. The user is not interrupted while slices pass.
+Then report in the chat: which limit, the round count, what was tried, what still fails. Offer: **repair** (one more round with a new approach), **roll back** to the last green slice's commit, **skip** (mark the checks `blocked by environment` or `not run`, commit the slice as `<feature>: slice N - <title> (unverified: <checks>)`, and continue; the merge summary lists every unverified check and the feature is never reported green), or **stop** (keep the branch; name the last green slice and its commit so a later session can pick it up). Wait for the answer. The user is not interrupted while slices pass.
 
 ## Screen Viewing
 
@@ -75,11 +75,11 @@ When the user asks to see the device screen: have `dream-checker` capture a scre
 
 ## Subagents
 
-`dream-research`, `dream-implementer`, `dream-checker`. Delegate with the `Agent` tool (`subagent_type: dream-checker`, and so on), one narrow brief per call, and wait for a result before acting on it. Ask the user with `AskUserQuestion`.
+`dream-research`, `dream-implementer`, `dream-checker`. Delegate with the `Agent` tool (`subagent_type: dream-checker`, and so on), one narrow brief per call, and wait for a result before acting on it. Ask the user with `AskUserQuestion`, or in plain text when it is unavailable (e.g. headless runs).
 
 ## Key Rules
 
-- The plan is confirmed in the chat before any code is written
+- The plan is confirmed in the chat before any code is written (one exception: a `/dream-fix` with a crash log diagnoses first and continues unless the user objects)
 - Do not edit implementation files yourself; delegate to `dream-implementer`
 - Commit only to the feature or fix branch, never main; merge only after the user confirms
 - Every module the work touches ends with a `README.md` that matches its code

@@ -15,12 +15,21 @@ Gradle names a project after its leaf directory, so leaf names must be unique: `
 Typical `build.gradle.kts` shapes:
 
 ```kotlin
-// <name>-domain / <name>-data / <name>-api (Android + iOS)
+// <name>-domain / <name>-data (Android + iOS)
 plugins { id("dream.kmp.library") }
 kotlin {
     android { namespace = "com.example.feature.<name>.domain" }
     sourceSets {
         commonMain.dependencies { api(projects.shared.coreDomain) }
+    }
+}
+
+// <name>-api (Android + iOS): NavKey only, no Compose, no shared/navigation (check D2)
+plugins { id("dream.kmp.library") }
+kotlin {
+    android { namespace = "com.example.feature.<name>.api" }
+    sourceSets {
+        commonMain.dependencies { api(libs.navigation3.runtime) }
     }
 }
 
@@ -35,6 +44,10 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.feature.<name>Api)
             implementation(projects.feature.<name>Domain)
+            implementation(projects.shared.navigation)
+            implementation(projects.shared.corePresentation)
+            implementation(projects.shared.designsystem)
+            implementation(projects.shared.coreStrings)
         }
     }
 }
@@ -128,7 +141,8 @@ UI state rule:
 
 - `projects.feature.<name>Api`
 - `projects.feature.<name>Domain`
-- shared presentation helpers and design system
+- `projects.shared.navigation`, `projects.shared.corePresentation`, `projects.shared.designsystem`, `projects.shared.coreStrings`
+- never `projects.feature.<name>Data` (check D5); the data Koin module is registered in `initKoin` instead
 
 ### 4.5 Why this template scales
 
@@ -140,10 +154,16 @@ Every feature `impl` module needs a Koin module that registers ViewModels and in
 
 ```kotlin
 // feature/<name>-impl/src/commonMain/kotlin/com/.../di/<Name>Module.kt
+import org.koin.compose.koinInject
+import org.koin.core.annotation.KoinExperimentalAPI
+import org.koin.dsl.module
+import org.koin.dsl.navigation3.navigation
+import org.koin.plugin.module.dsl.viewModel
+
 @OptIn(KoinExperimentalAPI::class)
 val <name>UiModule = module {
-    factory<PresentationMapper> { PresentationMapper(get()) }
-    viewModel<FeatureViewModel> { FeatureViewModel(get(), get()) }
+    factory { FeaturePresentationMapper(get()) }
+    viewModel<FeatureViewModel>()
 
     navigation<FeatureListRoute> {
         val navigator = koinInject<Navigator>()

@@ -86,4 +86,4 @@ After Maestro flows complete, validate the rendered UI against the impl module's
 
 ## Reporting
 
-- [ ] Report smoke results in the chat as `passed`, `blocked by environment`, `not run`, or `not applicable`.
+- [ ] Report smoke results in the chat as `passed`, `FAILED`, `blocked by environment`, `not run`, or `not applicable`.
