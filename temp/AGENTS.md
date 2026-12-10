@@ -13,6 +13,7 @@ When working in this generated project, read in this order:
 ## Packaged Agent Layer
 
 - [CLAUDE.md](CLAUDE.md): loads this file and the operating guide into every session
+- [.claude/README.md](.claude/README.md): what in `.claude/` loads when (rules, hooks, agents, permissions)
 - [.claude/settings.json](.claude/settings.json): runs the main session as `dream-general` and allows the Gate's build and device commands and the workflow's git branch and commit commands without prompts (after you trust the folder)
 - [.claude/agents/](.claude/agents): Dream agent definitions (dream-general, dream-research, dream-implementer, dream-checker, and the read-only reviewers dream-ui-reviewer and dream-security-reviewer)
 - [.claude/commands/](.claude/commands): Dream slash-command workflows
@@ -48,10 +49,12 @@ iOS interop uses Kotlin Swift export (Beta), exported from `shared/umbrella-core
 Run commands from this project root:
 
 ```bash
+./gradlew :archtest:test
+./gradlew ktlintCheck detekt
 ./gradlew assemble
-./gradlew testAndroidHostTest
+./gradlew testAndroidHostTest koverVerify
 ./gradlew iosSimulatorArm64Test
-./gradlew :androidApp:assembleDebug
+./gradlew :androidApp:assembleDebug :androidApp:lintDebug
 xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=<iPhone>' CODE_SIGNING_ALLOWED=NO
 ```
 
@@ -60,10 +63,12 @@ Focused iteration example: `./gradlew :shared:core-domain:testAndroidHostTest`.
 Dream's stricter final verification includes:
 
 ```bash
+./gradlew :archtest:test
+./gradlew ktlintCheck detekt
 ./gradlew assemble
-./gradlew testAndroidHostTest
+./gradlew testAndroidHostTest koverVerify
 ./gradlew iosSimulatorArm64Test
-./gradlew :androidApp:assembleDebug
+./gradlew :androidApp:assembleDebug :androidApp:lintDebug
 xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=<iPhone>' CODE_SIGNING_ALLOWED=NO
 # adb install/launch/log inspection
 # xcrun simctl install/launch/log inspection

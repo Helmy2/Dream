@@ -2,11 +2,18 @@
 description: "Generate or update a Dream feature"
 argument-hint: "<feature request>"
 disable-model-invocation: true
+allowed-tools: Bash(git branch:*), Bash(git status:*), Bash(git log:*)
 ---
 
 Use Dream's feature flow to add or update a feature in the current project.
 
 Treat `$ARGUMENTS` as the feature request.
+
+## Current state
+
+- Branch: !`git branch --show-current`
+- Uncommitted: !`git status --short`
+- Recent commits: !`git log --oneline -5`
 
 Read:
 - `.claude/guidance/new-feature-checklist.md`

@@ -14,6 +14,7 @@ Dream builds with **Gradle** (Kotlin DSL, wrapper `./gradlew`, Gradle 9.9.3), Ko
 | Structure Checks (all / mid-feature subset) | `./gradlew :archtest:test` / `./gradlew :archtest:fastArchTest` |
 | Format check / auto-format | `./gradlew ktlintCheck` / `./gradlew ktlintFormat` |
 | Static analysis (Kotlin + Compose rules) | `./gradlew detekt` (config: `config/detekt.yml`) |
+| Coverage floor (70% lines in feature domain and data) | `./gradlew koverVerify` (report: `./gradlew :<module>:koverHtmlReport`) |
 | Android Lint | `./gradlew :androidApp:lintDebug` (report: `androidApp/build/reports/lint-results-debug.html`) |
 | iOS app build | `xcodebuild build -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'generic/platform=iOS Simulator' -derivedDataPath build/xcode CODE_SIGNING_ALLOWED=NO` |
 | Swift tests (also builds the app) | `xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=<iPhone>' CODE_SIGNING_ALLOWED=NO` |
@@ -60,7 +61,7 @@ feature/<name>-domain|-data|-api|-impl
 
 | Plugin | Use for | What it sets |
 |--------|---------|--------------|
-| `dream.kmp.library` | Shared logic on Android **and** iOS: `core-*`, `umbrella-core`, `<feature>-domain/-data/-api` | `dream.kmp.android` + `iosArm64()`, `iosSimulatorArm64()` |
+| `dream.kmp.library` | Shared logic on Android **and** iOS: `core-*`, `umbrella-core`, `<feature>-domain/-data/-api` | `dream.kmp.android` + `iosArm64()`, `iosSimulatorArm64()`, Kover (70% line floor for `<feature>-domain` and `-data`) |
 | `dream.kmp.android` | Base; apply directly only for Android-only non-Compose KMP modules | KMP + `com.android.kotlin.multiplatform.library` (SDK 37/28 from the catalog, JVM 17, host tests), serialization, `-Xexpect-actual-classes`, coroutines-android, Mokkery (tests only), kotlin-test + coroutines-test, `dream.quality` |
 | `dream.compose` | Android-only Compose UI modules: `designsystem`, `navigation`, `core-strings`, `umbrella-ui` | `dream.kmp.android` + Compose compiler + Compose Multiplatform plugin, icons, tooling |
 | `dream.feature.impl` | `<feature>-impl` | `dream.compose` + Koin Compose ViewModel and Navigation 3, Turbine for tests |

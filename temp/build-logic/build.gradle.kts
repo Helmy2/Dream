@@ -11,4 +11,5 @@ dependencies {
     implementation(libs.mokkery.gradlePlugin)
     implementation(libs.ktlint.gradlePlugin)
     implementation(libs.detekt.gradlePlugin)
+    implementation(libs.kover.gradlePlugin)
 }

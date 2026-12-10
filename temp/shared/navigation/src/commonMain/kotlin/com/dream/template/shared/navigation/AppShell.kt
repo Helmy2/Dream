@@ -8,12 +8,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import com.dream.template.shared.designsystem.AppTheme
 
 @Composable
 fun AppShell() {
     AppTheme {
-        Surface(modifier = Modifier.fillMaxSize()) {
+        // Test tags become resource ids, so `uiautomator dump` and Maestro `id:` selectors can find them.
+        Surface(modifier = Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()

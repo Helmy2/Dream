@@ -2,9 +2,16 @@
 description: "Check a Dream project (Gate, Maestro flows, and review) and repair what fails"
 argument-hint: "[review|e2e] [features...]"
 disable-model-invocation: true
+allowed-tools: Bash(git branch:*), Bash(git status:*), Bash(git log:*)
 ---
 
 Check the current Dream project and repair what fails.
+
+## Current state
+
+- Branch: !`git branch --show-current`
+- Uncommitted: !`git status --short`
+- Recent commits: !`git log --oneline -5`
 
 `$ARGUMENTS` may start with a mode, followed by feature names (blank = every feature in `settings.gradle.kts`):
 - *(no mode)*: the full Gate, Maestro flows, and the review

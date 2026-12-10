@@ -49,7 +49,7 @@ Run the reviewers `python3 .claude/hooks/review-gate.py --which` names for the b
 A slice, a normal fix, or a feature is green only when all of these pass (a small fix needs only its targeted checks plus the Structure Checks; see `.claude/commands/dream-fix.md`):
 
 1. The Structure Checks: `./gradlew :archtest:test` (IDs in `.claude/guidance/new-feature-checklist.md`).
-2. `./gradlew ktlintCheck detekt`, `./gradlew assemble`, `./gradlew testAndroidHostTest`, `./gradlew iosSimulatorArm64Test`, `./gradlew :androidApp:assembleDebug :androidApp:lintDebug`.
+2. `./gradlew ktlintCheck detekt`, `./gradlew assemble`, `./gradlew testAndroidHostTest koverVerify`, `./gradlew iosSimulatorArm64Test`, `./gradlew :androidApp:assembleDebug :androidApp:lintDebug`.
 3. `xcodebuild test` for the iOS app (builds the app and runs the Swift tests).
 4. If UI changed: install and launch on an Android device or emulator and on an iOS simulator, check logs, and confirm the acceptance behavior. Android-only is never enough.
 5. Maestro flows for every feature that has them, after launch passed on that platform.

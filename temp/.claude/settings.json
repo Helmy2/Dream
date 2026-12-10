@@ -28,7 +28,13 @@
     "deny": [
       "Agent(dream-general)",
       "Agent(general-purpose)",
-      "Agent(claude)"
+      "Agent(claude)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(**/*.jks)",
+      "Read(**/*.keystore)",
+      "Read(**/*.p12)",
+      "Read(**/keystore.properties)"
     ]
   },
   "env": {

@@ -20,6 +20,7 @@ Prefer linking to those documents in discussions and change summaries instead of
 - [temp/specs/](temp/specs): `decisions.yaml`, the app's architecture decisions (Dream writes no plan, spec, or report files)
 - [temp/maestro/](temp/maestro): Android and iOS smoke-flow scaffolding
 - [temp/CLAUDE.md](temp/CLAUDE.md) and [temp/.claude/settings.json](temp/.claude/settings.json): load the starter's instructions, run the main session as `dream-general`, and allow the Gate's build and device commands and the workflow's git branch and commit commands
+- [temp/.claude/README.md](temp/.claude/README.md): what in `.claude/` loads when: path-scoped rules (`rules/`), hooks (`hooks/`: the implementer's fast gates, the subagent guard, the review gate on main), agents and permissions
 - [temp/.claude/agents/](temp/.claude/agents): Dream agent definitions (dream-general, dream-research, dream-implementer, dream-checker, and the read-only reviewers dream-ui-reviewer and dream-security-reviewer)
 - [temp/.claude/commands/](temp/.claude/commands): Dream slash-command workflows
   - `dream-init` — Initialize a Dream project (git, Android SDK, tooling check)
@@ -56,10 +57,12 @@ The repository root is not the main build execution surface. For starter validat
 
 ```bash
 cd temp
+./gradlew :archtest:test
+./gradlew ktlintCheck detekt
 ./gradlew assemble
-./gradlew testAndroidHostTest
+./gradlew testAndroidHostTest koverVerify
 ./gradlew iosSimulatorArm64Test
-./gradlew :androidApp:assembleDebug
+./gradlew :androidApp:assembleDebug :androidApp:lintDebug
 xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=<iPhone>' CODE_SIGNING_ALLOWED=NO
 ```
 
@@ -68,10 +71,12 @@ Focused iteration example: `./gradlew :shared:core-domain:testAndroidHostTest`.
 Dream's stricter final verification target is documented in [temp/.claude/guidance/dream-agent-operating-guide.md](temp/.claude/guidance/dream-agent-operating-guide.md):
 
 ```bash
+./gradlew :archtest:test
+./gradlew ktlintCheck detekt
 ./gradlew assemble
-./gradlew testAndroidHostTest
+./gradlew testAndroidHostTest koverVerify
 ./gradlew iosSimulatorArm64Test
-./gradlew :androidApp:assembleDebug
+./gradlew :androidApp:assembleDebug :androidApp:lintDebug
 xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=<iPhone>' CODE_SIGNING_ALLOWED=NO
 # adb install/launch/log inspection
 # xcrun simctl install/launch/log inspection
