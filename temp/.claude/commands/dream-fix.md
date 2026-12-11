@@ -2,11 +2,18 @@
 description: "Fix a bug, crash, visual or layout problem, or make a small change, in any layer"
 argument-hint: "<issue, crash log, or change>"
 disable-model-invocation: true
+allowed-tools: Bash(git branch:*), Bash(git status:*), Bash(git log:*)
 ---
 
 Use Dream's fix flow to repair a bug, crash, build failure, or visual/layout problem, or to make a small change, in the current project.
 
 Treat `$ARGUMENTS` as the issue: description, crash log, stack trace, reproduction steps, or screenshot.
+
+## Current state
+
+- Branch: !`git branch --show-current`
+- Uncommitted: !`git status --short`
+- Recent commits: !`git log --oneline -5`
 
 Read:
 - `.claude/guidance/new-feature-checklist.md`
@@ -50,6 +57,11 @@ Map the error to a layer; if it could be several, start with the innermost:
 
 ## 4. Fix
 
+Before any change, state the root cause in one sentence (what is wrong, in which layer, and why). If you cannot, diagnose further; do not fix a symptom.
+
+- **Logic or data bug**: first have `dream-implementer` write a regression test that reproduces it, and have `dream-checker` (run mode) confirm the test fails for the reported reason. Then fix until it passes.
+- **Visible change** (layout, copy, colors, a new state) that neither the impl README nor a design the user gave describes: stop and ask what it should look like.
+
 Delegate to `dream-implementer` with: the issue, the diagnostic output, the root cause, the files to change, and the scope (fix the bug, do not refactor). Pass `platform: android` or `platform: ios` for a one-platform UI fix; run both in parallel when both platforms need the same visual fix. If the fix changes what a module holds or uses, its README is updated in the same change.
 
 ## 5. Verify
@@ -64,7 +76,7 @@ Have `dream-checker` run the targeted checks for the layer fixed (run mode) plus
 | umbrella / wiring / shared | the full Gate in `.claude/agents/dream-general.md` |
 
 - **Crash**: relaunch, repeat the original steps, confirm no new crash in the logs.
-- **Logic**: the previously wrong behavior now produces the right result; add a test that would have caught it.
+- **Logic**: the regression test written in step 4 now passes, along with the module's other tests.
 - **Visual**: capture the after screenshot and element tree, show before and after, and ask the user whether it is fixed.
 
 Repair until green or a repair limit is hit ("Repair Limits" in `.claude/agents/dream-general.md`). If the fix breaks another layer, include it in the next round.
@@ -72,7 +84,7 @@ Repair until green or a repair limit is hit ("Repair Limits" in `.claude/agents/
 ## 6. Finish
 
 - Run `git status` and `git diff --stat`; stage only intended files.
-- `dream-checker` reviews the change (review mode) when more than 2 files changed or a shared module changed. Its `critical` and `warning` defects go back to `dream-implementer` without asking, max 2 rounds, then to the user.
+- Before the merge, run the reviewers `python3 .claude/hooks/review-gate.py --which` names for the branch (`dream-checker` review mode for any code change; the UI and security reviewers when the diff needs them), in parallel. Their `critical` and `warning` defects go back to `dream-implementer` without asking, max 2 rounds, then to the user. When green, `.claude/hooks/record-review.sh <reviewers>` on the branch; the review-gate hook blocks the merge without it.
 - **Small fix**: commit on the current branch (never `main`; see step 1) after the checks pass and report the commit.
 - **Normal fix**: commit on the fix branch, present the summary in the chat (root cause, files changed, checks with status), and ask before squash-merging to main (the merge steps in "After the last slice" in `.claude/agents/dream-general.md`). On deny, keep the branch.
 

@@ -7,6 +7,7 @@ plugins {
     id("com.android.kotlin.multiplatform.library")
     id("org.jetbrains.kotlin.plugin.serialization")
     id("dev.mokkery")
+    id("dream.quality")
 }
 
 val libs = versionCatalogs.named("libs")

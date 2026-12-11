@@ -13,8 +13,9 @@ When working in this generated project, read in this order:
 ## Packaged Agent Layer
 
 - [CLAUDE.md](CLAUDE.md): loads this file and the operating guide into every session
+- [.claude/README.md](.claude/README.md): what in `.claude/` loads when (rules, hooks, agents, permissions)
 - [.claude/settings.json](.claude/settings.json): runs the main session as `dream-general` and allows the Gate's build and device commands and the workflow's git branch and commit commands without prompts (after you trust the folder)
-- [.claude/agents/](.claude/agents): Dream agent definitions (dream-general, dream-research, dream-implementer, dream-checker)
+- [.claude/agents/](.claude/agents): Dream agent definitions (dream-general, dream-research, dream-implementer, dream-checker, and the read-only reviewers dream-ui-reviewer and dream-security-reviewer)
 - [.claude/commands/](.claude/commands): Dream slash-command workflows
 - [.claude/guidance/](.claude/guidance): operating guide, checklist, Gradle build reference, and templates
 - [.claude/best-practices/](.claude/best-practices/README.md): architecture rules
@@ -22,7 +23,7 @@ When working in this generated project, read in this order:
 - [.claude/guidance/gradle-build.md](.claude/guidance/gradle-build.md): Gradle commands, project layout, convention plugins, Swift export, and iOS/Android rules
 - [build-logic/](build-logic): Gradle convention plugins (`dream.kmp.library`, `dream.kmp.android`, `dream.compose`, `dream.feature.impl`, `dream.android.app`)
 - [gradle/libs.versions.toml](gradle/libs.versions.toml): version catalog (library, plugin and SDK versions)
-- [.claude/guidance/new-feature-checklist.md](.claude/guidance/new-feature-checklist.md): Structure Checks (the agent-run gate), README-first feature wiring, verification, and git checklist
+- [.claude/guidance/new-feature-checklist.md](.claude/guidance/new-feature-checklist.md): Structure Checks (tests in `archtest/`, the Gate's first step), README-first feature wiring, verification, and git checklist
 
 ## Build system: Gradle + Kotlin Swift export
 
@@ -38,7 +39,7 @@ iOS interop uses Kotlin Swift export (Beta), exported from `shared/umbrella-core
 - Do not simplify the template by collapsing modules just to make a task faster.
 - Treat Android and iOS as generated app product targets.
 - iOS is native SwiftUI only (`iosApp/`); Android UI is Jetpack Compose in Android-only modules. There is no Compose iOS variant.
-- When working on the iOS app, load the iOS best-practice files 26 (project structure) and 27 (KMP bridge); 28 (Xcode), 29 (strings), and 31 (Swift tests) when the task needs them.
+- Layer rules load on their own with the files they cover (`.claude/rules/`); the iOS rule points to best-practice files 26 and 27, and 28, 29, 31 when the task needs them.
 - Use `adb` for Android install, launch, logs, and inspection, and the `android` CLI (`android emulator list` / `android emulator start <avd>`) for emulators.
 - Use `xcodebuild` and `xcrun simctl` for iOS build, simulator install, launch, logs, and crash capture.
 - Do not claim success from green commands alone; match the module READMEs, tests, and review expectations in [.claude/guidance/dream-agent-operating-guide.md](.claude/guidance/dream-agent-operating-guide.md).
@@ -48,10 +49,12 @@ iOS interop uses Kotlin Swift export (Beta), exported from `shared/umbrella-core
 Run commands from this project root:
 
 ```bash
+./gradlew :archtest:test
+./gradlew ktlintCheck detekt
 ./gradlew assemble
-./gradlew testAndroidHostTest
+./gradlew testAndroidHostTest koverVerify
 ./gradlew iosSimulatorArm64Test
-./gradlew :androidApp:assembleDebug
+./gradlew :androidApp:assembleDebug :androidApp:lintDebug
 xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=<iPhone>' CODE_SIGNING_ALLOWED=NO
 ```
 
@@ -60,10 +63,12 @@ Focused iteration example: `./gradlew :shared:core-domain:testAndroidHostTest`.
 Dream's stricter final verification includes:
 
 ```bash
+./gradlew :archtest:test
+./gradlew ktlintCheck detekt
 ./gradlew assemble
-./gradlew testAndroidHostTest
+./gradlew testAndroidHostTest koverVerify
 ./gradlew iosSimulatorArm64Test
-./gradlew :androidApp:assembleDebug
+./gradlew :androidApp:assembleDebug :androidApp:lintDebug
 xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=<iPhone>' CODE_SIGNING_ALLOWED=NO
 # adb install/launch/log inspection
 # xcrun simctl install/launch/log inspection

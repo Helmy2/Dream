@@ -13,15 +13,13 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-abstract class MviViewModel<State : Any, Action : Any, Event : Any>(
-    initialState: State,
-) : ViewModel() {
+abstract class MviViewModel<State : Any, Action : Any, Event : Any>(initialState: State) : ViewModel() {
     private val _state = MutableStateFlow(initialState)
-    private val _events = MutableSharedFlow<Event>()
+    private val _eventFlow = MutableSharedFlow<Event>()
     private val actions = Channel<Action>(capacity = Channel.UNLIMITED)
 
     val state: StateFlow<State> = _state.asStateFlow()
-    val eventFlow: SharedFlow<Event> = _events.asSharedFlow()
+    val eventFlow: SharedFlow<Event> = _eventFlow.asSharedFlow()
 
     init {
         viewModelScope.launch {
@@ -40,7 +38,7 @@ abstract class MviViewModel<State : Any, Action : Any, Event : Any>(
     }
 
     protected suspend fun sendEvent(event: Event) {
-        _events.emit(event)
+        _eventFlow.emit(event)
     }
 
     override fun onCleared() {

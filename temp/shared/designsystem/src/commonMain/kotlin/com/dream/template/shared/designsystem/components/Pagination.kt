@@ -18,20 +18,15 @@ import com.dream.template.shared.designsystem.AppTheme
 import com.dream.template.shared.designsystem.DreamTheme
 
 @Composable
-fun Pagination(
-    currentPage: Int,
-    totalPages: Int,
-    onPageChange: (Int) -> Unit,
-    modifier: Modifier = Modifier
-) {
+fun Pagination(currentPage: Int, totalPages: Int, onPageChange: (Int) -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(DreamTheme.spacing.sm)
+        horizontalArrangement = Arrangement.spacedBy(DreamTheme.spacing.sm),
     ) {
         IconButton(
             onClick = { onPageChange(currentPage - 1) },
-            enabled = currentPage > 0
+            enabled = currentPage > 0,
         ) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Previous")
         }
@@ -39,11 +34,11 @@ fun Pagination(
             text = "${currentPage + 1} of $totalPages",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(horizontal = DreamTheme.spacing.md)
+            modifier = Modifier.padding(horizontal = DreamTheme.spacing.md),
         )
         IconButton(
             onClick = { onPageChange(currentPage + 1) },
-            enabled = currentPage < totalPages - 1
+            enabled = currentPage < totalPages - 1,
         ) {
             Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Next")
         }

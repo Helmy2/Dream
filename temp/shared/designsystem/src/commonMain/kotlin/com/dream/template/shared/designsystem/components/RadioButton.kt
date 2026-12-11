@@ -25,11 +25,11 @@ fun RadioButtonGroup(
     selectedValue: String,
     onOptionSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true
+    enabled: Boolean = true,
 ) {
     Column(
         modifier = modifier.selectableGroup(),
-        verticalArrangement = Arrangement.spacedBy(DreamTheme.spacing.xs)
+        verticalArrangement = Arrangement.spacedBy(DreamTheme.spacing.xs),
     ) {
         options.forEach { option ->
             Row(
@@ -38,10 +38,10 @@ fun RadioButtonGroup(
                     .selectable(
                         selected = option == selectedValue,
                         onClick = { onOptionSelect(option) },
-                        role = Role.RadioButton
+                        role = Role.RadioButton,
                     )
                     .padding(vertical = DreamTheme.spacing.xs),
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 M3RadioButton(
                     selected = option == selectedValue,
@@ -49,13 +49,13 @@ fun RadioButtonGroup(
                     enabled = enabled,
                     colors = RadioButtonDefaults.colors(
                         selectedColor = MaterialTheme.colorScheme.primary,
-                        unselectedColor = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                        unselectedColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    ),
                 )
                 Text(
                     text = option,
                     style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(start = DreamTheme.spacing.sm)
+                    modifier = Modifier.padding(start = DreamTheme.spacing.sm),
                 )
             }
         }
@@ -69,7 +69,7 @@ private fun RadioButtonGroupPreview() {
         RadioButtonGroup(
             options = listOf("Option A", "Option B", "Option C"),
             selectedValue = "Option A",
-            onOptionSelect = {}
+            onOptionSelect = {},
         )
     }
 }

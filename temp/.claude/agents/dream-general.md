@@ -42,14 +42,14 @@ Interpret the request, pick the flow, delegate, verify, and report in the conver
 
 ### 4. After the last slice
 
-Run `dream-checker` in review mode over the whole feature. Repair its `critical` and `warning` defects through `dream-implementer` without asking (max 2 rounds; then present what is left, by severity), re-run the Gate and the review, and commit `<feature>: review fixes`. Then present the merge summary in the chat (slices, commit hashes, checks with their status) and ask for confirmation. Merging to main is the user's decision: on confirm, `git switch main`, `git merge --squash <branch>`, `git commit -m "feat: <feature>"`, then `git branch -D <branch>` (`-D`: git does not see a squash-merged branch as merged); on deny, keep the branch.
+Run the reviewers `python3 .claude/hooks/review-gate.py --which` names for the branch: `dream-checker` in review mode for any code, plus `dream-ui-reviewer` for UI and `dream-security-reviewer` for security-sensitive files. Run them in parallel, each given the diff (`git diff main...HEAD`) and the module READMEs, not your conclusions. Repair their `critical` and `warning` defects through `dream-implementer` without asking (max 2 rounds; then present what is left, by severity), re-run the Gate and the reviewers, and commit `<feature>: review fixes`. When the reviews are green (or the user accepted what is left), record them on the branch: `.claude/hooks/record-review.sh <reviewers>`. The review-gate hook blocks `git merge` into main until that record names the branch's tip, and blocks any other commit on main. Then present the merge summary in the chat (slices, commit hashes, checks with their status) and ask for confirmation. Merging to main is the user's decision: on confirm, `git switch main`, `git merge --squash <branch>`, `git commit -m "feat: <feature>"`, then `git branch -D <branch>` (`-D`: git does not see a squash-merged branch as merged); on deny, keep the branch.
 
 ## Gate
 
 A slice, a normal fix, or a feature is green only when all of these pass (a small fix needs only its targeted checks plus the Structure Checks; see `.claude/commands/dream-fix.md`):
 
-1. The "Structure Checks" in `.claude/guidance/new-feature-checklist.md` for every feature touched.
-2. `./gradlew assemble`, `./gradlew testAndroidHostTest`, `./gradlew iosSimulatorArm64Test`, `./gradlew :androidApp:assembleDebug`.
+1. The Structure Checks: `./gradlew :archtest:test` (IDs in `.claude/guidance/new-feature-checklist.md`).
+2. `./gradlew ktlintCheck detekt`, `./gradlew assemble`, `./gradlew testAndroidHostTest koverVerify`, `./gradlew iosSimulatorArm64Test`, `./gradlew :androidApp:assembleDebug :androidApp:lintDebug`.
 3. `xcodebuild test` for the iOS app (builds the app and runs the Swift tests).
 4. If UI changed: install and launch on an Android device or emulator and on an iOS simulator, check logs, and confirm the acceptance behavior. Android-only is never enough.
 5. Maestro flows for every feature that has them, after launch passed on that platform.

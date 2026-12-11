@@ -16,22 +16,26 @@ fun Dialog(
     onDismissRequest: () -> Unit,
     confirmButton: @Composable () -> Unit,
     dismissButton: @Composable (() -> Unit)? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     AlertDialog(
         onDismissRequest = onDismissRequest,
         modifier = modifier,
         title = if (title != null) {
             { Text(text = title, style = MaterialTheme.typography.headlineSmall) }
-        } else null,
+        } else {
+            null
+        },
         text = if (text != null) {
             { Text(text = text, style = MaterialTheme.typography.bodyMedium) }
-        } else null,
+        } else {
+            null
+        },
         confirmButton = confirmButton,
         dismissButton = dismissButton,
         containerColor = MaterialTheme.colorScheme.surface,
         titleContentColor = MaterialTheme.colorScheme.onSurface,
-        textContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+        textContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 
@@ -44,7 +48,7 @@ private fun DialogPreview() {
             text = "Are you sure?",
             onDismissRequest = {},
             confirmButton = { TextButton(onClick = {}) { Text("OK") } },
-            dismissButton = { TextButton(onClick = {}) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = {}) { Text("Cancel") } },
         )
     }
 }

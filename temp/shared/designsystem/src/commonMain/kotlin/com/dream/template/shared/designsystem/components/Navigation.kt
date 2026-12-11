@@ -22,7 +22,7 @@ import com.dream.template.shared.designsystem.AppTheme
 data class NavigationDestination(
     val label: String,
     val icon: @Composable () -> Unit = { Text("○") },
-    val selectedIcon: @Composable () -> Unit = icon
+    val selectedIcon: @Composable () -> Unit = icon,
 )
 
 @Composable
@@ -30,12 +30,12 @@ fun NavigationBar(
     destinations: List<NavigationDestination>,
     selectedDestination: Int,
     onDestinationSelected: (Int) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     M3NavigationBar(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.surface,
-        contentColor = MaterialTheme.colorScheme.onSurface
+        contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         destinations.forEachIndexed { index, dest ->
             NavigationBarItem(
@@ -48,8 +48,8 @@ fun NavigationBar(
                     selectedTextColor = MaterialTheme.colorScheme.primary,
                     unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    indicatorColor = MaterialTheme.colorScheme.primaryContainer
-                )
+                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                ),
             )
         }
     }
@@ -61,13 +61,13 @@ fun NavigationRail(
     selectedDestination: Int,
     onDestinationSelected: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    header: (@Composable ColumnScope.() -> Unit)? = null
+    header: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     M3NavigationRail(
         modifier = modifier,
         header = header,
         containerColor = MaterialTheme.colorScheme.surface,
-        contentColor = MaterialTheme.colorScheme.onSurface
+        contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         destinations.forEachIndexed { index, dest ->
             NavigationRailItem(
@@ -80,8 +80,8 @@ fun NavigationRail(
                     selectedTextColor = MaterialTheme.colorScheme.primary,
                     unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    indicatorColor = MaterialTheme.colorScheme.primaryContainer
-                )
+                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                ),
             )
         }
     }
@@ -95,10 +95,10 @@ private fun NavigationBarPreview() {
             destinations = listOf(
                 NavigationDestination("Home", icon = { Icon(Icons.Default.Home, contentDescription = "Home") }),
                 NavigationDestination("Search", icon = { Icon(Icons.Default.Search, contentDescription = "Search") }),
-                NavigationDestination("Profile", icon = { Icon(Icons.Default.Person, contentDescription = "Profile") })
+                NavigationDestination("Profile", icon = { Icon(Icons.Default.Person, contentDescription = "Profile") }),
             ),
             selectedDestination = 0,
-            onDestinationSelected = {}
+            onDestinationSelected = {},
         )
     }
 }

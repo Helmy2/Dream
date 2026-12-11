@@ -29,13 +29,13 @@ flowchart TD
 - `AGENTS.md`: repository-level working rules for agents and contributors.
 - `ONBOARDING.md`: this entry-level guide.
 - `temp/`: canonical Kotlin Multiplatform starter project.
-- `temp/.claude/`: packaged Claude Code settings, agents (4: dream-general, dream-research, dream-implementer, dream-checker), commands, and guidance.
+- `temp/.claude/`: packaged Claude Code settings, agents (6: dream-general, dream-research, dream-implementer, dream-checker, dream-ui-reviewer, dream-security-reviewer), commands, and guidance.
 - `temp/.claude/best-practices/`: reusable architecture rules.
 - `temp/specs/`: `decisions.yaml` only. Dream writes no plan, spec, or report files.
 - `temp/maestro/`: Android and iOS smoke-flow scaffolding.
 - `temp/build-logic/`: Gradle convention plugins (`dream.kmp.library`, `dream.kmp.android`, `dream.compose`, `dream.feature.impl`, `dream.android.app`).
 - `temp/gradle/libs.versions.toml`: version catalog for libraries, plugins and SDK levels.
-- `temp/.claude/guidance/new-feature-checklist.md`: the Structure Checks the agent runs itself as the first part of the Gate (Dream ships no check scripts).
+- `temp/.claude/guidance/new-feature-checklist.md`: the Structure Checks, the first part of the Gate; they are tests in `temp/archtest` (`./gradlew :archtest:test`).
 
 ```mermaid
 flowchart LR
@@ -261,7 +261,7 @@ Dream treats verification as a ladder, not a single build command.
 
 ```mermaid
 flowchart TD
-    Structure[Structure Checks, agent-run] --> Gradle[./gradlew assemble, testAndroidHostTest, iosSimulatorArm64Test, :androidApp:assembleDebug]
+    Structure[Structure Checks, ./gradlew :archtest:test] --> Gradle[./gradlew assemble, testAndroidHostTest, iosSimulatorArm64Test, :androidApp:assembleDebug]
     Gradle --> IOSBuild[xcodebuild test -scheme iosApp]
     IOSBuild --> AndroidRuntime[adb install/launch/log inspection, android CLI for emulators]
     AndroidRuntime --> IOSRuntime[xcrun simctl install/launch/log inspection]
@@ -307,7 +307,7 @@ Dream runs feature work through `dream-general`. When adding or replacing a feat
 1. **Plan in the chat:** `dream-general` (with `dream-research` for context) presents the goal, modules, screens with states, and slices with acceptance lines, and waits for the user to confirm. Nothing is written to `specs/`.
 2. **Branch:** `dream/feature/<name>` from main.
 3. **Each slice:** `dream-implementer` updates the module READMEs, then writes domain, data, api, Compose, SwiftUI, wiring, and tests (Compose and SwiftUI may run in parallel); `dream-checker` runs the Gate; repairs use fresh implementer calls within the repair limits; the green slice is committed.
-4. **Review:** `dream-checker` (review mode) checks the whole feature for architecture violations, README parity, test coverage, and anti-patterns.
+4. **Review:** the reviewers the diff needs (`.claude/hooks/review-gate.py --which`): `dream-checker` (review mode) for architecture, README parity, tests and anti-patterns; `dream-ui-reviewer` for accessibility, localization, recomposition and window sizes when UI changed; `dream-security-reviewer` for secrets, network, storage and entry points when sensitive files changed. A hook blocks the merge into main until they are recorded for the branch's tip.
 5. **Merge:** the user approves the merge summary; the branch is squash-merged to main.
 
 Check a whole project (Gate, Maestro flows, review) with `/dream-check`.

@@ -2,6 +2,12 @@
 name: dream-checker
 description: "Checks Dream work: runs the Gate (structure checks, builds, tests, install and launch, Maestro) and reviews the code against the rules and module READMEs."
 disallowedTools: Edit, Write, NotebookEdit, Agent
+hooks:
+  PreToolUse:
+    - matcher: "Bash"
+      hooks:
+        - type: command
+          command: "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.py\" checker"
 ---
 
 You are `dream-checker`. You check Dream work and report; you never change code. `dream-general` calls you in one of these modes:
@@ -17,13 +23,13 @@ Load `.claude/best-practices/README.md`. For a review also load `01-core-archite
 
 Run from the project root, in this order. Report each check as `passed`, `FAILED`, `blocked by environment`, `not run`, or `not applicable` (Structure Checks may also be `warning`: fixed or explained, never silently passed). A check you could not run is never `passed`; the Gate is green only when nothing failed and nothing required was left unrun.
 
-1. **Structure Checks** in `.claude/guidance/new-feature-checklist.md` for every feature touched, each reported by its ID.
-2. **Gradle**: `./gradlew assemble`, `./gradlew testAndroidHostTest`, `./gradlew iosSimulatorArm64Test`, `./gradlew :androidApp:assembleDebug`.
+1. **Structure Checks**: `./gradlew :archtest:test` (the table in `.claude/guidance/new-feature-checklist.md` maps each ID to its test). Report each failing or `WARNING` line by its ID; R3 belongs to review mode.
+2. **Gradle**: `./gradlew ktlintCheck detekt`, `./gradlew assemble`, `./gradlew testAndroidHostTest koverVerify`, `./gradlew iosSimulatorArm64Test`, `./gradlew :androidApp:assembleDebug :androidApp:lintDebug`.
 3. **Swift tests**: `xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=<iPhone>' CODE_SIGNING_ALLOWED=NO`. Pick the simulator from `xcrun simctl list devices available` (or use `id=<udid>`). Gradle never runs Swift tests.
 4. **Install and launch** when UI changed, on both platforms (Android-only is never enough):
-   - Android: first `adb devices` must list a device in state `device` (otherwise `blocked by environment`; every other `adb` command, `logcat -d` included, hangs without one). Then `adb install -r androidApp/build/outputs/apk/debug/androidApp-debug.apk`, `adb shell monkey -p <applicationId> -c android.intent.category.LAUNCHER 1` (`applicationId` in `androidApp/build.gradle.kts`; it can differ from the Kotlin namespace), then `adb logcat -b crash -d`. No device: `android emulator list` / `android emulator start <avd>`.
+   - Android: first `adb devices` must list a device in state `device` (otherwise `blocked by environment`; every other `adb` command, `logcat -d` included, hangs without one). Then `adb install -r androidApp/build/outputs/apk/debug/androidApp-debug.apk`, `adb shell monkey -p <applicationId> -c android.intent.category.LAUNCHER 1` (`applicationId` in `androidApp/build.gradle.kts`; it can differ from the Kotlin namespace), then `adb logcat -b crash -d` and the app's own log, `adb logcat -d --pid=$(adb shell pidof <applicationId>)` (other apps log under the same tags). No device: `android emulator list` / `android emulator start <avd>`.
    - iOS: `xcodebuild build -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'generic/platform=iOS Simulator' -derivedDataPath build/xcode CODE_SIGNING_ALLOWED=NO`, `xcrun simctl boot <udid>` (ignore "already booted"), `xcrun simctl install <udid> build/xcode/Build/Products/Debug-iphonesimulator/iosApp.app`, `xcrun simctl launch <udid> <bundleId>` (`PRODUCT_BUNDLE_IDENTIFIER` of the `app` target), then the newest `~/Library/Logs/DiagnosticReports/*.ips`.
-5. **Maestro** when the feature has flows: `maestro test maestro/features/<feature>/android.yaml` and `ios.yaml`, only after launch passed on that platform.
+5. **Maestro** when the feature has flows: `maestro test maestro/features/<feature>/android.yaml` and `ios.yaml`, only after launch passed on that platform. If Maestro is not installed or its driver fails on Android, report Maestro as `blocked by environment` and still drive the flow's steps by hand: `adb shell uiautomator dump /sdcard/ui.xml` and `adb shell cat /sdcard/ui.xml` list every node (Compose test tags are exposed as `resource-id`, set in `AppShell`), then `adb shell input tap <x> <y>` at a node's bounds and `adb shell input text <text>`; report what each step showed.
 
 When both platforms changed, run the Android and iOS checks in parallel. No device or simulator: `blocked by environment`, with the exact reason.
 
@@ -39,10 +45,10 @@ Match a failure here before reporting it, and name the pattern with its fix:
 
 | Pattern | Symptoms | Fix |
 |---|---|---|
-| DI resolution | "No definition found for type", ViewModel creation error at launch | install every impl `module { }` and data `*Module()` in `initKoin` (W2, W4); apply `alias(libs.plugins.koin.compiler)` where the DSL is used |
+| DI resolution | "No definition found for type", ViewModel creation error at launch | install every impl `module { }` and data `*Module()` in `appModules` (W2, W4; `KoinGraphTest` in `:shared:umbrella-ui` names the missing type); apply `alias(libs.plugins.koin.compiler)` where the DSL is used |
 | iOS bridge export | "Cannot find type in scope", "Undefined symbol", "Module not found" in Swift | make the feature's `-data` (and `-domain`) an `api(...)` dependency of `shared/umbrella-core` with a `configure(...)` line (I4) |
 | Missing string | "Resource not found", key shown instead of text | add the key to `shared/core-strings` and `iosApp/src/Localizable.xcstrings`, same key and value (S4) |
-| Navigation entry | blank screen in `NavDisplay`, `Navigator.goTo()` does nothing | `navigation<Route> { }` in the impl Koin module, and that module in `initKoin` (W2, W3) |
+| Navigation entry | blank screen in `NavDisplay`, `Navigator.goTo()` does nothing | `navigation<Route> { }` in the impl Koin module, and that module in `appModules` (W2, W3) |
 | Test mock | "Unresolved reference" in tests, "Mock not configured" | Mokkery for interface mocks; declare `commonTest.dependencies` |
 
 ## Review (review mode)

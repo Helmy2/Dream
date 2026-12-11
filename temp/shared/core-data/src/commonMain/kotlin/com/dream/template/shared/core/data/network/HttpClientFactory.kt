@@ -15,47 +15,43 @@ import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 
-class HttpClientFactory(
-    private val sessionStorage: SessionStorage? = null,
-    private val baseUrl: String? = null,
-) {
-    fun create(): HttpClient =
-        HttpClient {
-            install(ContentNegotiation) {
-                json(
-                    Json {
-                        ignoreUnknownKeys = true
-                        isLenient = true
-                        prettyPrint = false
-                    },
-                )
-            }
+class HttpClientFactory(private val sessionStorage: SessionStorage? = null, private val baseUrl: String? = null) {
+    fun create(): HttpClient = HttpClient {
+        install(ContentNegotiation) {
+            json(
+                Json {
+                    ignoreUnknownKeys = true
+                    isLenient = true
+                    prettyPrint = false
+                },
+            )
+        }
 
-            install(Logging) {
-                level = LogLevel.ALL
-                sanitizeHeader { header -> header == HttpHeaders.Authorization }
-            }
+        install(Logging) {
+            level = LogLevel.ALL
+            sanitizeHeader { header -> header == HttpHeaders.Authorization }
+        }
 
-            defaultRequest {
-                baseUrl?.let { url(it) }
-                contentType(ContentType.Application.Json)
-            }
+        defaultRequest {
+            baseUrl?.let { url(it) }
+            contentType(ContentType.Application.Json)
+        }
 
-            sessionStorage?.let { storage ->
-                install(Auth) {
-                    bearer {
-                        loadTokens {
-                            storage.get()?.let {
-                                BearerTokens(it.accessToken, it.refreshToken)
-                            }
+        sessionStorage?.let { storage ->
+            install(Auth) {
+                bearer {
+                    loadTokens {
+                        storage.get()?.let {
+                            BearerTokens(it.accessToken, it.refreshToken)
                         }
-                        refreshTokens {
-                            storage.get()?.let {
-                                BearerTokens(it.accessToken, it.refreshToken)
-                            }
+                    }
+                    refreshTokens {
+                        storage.get()?.let {
+                            BearerTokens(it.accessToken, it.refreshToken)
                         }
                     }
                 }
             }
         }
+    }
 }

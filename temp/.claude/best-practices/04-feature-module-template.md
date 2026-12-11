@@ -142,7 +142,7 @@ UI state rule:
 - `projects.feature.<name>Api`
 - `projects.feature.<name>Domain`
 - `projects.shared.navigation`, `projects.shared.corePresentation`, `projects.shared.designsystem`, `projects.shared.coreStrings`
-- never `projects.feature.<name>Data` (check D5); the data Koin module is registered in `initKoin` instead
+- never `projects.feature.<name>Data` (check D5); the data Koin module is registered in `appModules` (shared/umbrella-ui) instead
 
 ### 4.5 Why this template scales
 
@@ -193,4 +193,4 @@ Registration steps for a new feature:
    }
    ```
 3. Import and add `<name>UiModule` to the `modules(...)` call in `UiModule.kt`
-4. Run `./gradlew :shared:umbrella-core:testAndroidHostTest`; its `CoreModuleTest` only checks that `coreModule()` resolves `TimeProvider`, so it does not cover feature registrations (umbrella-ui has no tests)
+4. Run `./gradlew :shared:umbrella-ui:testAndroidHostTest`; its `KoinGraphTest` verifies every definition in `appModules()`, feature registrations included

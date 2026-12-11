@@ -17,12 +17,7 @@ import com.dream.template.shared.designsystem.AppTheme
 import com.dream.template.shared.designsystem.DreamTheme
 
 @Composable
-fun Tabs(
-    selectedTabIndex: Int,
-    onTabSelected: (Int) -> Unit,
-    tabs: List<String>,
-    modifier: Modifier = Modifier
-) {
+fun Tabs(selectedTabIndex: Int, onTabSelected: (Int) -> Unit, tabs: List<String>, modifier: Modifier = Modifier) {
     @Suppress("DEPRECATION")
     TabRow(
         selectedTabIndex = selectedTabIndex,
@@ -32,9 +27,9 @@ fun Tabs(
         indicator = { tabPositions ->
             SecondaryIndicator(
                 modifier = Modifier.tabIndicatorOffset(tabPositions[selectedTabIndex]),
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.primary,
             )
-        }
+        },
     ) {
         tabs.forEachIndexed { index, label ->
             M3Tab(
@@ -43,11 +38,11 @@ fun Tabs(
                 text = {
                     Text(
                         text = label,
-                        style = MaterialTheme.typography.labelLarge
+                        style = MaterialTheme.typography.labelLarge,
                     )
                 },
                 selectedContentColor = MaterialTheme.colorScheme.primary,
-                unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -60,7 +55,7 @@ private fun TabsPreview() {
         Tabs(
             selectedTabIndex = 0,
             onTabSelected = {},
-            tabs = listOf("Tab 1", "Tab 2", "Tab 3")
+            tabs = listOf("Tab 1", "Tab 2", "Tab 3"),
         )
     }
 }

@@ -10,9 +10,7 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-class DataStoreSessionStorage(
-    private val dataStore: DataStore<Preferences>,
-) : SessionStorage {
+class DataStoreSessionStorage(private val dataStore: DataStore<Preferences>) : SessionStorage {
 
     private val key = stringPreferencesKey("session_info")
     private val json = Json {
@@ -47,11 +45,7 @@ class DataStoreSessionStorage(
 }
 
 @Serializable
-private data class SessionInfoDto(
-    val accessToken: String,
-    val refreshToken: String,
-    val userId: String,
-) {
+private data class SessionInfoDto(val accessToken: String, val refreshToken: String, val userId: String) {
     fun toSessionInfo() = SessionInfo(
         accessToken = accessToken,
         refreshToken = refreshToken,

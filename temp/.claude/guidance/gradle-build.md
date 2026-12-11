@@ -11,6 +11,11 @@ Dream builds with **Gradle** (Kotlin DSL, wrapper `./gradlew`, Gradle 9.9.3), Ko
 | iOS simulator unit tests, all KMP modules | `./gradlew iosSimulatorArm64Test` |
 | Test one module | `./gradlew :feature:<name>-impl:testAndroidHostTest` (or `:shared:core-domain:allTests` for every platform) |
 | Android debug APK | `./gradlew :androidApp:assembleDebug` |
+| Structure Checks (all / mid-feature subset) | `./gradlew :archtest:test` / `./gradlew :archtest:fastArchTest` |
+| Format check / auto-format | `./gradlew ktlintCheck` / `./gradlew ktlintFormat` |
+| Static analysis (Kotlin + Compose rules) | `./gradlew detekt` (config: `config/detekt.yml`) |
+| Coverage floor (70% lines in feature domain and data) | `./gradlew koverVerify` (report: `./gradlew :<module>:koverHtmlReport`) |
+| Android Lint | `./gradlew :androidApp:lintDebug` (report: `androidApp/build/reports/lint-results-debug.html`) |
 | iOS app build | `xcodebuild build -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'generic/platform=iOS Simulator' -derivedDataPath build/xcode CODE_SIGNING_ALLOWED=NO` |
 | Swift tests (also builds the app) | `xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=<iPhone>' CODE_SIGNING_ALLOWED=NO` |
 | List a module's tasks | `./gradlew :shared:core-data:tasks --all` |
@@ -27,6 +32,8 @@ gradle.properties                 # JVM args, configuration cache, build cache
 gradle/libs.versions.toml         # version catalog: [versions], [libraries], [plugins]
 gradle/wrapper/, gradlew          # wrapper (commit these)
 build-logic/                      # convention plugins (replace per-module boilerplate)
+archtest/                         # the Structure Checks as tests (reads files, depends on no module)
+config/detekt.yml                 # detekt rules on top of the defaults; .editorconfig holds the ktlint style
 androidApp/                       # Android host app (com.android.application)
 iosApp/                           # native SwiftUI app + iosApp.xcodeproj
 shared/core-domain|core-data|core-presentation|core-testing|core-strings
@@ -54,13 +61,14 @@ feature/<name>-domain|-data|-api|-impl
 
 | Plugin | Use for | What it sets |
 |--------|---------|--------------|
-| `dream.kmp.library` | Shared logic on Android **and** iOS: `core-*`, `umbrella-core`, `<feature>-domain/-data/-api` | `dream.kmp.android` + `iosArm64()`, `iosSimulatorArm64()` |
-| `dream.kmp.android` | Base; apply directly only for Android-only non-Compose KMP modules | KMP + `com.android.kotlin.multiplatform.library` (SDK 37/28 from the catalog, JVM 17, host tests), serialization, `-Xexpect-actual-classes`, coroutines-android, Mokkery (tests only), kotlin-test + coroutines-test |
+| `dream.kmp.library` | Shared logic on Android **and** iOS: `core-*`, `umbrella-core`, `<feature>-domain/-data/-api` | `dream.kmp.android` + `iosArm64()`, `iosSimulatorArm64()`, Kover (70% line floor for `<feature>-domain` and `-data`) |
+| `dream.kmp.android` | Base; apply directly only for Android-only non-Compose KMP modules | KMP + `com.android.kotlin.multiplatform.library` (SDK 37/28 from the catalog, JVM 17, host tests), serialization, `-Xexpect-actual-classes`, coroutines-android, Mokkery (tests only), kotlin-test + coroutines-test, `dream.quality` |
 | `dream.compose` | Android-only Compose UI modules: `designsystem`, `navigation`, `core-strings`, `umbrella-ui` | `dream.kmp.android` + Compose compiler + Compose Multiplatform plugin, icons, tooling |
 | `dream.feature.impl` | `<feature>-impl` | `dream.compose` + Koin Compose ViewModel and Navigation 3, Turbine for tests |
-| `dream.android.app` | `androidApp` only | `com.android.application`, Compose, SDK levels, JVM 17 |
+| `dream.android.app` | `androidApp` only | `com.android.application`, Compose, SDK levels, JVM 17, `dream.quality` |
+| `dream.quality` | applied by `dream.kmp.android` and `dream.android.app` (and `archtest`) | ktlint (`android_studio` style from `.editorconfig`) and detekt with the Compose rules (`config/detekt.yml`); every source set under `src/` |
 
-Change shared build settings in `build-logic`, not in individual modules.
+Change shared build settings in `build-logic`, not in individual modules. A lint finding is fixed in the code; a rule that does not fit Dream is changed in `config/detekt.yml` or `.editorconfig` with the reason beside it, never with a `@Suppress` at the call site.
 
 ## Module build file essentials
 

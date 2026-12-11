@@ -15,38 +15,38 @@ For detailed rules, see `.claude/best-practices/README.md`.
 
 ## Structure Checks (Always)
 
-Dream has no check script: the agent runs these checks itself, with `grep`, `find`, and reading the files. `<f>` is the feature name (`expense-details`), `<F>` its accessor stem (`expenseDetails`), `<Dir>` its iOS folder (`ExpenseDetails`). Report each by ID as `passed`, `FAILED`, `warning`, or `not applicable`. Any `FAILED` fails the Gate; a `warning` must be fixed or explained.
+The checks are tests in `archtest/`: run `./gradlew :archtest:test`. Each failure starts with the ID, the module, and the fix; `warning` checks print `WARNING <ID> …` in the output and never fail the build. `./gradlew :archtest:fastArchTest` runs the subset that holds mid-feature (module graph, READMEs); it is the gate `dream-implementer`'s Stop hook runs. `<f>` is the feature name (`expense-details`), `<F>` its accessor stem (`expenseDetails`), `<Dir>` its iOS folder (`ExpenseDetails`). Report each by ID as `passed`, `FAILED`, `warning`, or `not applicable`. Any `FAILED` fails the Gate; a `warning` must be fixed or explained. R3 needs judgment and is checked in the `dream-checker` review. A genuine exception goes in `archtest/.../Exceptions.kt` with its reason and a `specs/decisions.yaml` entry, recorded by `dream-general` with the user; never weaken a check to make it pass.
 
-| ID | Check | How |
+| ID | Check | Test |
 |---|---|---|
-| M1 | `feature/<f>-domain`, `-api`, `-impl` exist with `build.gradle.kts`; `-data` only if the feature persists or calls the network | `ls feature/<f>-*/build.gradle.kts` |
-| M2 | each of them is `include(":feature:<f>-<layer>")`d in `settings.gradle.kts` | read `settings.gradle.kts` |
-| M3 | leaf module names are unique across `settings.gradle.kts` | compare the last path segment of every `include` |
-| R1 | every included module (and `iosApp`) has `README.md` with `## Contents` and `## Uses` | for each `include` path, check `<dir>/README.md` exists and has both headings |
-| R2 | each README names every `projects.*` dependency of its `build.gradle.kts` by Gradle path (`projects.shared.coreDomain` → `` `:shared:core-domain` ``) | compare the build file's `projects.` lines with the README |
-| R3 | each changed module's `## Contents` matches its code (entities and fields, actions, screens and states, tests) | read both |
-| D1 | domain is pure Kotlin: no Compose, Room, Ktor, Koin, Android imports, and no dependency on `-data`, `-impl`, `-api`, `core-data`, `designsystem`, `navigation`, `core-presentation`, `umbrella-*` | build file + `grep -rn '^import \(android\|androidx\|io.ktor\|org.koin\)' feature/<f>-domain/src` |
-| D2 | api has no feature, Compose, Koin, or Room dependency and no `org.koin` import | build file + grep |
-| D3 | api declares a `NavKey` route type | `grep -rn NavKey feature/<f>-api/src` |
-| D4 | data does not depend on `-impl`, `core-presentation`, `designsystem`, `navigation`, or Compose | build file |
-| D5 | impl depends on its own `-api` and `-domain`, never on its own `-data` | build file |
-| X1 | no module other than the feature itself and `shared/umbrella-ui` depends on `<F>Impl` | `grep -rl 'projects.feature.<F>Impl' --include=build.gradle.kts .` |
-| X2 | (warning) no other feature or shell module depends on `<F>Data`; cross-feature data reuse is an MVP exception to record in `specs/decisions.yaml` | same grep for `<F>Data`, excluding `umbrella-*` |
-| W1 | `shared/umbrella-ui/build.gradle.kts` depends on `<F>Impl` and `<F>Api` | read it |
-| W2 | every top-level `val xxx = module { }` in impl is referenced in `shared/umbrella-ui/src/commonMain` | grep the names |
-| W3 | impl installs Navigation 3 entry providers (`navigation<Route> { }`) | `grep -rn 'navigation<' feature/<f>-impl/src` |
-| W4 | every `fun xxxModule()` in data is referenced in `shared/umbrella-ui/src` or `shared/umbrella-core/src` | grep the names |
-| T1 | domain, data, and impl each have `*Test.kt` in a test source set | `find feature/<f>-*/src -path '*Test/*' -name '*Test.kt'` |
-| S1 | (warning) no hardcoded `Text("...")` in impl; text comes from `shared/core-strings` | `grep -rn 'Text("' feature/<f>-impl/src` |
-| S2 | (warning) no raw `androidx.compose.material3` imports in impl unless the exception is documented | grep |
-| S3 | (warning) Android string keys use the feature prefix (`<f with _>_`) | `grep 'name="<prefix>' shared/core-strings/src/commonMain/composeResources/values/strings.xml` |
-| S4 | every prefixed Android key exists in `iosApp/src/Localizable.xcstrings` with the same English value (`%1$s` ↔ `%@`); iOS-only keys use an `ios_` infix | compare the two files |
-| I1 | `iosApp/src/<Dir>/Views` and `ViewModels` exist (iOS features) | `ls` |
-| I2 | `iosApp/src/<Dir>/Bridge` has Swift files when the feature has `-data` | `ls` |
-| I3 | `iosApp/test` has Swift tests that reference the feature | `grep -rl '<Dir>' iosApp/test` |
-| I4 | `shared/umbrella-core/build.gradle.kts` declares `api(projects.feature.<F>Data)` (and a `configure(...)` line) so Swift export exposes it | read it |
-| E1 | `maestro/features/<f>/android.yaml` exists with `appId:` equal to `applicationId` in `androidApp/build.gradle.kts` | compare |
-| E2 | `maestro/features/<f>/ios.yaml` exists when the feature has an iOS screen | `ls` |
+| M1 | `feature/<f>-domain`, `-api`, `-impl` exist with `build.gradle.kts`; `-data` only if the feature persists or calls the network | `FeatureCompletenessTest` |
+| M2 | each of them is `include(":feature:<f>-<layer>")`d in `settings.gradle.kts` | `ModuleGraphTest` |
+| M3 | leaf module names are unique across `settings.gradle.kts` | `ModuleGraphTest` |
+| R1 | every included module (and `iosApp`) has `README.md` with `## Contents` and `## Uses` | `ReadmeTest` |
+| R2 | each README names every `projects.*` dependency of its `build.gradle.kts` by Gradle path (`projects.shared.coreDomain` → `` `:shared:core-domain` ``) | `ReadmeTest` |
+| R3 | each changed module's `## Contents` matches its code (entities and fields, actions, screens and states, tests) | review only |
+| D1 | domain is pure Kotlin: no Compose, Room, Ktor, Koin, Android imports, and no dependency on `-data`, `-impl`, `-api`, `core-data`, `designsystem`, `navigation`, `core-presentation`, `umbrella-*` | `ModuleGraphTest` |
+| D2 | api has no feature, Compose, Koin, or Room dependency and no `org.koin` import | `ModuleGraphTest` |
+| D3 | api declares a `NavKey` route type | `ModuleGraphTest` |
+| D4 | data does not depend on `-impl`, `core-presentation`, `designsystem`, `navigation`, or Compose | `ModuleGraphTest` |
+| D5 | impl depends on its own `-api` and `-domain`, never on its own `-data` | `ModuleGraphTest` |
+| X1 | no module other than the feature itself and `shared/umbrella-ui` depends on `<F>Impl` | `ModuleGraphTest` |
+| X2 | (warning) no other feature or shell module depends on `<F>Data`; cross-feature data reuse is an MVP exception to record in `specs/decisions.yaml` | `ModuleGraphTest` |
+| W1 | `shared/umbrella-ui/build.gradle.kts` depends on `<F>Impl` and `<F>Api` | `WiringTest` |
+| W2 | every top-level `val xxx = module { }` in impl is referenced in `shared/umbrella-ui/src/commonMain` | `WiringTest` |
+| W3 | impl installs Navigation 3 entry providers (`navigation<Route> { }`) | `WiringTest` |
+| W4 | every `fun xxxModule()` in data is referenced in `shared/umbrella-ui/src` or `shared/umbrella-core/src` | `WiringTest` |
+| T1 | domain, data, and impl each have `*Test.kt` in a test source set | `FeatureCompletenessTest` |
+| S1 | (warning) no hardcoded `Text("...")` in impl; text comes from `shared/core-strings` | `StringsTest` |
+| S2 | (warning) no raw `androidx.compose.material3` imports in impl unless the exception is documented | `StringsTest` |
+| S3 | (warning) Android string keys use the feature prefix (`<f with _>_`) | `StringsTest` |
+| S4 | every Android key exists in `iosApp/src/Localizable.xcstrings` with the same English value (`%1$s` ↔ `%@`); iOS-only keys use an `ios_` infix | `StringsTest` |
+| I1 | `iosApp/src/<Dir>/Views` and `ViewModels` exist (iOS features) | `FeatureCompletenessTest` |
+| I2 | `iosApp/src/<Dir>/Bridge` has Swift files when the feature has `-data` | `FeatureCompletenessTest` |
+| I3 | `iosApp/test` has Swift tests that reference the feature | `FeatureCompletenessTest` |
+| I4 | `shared/umbrella-core/build.gradle.kts` declares `api(projects.feature.<F>Data)` (and a `configure(...)` line) so Swift export exposes it | `WiringTest` |
+| E1 | `maestro/features/<f>/android.yaml` exists with `appId:` equal to `applicationId` in `androidApp/build.gradle.kts` | `FeatureCompletenessTest` |
+| E2 | `maestro/features/<f>/ios.yaml` exists when the feature has an iOS screen | `FeatureCompletenessTest` |
 
 The builds, tests, and device launches that follow these checks are listed under "Gate" in `.claude/agents/dream-general.md`.
 
@@ -79,7 +79,7 @@ The builds, tests, and device launches that follow these checks are listed under
 - [ ] Install Navigation 3 entry providers in `feature/<feature-name>-impl` Koin module.
 - [ ] Keep shared navigation centralized in `shared/navigation`.
 - [ ] Import feature `impl` Koin modules in `shared/umbrella-ui`.
-- [ ] Add the feature's data `*Module()` to `initKoin` in `shared/umbrella-ui`; for Swift, add `api(...)` and a `configure(...)` line in `shared/umbrella-core/build.gradle.kts` (I4).
+- [ ] Add the feature's data `*Module()` and UI module to `appModules` in `shared/umbrella-ui` (`KoinGraphTest` then verifies them); for Swift, add `api(...)` and a `configure(...)` line in `shared/umbrella-core/build.gradle.kts` (I4).
 - [ ] Use Koin compiler plugin DSL; no `@KoinViewModel`, `@Module`, or `@ComponentScan`.
 - [ ] Apply the Koin compiler plugin (`alias(libs.plugins.koin.compiler)`) in `build.gradle.kts` of modules using compiler DSL.
 - [ ] Add all user-visible strings to `shared/core-strings` before writing UI text.
@@ -115,7 +115,7 @@ The builds, tests, and device launches that follow these checks are listed under
 
 - [ ] Run the full Gate (`.claude/agents/dream-checker.md`) and fix every failure, or record a precise environment blocker.
 - [ ] Report each check as `passed`, `FAILED`, `blocked by environment`, `not run`, or `not applicable`; never report an unrun check as passed.
-- [ ] Run `dream-checker` in review mode against the module READMEs and architecture rules.
+- [ ] Run the reviewers `python3 .claude/hooks/review-gate.py --which` names (`dream-checker` review mode, plus `dream-ui-reviewer` / `dream-security-reviewer` when the diff needs them), fix their defects, and record them with `.claude/hooks/record-review.sh`.
 - [ ] Run `git status` and `git diff --cached --stat`; stage only intended files.
 
 ---
@@ -156,8 +156,8 @@ Apply only when feature uses dates, timestamps, or time-sensitive logic:
 
 Apply only when adding the first real feature to the empty starter. The starter ships a placeholder home screen that the first feature replaces:
 
-- [ ] Point `navigatorModule` in `shared/umbrella-ui/src/**/di/UiModule.kt` at the feature's route (`Navigator(startDestination = <FeatureRoute>)`) and add the feature's data and UI Koin modules to `initKoin`, passing any platform factories they need.
-- [ ] Delete `shared/umbrella-ui/src/**/home/PlaceholderHome.kt` and remove `placeholderHomeModule` from `initKoin`.
+- [ ] Point `navigatorModule` in `shared/umbrella-ui/src/**/di/UiModule.kt` at the feature's route (`Navigator(startDestination = <FeatureRoute>)`) and add the feature's data and UI Koin modules to `appModules`, passing any platform factories they need.
+- [ ] Delete `shared/umbrella-ui/src/**/home/PlaceholderHome.kt` and remove `placeholderHomeModule` from `appModules`.
 - [ ] Remove the `placeholder_*` keys from `shared/core-strings` and `iosApp/src/Localizable.xcstrings`.
 - [ ] iOS: replace the body of `iosApp/src/ContentView.swift` with the feature's root view (the placeholder uses `DreamEmptyStateView`).
 - [ ] Keep `iosApp/test/BridgeErrorTests.swift`; it covers generic bridge code and keeps the `appTests` bundle non-empty.

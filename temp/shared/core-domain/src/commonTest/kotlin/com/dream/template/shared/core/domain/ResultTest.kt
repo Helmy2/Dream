@@ -1,11 +1,11 @@
 package com.dream.template.shared.core.domain
 
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.runBlocking
 
 class ResultTest {
     @Test
@@ -20,7 +20,7 @@ class ResultTest {
     fun mapsFailuresWithoutSwallowingCancellation() = runBlocking<Unit> {
         val result = runSuspendCatching(
             block = { error("boom") },
-            onFailure = { AppError.Message(it.message ?: "unknown") }
+            onFailure = { AppError.Message(it.message ?: "unknown") },
         )
 
         val failure = assertIs<Result.Failure>(result)

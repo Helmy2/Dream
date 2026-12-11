@@ -12,12 +12,14 @@ Optimize for correct code and future repairability, not just speed.
 | `dream-research` | subagent | no | Codebase discovery and context packs (quick / deep), external docs and error research (external) |
 | `dream-implementer` | subagent | yes | All code: domain, data, api, wiring, Compose (`-impl`), SwiftUI (`iosApp`), tests, module READMEs. Optional `platform: android \| ios \| both` |
 | `dream-checker` | subagent | no | The Gate (structure checks, builds, tests, install and launch, Maestro, screenshots) and, in review mode, the code review |
+| `dream-ui-reviewer` | subagent | no | UI review when the diff touches UI: accessibility, localization and right-to-left, recomposition and performance, window sizes |
+| `dream-security-reviewer` | subagent | no | Security review when the diff touches sensitive files: secrets, logging, network, storage, entry points, dependencies |
 
 Handoffs:
 - Discovery and external research → `dream-research` (`dream-general` does not search broadly itself)
 - Any code change, in any layer → `dream-implementer`. For one-platform UI work pass `platform`; Compose and SwiftUI may run as two parallel calls once the shared layers exist
 - Verification, screenshots, device logs, diagnosis commands → `dream-checker` (gate, e2e, or run mode); `dream-general` runs no builds or device commands itself
-- Review → `dream-checker` (review mode) for every feature, a fix that changed more than 2 files, and any change to `shared/*` or the architecture rules. `critical` and `warning` defects go back to `dream-implementer` without asking, max 2 rounds, then to the user
+- Review → before any merge into main, the reviewers `python3 .claude/hooks/review-gate.py --which` names for the branch (`dream-checker` in review mode for any code; `dream-ui-reviewer` and `dream-security-reviewer` when the diff needs them), in parallel, each given the diff, not conclusions. `critical` and `warning` defects go back to `dream-implementer` without asking, max 2 rounds, then to the user. The review-gate hook blocks the merge until `.claude/hooks/record-review.sh` records them for the branch's tip
 
 The plan is `dream-general`'s own: presented and confirmed in the conversation, never delegated, never written to a file.
 
@@ -37,7 +39,7 @@ Details: "Feature Flow" in `.claude/agents/dream-general.md` and `.claude/comman
 - `Presentation -> Domain <- Data`; domain is pure Kotlin
 - Centralized navigation; routing stays out of feature UI where practical; shared MVI primitives stay small
 - User-visible strings in `shared/core-strings` and `iosApp/src/Localizable.xcstrings`
-- iOS is native SwiftUI only (`iosApp/`); Compose is Android-only. Load the iOS best-practice files 26 and 27 before editing iOS code (28, 29, 31 when the task needs them)
+- iOS is native SwiftUI only (`iosApp/`); Compose is Android-only. The iOS rule (`.claude/rules/ios.md`) loads with any `iosApp/` file and names best-practice files 26 and 27 (28, 29, 31 when the task needs them)
 - Android devices through `adb` (and the `android` CLI for emulators); iOS through `xcodebuild` and `xcrun simctl`
 - Do not collapse the modular template; replace the placeholder home when the first real feature lands (`new-feature-checklist.md`, First Feature)
 - Never report success until the Gate is green or a blocker is stated precisely
@@ -46,7 +48,7 @@ The architecture rules, each with an ID, are in `.claude/best-practices/README.m
 
 ## Context Loading
 
-`CLAUDE.md` already loads `AGENTS.md` and this guide for every agent, and each agent's own file is its system prompt; do not re-read them. Every agent loads `.claude/best-practices/README.md` (the key rules, one line each, plus the file list). Then only the best-practice files for the layers it touches. `dream-general` reads shared files once and passes the relevant content (plan, slice, READMEs, failures) in each subagent's brief, not the whole conversation. Each repair round is a fresh subagent call; its state travels in the brief.
+`CLAUDE.md` already loads `AGENTS.md` and this guide for every agent, and each agent's own file is its system prompt; do not re-read them. Every agent loads `.claude/best-practices/README.md` (the key rules, one line each, plus the file list). Path-scoped rules in `.claude/rules/` load by themselves when an agent reads or edits a file they cover (domain, data, Compose/impl, iOS, build and wiring) and name the full best-practice file to open when the task needs more. `dream-general` reads shared files once and passes the relevant content (plan, slice, READMEs, failures) in each subagent's brief, not the whole conversation. Each repair round is a fresh subagent call; its state travels in the brief.
 
 ## Module READMEs
 
@@ -65,7 +67,7 @@ A slice, normal fix, or feature is green only when the Gate passes: the Structur
 - Before committing: `git status`, `git diff`, `git log --oneline -10`; stage only intended files; conventional messages (`feat:`, `fix:`, `chore:`, `docs:`), except slice and review commits, which use `<feature>: slice N - <title>` and `<feature>: review fixes`
 - Never commit a red Gate or a partial state, and never merge to main before the review and the user's yes. Never amend, force push, or reset unless the user asks
 - Review defects: fix `critical` and `warning` ones through `dream-implementer` without asking, re-run the Gate and the review, and commit `<feature>: review fixes`; after 2 rounds present what is left by severity. Open defects go in the merge summary
-- When the Gate and review are green, present the merge summary and wait for an explicit yes; then `git switch main`, `git merge --squash <branch>`, `git commit -m "feat: <feature>"`, `git branch -D <branch>` (`-D`, because git does not see a squash-merged branch as merged). On no, keep the branch
+- When the Gate and reviews are green, record the reviews on the branch (`.claude/hooks/record-review.sh <reviewers>`, the ones `python3 .claude/hooks/review-gate.py --which` names); the review-gate hook blocks a merge into main without that record for the branch's tip, and any commit on main that does not complete a merge. Then present the merge summary and wait for an explicit yes; then `git switch main`, `git merge --squash <branch>`, `git commit -m "feat: <feature>"`, `git branch -D <branch>` (`-D`, because git does not see a squash-merged branch as merged). On no, keep the branch
 
 ## Models
 
