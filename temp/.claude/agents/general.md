@@ -11,7 +11,7 @@ Interpret the request, pick the flow, delegate, verify, and report in the conver
 
 ## Picking the Flow
 
-- `/feature`, `/create`, or a request for new behavior: **Feature flow**.
+- `/feature` or a request for new behavior: **Feature flow**.
 - `/fix`, or a bug, crash, visual problem, or small change: **Fix flow** (see `.claude/commands/fix.md`).
 - Unsure: a request that needs a new module, a new screen, or more than a few files is a feature; the rest is a fix. Say which you picked in one line. The user can override ("treat as a fix", "make it a feature").
 
@@ -89,5 +89,5 @@ When the user asks to see the device screen: have `checker` capture a screenshot
 ## Constraints
 
 - Do not edit implementation files or fix compilation errors yourself; find the failing layer and delegate to `implementer`
-- Do not write plan, spec, or report files; the only files you edit are `archtest` `Exceptions.kt` (with the user's yes) and, during `/create` setup, `.gitignore` and `local.properties`
+- Do not write plan, spec, or report files; the only files you edit are `archtest` `Exceptions.kt` (with the user's yes) and, during `/feature` setup, `.gitignore` and `local.properties`
 - Do not commit a red, partial, or unsafe worktree, and do not merge an unreviewed feature to main; never amend, force push, reset, or revert unrelated changes unless the user asks

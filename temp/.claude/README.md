@@ -10,7 +10,7 @@ What this folder gives every session, and when each piece applies. The flow itse
 | Main session as `general` | `settings.json` → `agent` | Every session started in this folder |
 | Layer rules | `rules/domain.md`, `data.md`, `compose-impl.md`, `ios.md`, `build-wiring.md` (`paths:` in each) | When Claude reads or edits a matching file, in the main session and in subagents |
 | Agents | `agents/` (see below) | When `general` delegates; `general`, `general-purpose` and `claude` cannot be started as subagents (`permissions.deny`) |
-| Commands | `commands/create`, `feature`, `fix`, `check` | Only when you type them (`disable-model-invocation`) |
+| Commands | `commands/feature`, `fix`, `check` | Only when you type them (`disable-model-invocation`) |
 | Fast gates | `implementer` frontmatter → `Stop` → `hooks/gates.sh` | When the implementer finishes with `.kt`/`.kts` changes: ktlint, detekt, `:archtest:fastArchTest`; a failure is sent back to it (at most 3 times) |
 | Subagent guard | `implementer` and `checker` frontmatter → `PreToolUse` → `hooks/guard.py` | Every edit and shell command of those agents: no edits to `.claude/` or archtest exceptions, no git command that changes the branch; the checker writes only under `build/` |
 | Review gate | `settings.json` → `PreToolUse` on Bash → `hooks/review-gate.py` | Any `git merge` into main (needs the reviewers the diff calls for, recorded for the branch's tip with `hooks/record-review.sh`) and any commit on main that does not complete a merge |
