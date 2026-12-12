@@ -2,18 +2,11 @@
 description: "Fix a bug, crash, visual or layout problem, or make a small change, in any layer"
 argument-hint: "<issue, crash log, or change>"
 disable-model-invocation: true
-allowed-tools: Bash(git branch:*), Bash(git status:*), Bash(git log:*)
 ---
 
 Use Dream's fix flow to repair a bug, crash, build failure, or visual/layout problem, or to make a small change, in the current project.
 
 Treat `$ARGUMENTS` as the issue: description, crash log, stack trace, reproduction steps, or screenshot.
-
-## Current state
-
-- Branch: !`git branch --show-current`
-- Uncommitted: !`git status --short`
-- Recent commits: !`git log --oneline -5`
 
 Read:
 - `.claude/guidance/new-feature-checklist.md`
