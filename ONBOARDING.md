@@ -15,7 +15,7 @@ The repository centers on `temp/`, which is the canonical starter project copied
 ```mermaid
 flowchart TD
     User[User product request] --> Dream[Dream workflow]
-    Dream --> Specs[plan in chat, module READMEs, decisions.yaml]
+    Dream --> Specs[plan in chat, module READMEs]
     Dream --> Template[temp starter copy]
     Template --> Generated[Generated KMP app]
     Specs --> Generated
@@ -29,9 +29,8 @@ flowchart TD
 - `AGENTS.md`: repository-level working rules for agents and contributors.
 - `ONBOARDING.md`: this entry-level guide.
 - `temp/`: canonical Kotlin Multiplatform starter project.
-- `temp/.claude/`: packaged Claude Code settings, agents (6: dream-general, dream-research, dream-implementer, dream-checker, dream-ui-reviewer, dream-security-reviewer), commands, and guidance.
+- `temp/.claude/`: packaged Claude Code settings, agents (6: general, research, implementer, checker, ui-reviewer, security-reviewer), commands, and guidance.
 - `temp/.claude/best-practices/`: reusable architecture rules.
-- `temp/specs/`: `decisions.yaml` only. Dream writes no plan, spec, or report files.
 - `temp/maestro/`: Android and iOS smoke-flow scaffolding.
 - `temp/build-logic/`: Gradle convention plugins (`dream.kmp.library`, `dream.kmp.android`, `dream.compose`, `dream.feature.impl`, `dream.android.app`).
 - `temp/gradle/libs.versions.toml`: version catalog for libraries, plugins and SDK levels.
@@ -67,13 +66,13 @@ Dream is a development flow. It writes code, tests, module READMEs, and commits;
 ```mermaid
 sequenceDiagram
     participant User
-    participant General as dream-general
-    participant Research as dream-research
-    participant Impl as dream-implementer
-    participant Checker as dream-checker
+    participant General as general
+    participant Research as research
+    participant Impl as implementer
+    participant Checker as checker
     participant Project as Project (feature branch)
 
-    User->>General: Feature request (/dream-feature)
+    User->>General: Feature request (/feature)
     General->>Research: Context pack (on demand)
     General->>User: Plan with slices, in the chat
     User->>General: Confirm, edit, or deny
@@ -93,10 +92,9 @@ What a feature leaves behind:
 
 - code and tests in its modules, on both platforms
 - a `README.md` in every new or changed module
-- `specs/decisions.yaml` entries for new architecture decisions
-- one commit per slice on `dream/feature/<name>`, squash-merged to main on approval
+- one commit per slice on `feature/<name>`, squash-merged to main on approval
 
-Fixes (`/dream-fix`) follow the same pattern at a smaller size: small fixes go straight to diagnose, fix, check, commit; larger ones are planned in the chat and done on `dream/fix/<desc>`.
+Fixes (`/fix`) follow the same pattern at a smaller size: small fixes go straight to diagnose, fix, check, commit; larger ones are planned in the chat and done on `fix/<desc>`.
 
 ## Architecture Rules
 
@@ -281,10 +279,10 @@ xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'pl
 
 Focused iteration example: `./gradlew :shared:core-domain:testAndroidHostTest`. Gradle paths mirror directories (`:shared:core-domain`, `:feature:<name>-impl`, ...).
 
-Feature-owned smoke flows live under `maestro/features/<feature-name>/`. Run them via `/dream-check e2e`:
+Feature-owned smoke flows live under `maestro/features/<feature-name>/`. Run them via `/check e2e`:
 
 ```bash
-/dream-check e2e <feature-name>
+/check e2e <feature-name>
 ```
 
 Every user-visible generated feature should have at least one Android smoke flow and one iOS smoke flow when the feature is supported on that platform. App-level startup smoke checks may exist, but they do not replace feature-level coverage.
@@ -302,15 +300,15 @@ Structure Checks may also report `warning`, which must be fixed or explained.
 
 ## Working With The Starter
 
-Dream runs feature work through `dream-general`. When adding or replacing a feature:
+Dream runs feature work through `general`. When adding or replacing a feature:
 
-1. **Plan in the chat:** `dream-general` (with `dream-research` for context) presents the goal, modules, screens with states, and slices with acceptance lines, and waits for the user to confirm. Nothing is written to `specs/`.
-2. **Branch:** `dream/feature/<name>` from main.
-3. **Each slice:** `dream-implementer` updates the module READMEs, then writes domain, data, api, Compose, SwiftUI, wiring, and tests (Compose and SwiftUI may run in parallel); `dream-checker` runs the Gate; repairs use fresh implementer calls within the repair limits; the green slice is committed.
-4. **Review:** the reviewers the diff needs (`.claude/hooks/review-gate.py --which`): `dream-checker` (review mode) for architecture, README parity, tests and anti-patterns; `dream-ui-reviewer` for accessibility, localization, recomposition and window sizes when UI changed; `dream-security-reviewer` for secrets, network, storage and entry points when sensitive files changed. A hook blocks the merge into main until they are recorded for the branch's tip.
+1. **Plan in the chat:** `general` (with `research` for context) presents the goal, modules, screens with states, and slices with acceptance lines, and waits for the user to confirm. Nothing is written to a file.
+2. **Branch:** `feature/<name>` from main.
+3. **Each slice:** `implementer` updates the module READMEs, then writes domain, data, api, Compose, SwiftUI, wiring, and tests (Compose and SwiftUI may run in parallel); `checker` runs the Gate; repairs use fresh implementer calls within the repair limits; the green slice is committed.
+4. **Review:** the reviewers the diff needs (`.claude/hooks/review-gate.py --which`): `checker` (review mode) for architecture, README parity, tests and anti-patterns; `ui-reviewer` for accessibility, localization, recomposition and window sizes when UI changed; `security-reviewer` for secrets, network, storage and entry points when sensitive files changed. A hook blocks the merge into main until they are recorded for the branch's tip.
 5. **Merge:** the user approves the merge summary; the branch is squash-merged to main.
 
-Check a whole project (Gate, Maestro flows, review) with `/dream-check`.
+Check a whole project (Gate, Maestro flows, review) with `/check`.
 
 Use `temp/.claude/guidance/new-feature-checklist.md` as the operational checklist.
 
@@ -324,7 +322,7 @@ Finish every feature with the Gate: the Structure Checks in `temp/.claude/guidan
 
 When changing Dream rather than a generated app:
 
-- update `temp/.claude/guidance/dream-agent-operating-guide.md` if workflow, priorities, or success criteria change
+- update `temp/.claude/guidance/agent-operating-guide.md` if workflow, priorities, or success criteria change
 - update the agents and commands under `temp/.claude/` when the flow changes, and the Structure Checks in `new-feature-checklist.md` when a check changes
 - update `temp/.claude/best-practices/` when architecture rules change
 - update `temp/AGENTS.md` when starter structure or validation commands change

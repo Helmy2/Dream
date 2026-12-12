@@ -5,7 +5,7 @@ The Structure Checks from `.claude/guidance/new-feature-checklist.md` as tests. 
 ## Contents
 
 - `Project`, `Feature`: the scan (included modules, features, build-file dependencies, imports, sources) and `Violations`/`warn`
-- `Exceptions`: accepted exceptions, keyed by check ID and module, each citing its `specs/decisions.yaml` entry
+- `Exceptions`: accepted exceptions, keyed by check ID and module, each with the reason the user agreed to
 - `ModuleGraphTest`: M2-M3, D1-D5, X1 (X2 warning)
 - `ReadmeTest`: R1-R2 (R3 stays with the review)
 - `WiringTest`: W1-W4, I4

@@ -2,10 +2,6 @@ package com.dream.template.archtest
 
 import kotlin.test.Test
 
-/**
- * Structure Checks M2-M3, D1-D5, X1 (X2 as a warning): which modules exist and which may depend on which.
- * `Presentation -> Domain <- Data` holds only if the build files say so; nothing else enforces it.
- */
 class ModuleGraphTest {
     private val features = Project.features
 
@@ -120,14 +116,13 @@ class ModuleGraphTest {
                     warn(
                         "X2",
                         module,
-                        "depends on ${f.path("data")}; record the cross-feature reuse in specs/decisions.yaml",
+                        "depends on ${f.path("data")}; record it in Exceptions.kt with the user's yes",
                     )
                 }
             }
         }
     }
 
-    /** Catalog libraries (`libs.compose.ui`) a build file names whose alias contains one of [families]. */
     private fun libraries(path: String, vararg families: String) =
         Regex("""libs\.([\w.]+)""").findAll(Project.buildText(path)).map { it.groupValues[1] }
             .filter { alias -> families.any { alias.contains(it) } && !alias.startsWith("plugins.") }

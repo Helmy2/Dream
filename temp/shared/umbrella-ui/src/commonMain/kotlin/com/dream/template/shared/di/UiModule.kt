@@ -14,18 +14,12 @@ val navigatorModule = module {
 
 private var hasStartedKoin = false
 
-/**
- * The app's whole Koin graph: add each feature's data module and UI module here, and give [appModules] whatever
- * platform factories they need. `KoinGraphTest` verifies this list, so a missing definition fails a unit test
- * instead of the app at launch.
- */
 fun appModules(appContext: Any? = null): List<Module> = listOf(
     coreModule(appContext),
     placeholderHomeModule,
     navigatorModule,
 )
 
-/** Composition root: starts Koin once with [appModules]. */
 fun initKoin(appContext: Any? = null, appDeclaration: KoinAppDeclaration = {}) {
     if (hasStartedKoin) return
 

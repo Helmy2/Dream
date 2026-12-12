@@ -3,11 +3,9 @@ package com.dream.template.archtest
 import java.io.File
 import kotlin.test.fail
 
-/** The project as the checks see it: files on disk, read fresh for every test run. */
 object Project {
-    val root: File = File(System.getProperty("dream.root") ?: "..").canonicalFile
+    val root: File = File(System.getProperty("project.root") ?: "..").canonicalFile
 
-    /** Gradle paths from `include("...")` lines in `settings.gradle.kts`, in file order. */
     val modules: List<String> by lazy {
         Regex("""^\s*include\(\s*"([^"]+)"\s*\)""", RegexOption.MULTILINE)
             .findAll(file("settings.gradle.kts").readText())
@@ -15,7 +13,6 @@ object Project {
             .toList()
     }
 
-    /** Feature names, from included modules and from `feature/<f>-<layer>/build.gradle.kts` on disk. */
     val features: List<Feature> by lazy {
         val fromSettings = modules.mapNotNull { FEATURE_PATH.matchEntire(it)?.groupValues?.get(1) }
         val fromDisk = file("feature").listFiles().orEmpty()
@@ -37,19 +34,16 @@ object Project {
 
     fun buildText(gradlePath: String) = buildFile(gradlePath).takeIf { it.isFile }?.readText().orEmpty()
 
-    /** `projects.shared.coreDomain` accessors a build file names, as Gradle paths (`:shared:core-domain`). */
     fun projectDeps(gradlePath: String): List<String> = Regex("""projects((?:\.\w+)+)""").findAll(buildText(gradlePath))
         .map { accessorToPath(it.groupValues[1]) }
         .distinct()
         .toList()
 
-    /** Kotlin source files under `src/`, main sources only unless [tests] is true. */
     fun sources(gradlePath: String, tests: Boolean = false): List<File> = File(dir(gradlePath), "src").walkTopDown()
         .filter { it.isFile && it.extension == "kt" }
         .filter { isTestSource(it) == tests }
         .toList()
 
-    /** The source set is the folder right under `src/`: `commonTest`, `androidHostTest`, `test`. */
     fun isTestSource(file: File) = file.invariantSeparatorsPath.substringAfter("/src/").substringBefore('/')
         .let { it.endsWith("Test") || it == "test" }
 
@@ -72,10 +66,8 @@ object Project {
 }
 
 class Feature(val name: String) {
-    /** Accessor stem: `expense-details` → `expenseDetails`. */
     val stem = Project.camel(name)
 
-    /** iOS folder: `expense-details` → `ExpenseDetails`. */
     val iosDir = stem.replaceFirstChar(Char::uppercase)
 
     fun path(layer: String) = ":feature:$name-$layer"
@@ -95,11 +87,9 @@ class Feature(val name: String) {
     }
 }
 
-/** Collects violations; a test fails once, listing all of them. */
 class Violations {
     private val found = mutableListOf<String>()
 
-    /** [id] is the Structure Check ID (`D1`); [where] the module or file it is about. */
     fun add(id: String, where: String, message: String) {
         Exceptions.reason(id, where)?.let {
             println("EXCEPTION $id $where: $it")
@@ -113,7 +103,6 @@ class Violations {
     }
 }
 
-/** A `warning` check: reported, never failing the build; the checker fixes or explains each one. */
 fun warn(id: String, where: String, message: String) {
     if (Exceptions.reason(id, where) == null) println("WARNING $id $where: $message")
 }

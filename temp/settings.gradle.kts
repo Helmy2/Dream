@@ -19,7 +19,6 @@ dependencyResolutionManagement {
 
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
-// Module list: one include per module; the Gradle path mirrors the directory.
 include(":shared:core-domain")
 include(":shared:core-presentation")
 include(":shared:core-data")

@@ -36,7 +36,6 @@ At minimum, the audit should cover:
 - Kotlin package declarations and package directories where renamed
 - Android manifest labels or other visible app-name surfaces
 - iOS bundle id and display name (`iosApp.xcodeproj`, `Info.plist`)
-- `specs/` metadata and documentation values that still mention template identity
 - obvious sample or template-facing display strings
 
 ### 8.4 Do not confuse sample scaffolding with final product identity

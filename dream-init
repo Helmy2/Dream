@@ -208,6 +208,9 @@ ESCAPED_NEW_PROJ="$(escape_sed_replacement "$PROJECT_NAME")"
 ESCAPED_OLD_DISP="$(escape_sed_pattern "Dream Template")"
 ESCAPED_NEW_DISP="$(escape_sed_replacement "$DISPLAY_NAME")"
 ESCAPED_OLD_PKG_PATH="$(escape_sed_pattern "com/dream/template")"
+PASCAL_NAME="$(printf '%s' "$PROJECT_NAME" | perl -pe 's/(?:^|[-_]+)([a-zA-Z0-9])/\U$1/g')"
+CAMEL_NAME="$(printf '%s' "$PASCAL_NAME" | perl -pe 's/^(.)/\l$1/')"
+LOWER_NAME="$(printf '%s' "$PASCAL_NAME" | tr '[:upper:]' '[:lower:]')"
 ESCAPED_NEW_PKG_PATH="$(escape_sed_replacement "$PACKAGE_PATH")"
 
 # ──────────────────────────────────────────────
@@ -267,6 +270,18 @@ if [ "$ANDROID_APP_ID" != "${PACKAGE_ROOT}.android" ]; then
     done < <(find "$DEST/maestro" -type f \( -name "*.yaml" -o -name "*.yml" \) -print0 2>/dev/null)
 fi
 
+info "  Type and plugin names: Dream* -> ${PASCAL_NAME}*, dream.* -> ${LOWER_NAME}.*"
+while IFS= read -r -d '' f; do
+    P="$PASCAL_NAME" C="$CAMEL_NAME" L="$LOWER_NAME" perl -pi -e \
+        's/\bDream(?=[A-Z])/$ENV{P}/g; s/\bdream(?=[A-Z])/$ENV{C}/g; s/\bdream\.(?=(?:kmp|compose|feature|android|quality)\b)/$ENV{L}./g' "$f"
+done < <(find "$DEST" -type f \( "${FILE_TYPES[@]}" \) -print0 2>/dev/null)
+
+while IFS= read -r -d '' f; do
+    b="$(basename "$f")"
+    n="$(P="$PASCAL_NAME" L="$LOWER_NAME" perl -pe 's/^Dream(?=[A-Z])/$ENV{P}/; s/^dream\./$ENV{L}./' <<< "$b")"
+    mv "$f" "$(dirname "$f")/$n"
+done < <(find "$DEST" -type f \( -name 'Dream[A-Z]*' -o -name 'dream.*.gradle.kts' \) -print0)
+
 ok "✓ Identifiers renamed."
 
 # ──────────────────────────────────────────────
@@ -302,24 +317,7 @@ find "$DEST" -depth -type d -name "com" -empty -delete 2>/dev/null || true
 ok "✓ Directory structure updated."
 
 # ──────────────────────────────────────────────
-# Step 4: Reset specs/ metadata
-# ──────────────────────────────────────────────
-info "📝 Resetting specs/ metadata..."
-
-cat > "$DEST/specs/decisions.yaml" <<- YAMLEOF
-template: dream-kmp-base
-architecture: modular-hybrid
-androidUi: jetpack-compose
-iosUi: swiftui
-storage: none
-YAMLEOF
-
-[ -f "$DEST/specs/.gitkeep" ] && rm "$DEST/specs/.gitkeep"
-
-ok "✓ specs/ metadata reset."
-
-# ──────────────────────────────────────────────
-# Step 5: Cleanup
+# Step 4: Cleanup
 # ──────────────────────────────────────────────
 info "🧹 Cleaning up..."
 
@@ -331,7 +329,7 @@ find "$DEST" -name "*.iml" -delete 2>/dev/null || true
 ok "✓ Cleanup done."
 
 # ──────────────────────────────────────────────
-# Step 6: Install dependencies
+# Step 5: Install dependencies
 # ──────────────────────────────────────────────
 echo ""
 info "╔══════════════════════════════════════════════╗"
@@ -386,6 +384,8 @@ check "com.dream.template" "com\.dream\.template"
 check "com/dream/template" "com/dream/template"
 check "DreamKmpBase" "DreamKmpBase"
 check "Dream Template" "Dream Template"
+check "Dream* type names" "\bDream[A-Z]"
+check "dream.* plugin ids" "\bdream\.\(kmp\|compose\|feature\|android\|quality\)"
 
 if [ "$LEFTOVERS" -eq 0 ]; then
     ok "✓ No template identifiers remained."
@@ -412,7 +412,6 @@ info "  cd $DEST"
 info "  claude     — open in Claude Code"
 echo ""
 info "In Claude Code, use these commands:"
-info "  /dream-init     — set up git, the Android SDK path, and check tooling"
-info "  /dream-create   — start building your first feature"
-info "  /dream-feature  — add more features later"
+info "  /create   — set up git and the Android SDK, then build your first feature"
+info "  /feature  — add more features later"
 echo ""

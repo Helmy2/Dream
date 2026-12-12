@@ -1,5 +1,3 @@
-// The Structure Checks as tests. They read files (settings, build scripts, sources, READMEs), not a classpath,
-// so this module depends on no project module.
 plugins {
     kotlin("jvm")
     id("dream.quality")
@@ -10,7 +8,7 @@ dependencies {
     testImplementation(libs.kotlinx.serialization.json)
 }
 
-// Everything the checks read, so Gradle re-runs them when any of it changes and skips them when nothing did.
+// Declared inputs, so Gradle re-runs the checks when a file they read changes.
 val checkedFiles = fileTree(rootDir) {
     include("**/*.kts", "**/*.kt", "**/README.md", "**/*.swift", "**/*.yaml", "**/*.xml", "**/*.xcstrings")
     exclude("**/build/**", "**/.gradle/**", "**/.kotlin/**", ".git/**", "archtest/**", "build-logic/**", ".claude/**")
@@ -18,7 +16,7 @@ val checkedFiles = fileTree(rootDir) {
 
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
-    systemProperty("dream.root", rootDir.absolutePath)
+    systemProperty("project.root", rootDir.absolutePath)
     inputs.files(checkedFiles).withPropertyName("checkedFiles")
     testLogging {
         showStandardStreams = true // prints the WARNING lines
@@ -27,8 +25,6 @@ tasks.withType<Test>().configureEach {
     }
 }
 
-// The checks that hold at the end of every implementer turn, even mid-feature: module graph, layer purity and
-// READMEs. Completeness checks (wiring, tests, Maestro, iOS) run only in the full `test`.
 tasks.register<Test>("fastArchTest") {
     description = "Module graph, layer purity and README checks"
     group = "verification"

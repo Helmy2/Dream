@@ -1,12 +1,6 @@
 #!/usr/bin/env bash
-#
-# Records that review agents ran on the current branch as it stands at HEAD, for review-gate.py:
-#
-#   .claude/hooks/record-review.sh dream-checker dream-ui-reviewer
-#
-# Run it only after the reviewers reported and their critical and warning defects are fixed and committed.
-# The record lives in the git directory (never committed) under the HEAD commit, so the next commit needs its
-# own review.
+# Usage: .claude/hooks/record-review.sh checker ui-reviewer
+# Run after the reviews pass. Keyed by HEAD, so a later commit needs its own review.
 
 set -euo pipefail
 cd "${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel)}"
@@ -27,7 +21,7 @@ if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
 fi
 
 head=$(git rev-parse HEAD)
-dir="$(git rev-parse --git-common-dir)/dream-reviews"
+dir="$(git rev-parse --git-common-dir)/review-records"
 mkdir -p "$dir"
 printf '%s\n' "$@" >> "$dir/$head"
 sort -u -o "$dir/$head" "$dir/$head"

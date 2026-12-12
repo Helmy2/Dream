@@ -188,6 +188,7 @@ When a rule changes, edit its file and its line here together.
 - [anti-11] No hardcoded `SystemTimeProvider` in composables — inject via Koin
 - [anti-12] No `menuAnchor()` on `ExposedDropdownMenuBox` (deprecated; use `MenuAnchorType`)
 - [anti-13] No dead code in shared core (unused classes, unused expect/actual)
+- [anti-14] No comment that restates the code: names and types carry the meaning; a comment only says why something non-obvious is so (a platform quirk, a workaround, a documented exception) [33]
 - [anti-14] No docs (READMEs, AGENTS.md) naming modules that no longer exist
 - [anti-15] No presentation-only feature tests; domain and data tests are required too
 - [anti-16] No feature-local date formatting in common code (use `TimeProvider.formatDate`/`formatDateTime`; English-only, see [i18n-3])

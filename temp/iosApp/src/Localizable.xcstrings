@@ -7,7 +7,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No feature has been added yet. Build the first feature with /dream-create."
+            "value" : "No feature has been added yet. Build the first feature with /create."
           }
         }
       }

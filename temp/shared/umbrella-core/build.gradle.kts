@@ -8,11 +8,8 @@ plugins {
 kotlin {
     android { namespace = "com.dream.template.shared.umbrella.core" }
 
-    // iOS interop: Kotlin Swift export (Beta). The Xcode "Build Kotlin" phase runs
-    // :shared:umbrella-core:embedSwiftExportForXcode. Every api(...) project dependency below
-    // is exported as its own Swift module, named after its Gradle path (:shared:core-domain ->
-    // SharedCoreDomain). rootPackage lifts a module's package to the top level, so Swift writes
-    // SharedCoreDomain.AppError instead of ExportedKotlinPackages.com.dream.template...AppError.
+    // Each api() project dependency is exported as its own Swift module named after its Gradle path;
+    // rootPackage lifts its package to the top level (SharedCoreDomain.AppError).
     export {
         @OptIn(ExperimentalSwiftExportDsl::class)
         swift {

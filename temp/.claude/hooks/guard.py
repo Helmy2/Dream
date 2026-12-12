@@ -1,10 +1,6 @@
 #!/usr/bin/env python3
-"""PreToolUse guard for Dream's subagents: `guard.py implementer` or `guard.py checker`.
-
-A blocklist, wired in each agent's frontmatter. The subagents share the user's checkout and branch, so a stray
-`git stash`, `git switch` or `rm -rf` takes the slice with it, and an edit to `.claude/` or `specs/decisions.yaml`
-changes the rules the work is judged by. Exit 2 blocks the call and shows the reason to the agent; anything
-the guard cannot read exits 0, because a guard that blocks on its own confusion gets disabled.
+"""`guard.py implementer|checker`: subagents share the user's branch, so a stray `git stash` or `rm -rf` loses the
+slice, and an edit to `.claude/` or the archtest exceptions changes the rules. Unreadable input exits 0.
 """
 import json
 import os
@@ -14,15 +10,14 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import shell  # noqa: E402
 
-# Only dream-general changes branches, commits and merges; it runs them in the main session.
+# Only general changes branches, commits and merges; it runs them in the main session.
 GIT_STATE = {"commit", "stash", "reset", "checkout", "switch", "branch", "merge", "push", "rebase", "clean",
              "restore", "cherry-pick", "revert", "tag", "am", "apply", "pull", "worktree", "update-ref"}
-# The files that define the rules or record decisions with the user.
+# The files that define the rules or record exceptions agreed with the user.
 PROTECTED = [
-    (r"^\.claude/", ".claude/ holds the agents, rules and hooks; dream-general changes them with the user"),
-    (r"^specs/decisions\.yaml$", "dream-general records decisions with the user"),
+    (r"^\.claude/", ".claude/ holds the agents, rules and hooks; general changes them with the user"),
     (r"^\.git/", "git internals"),
-    (r"^archtest/.*/Exceptions\.kt$", "a Structure Check exception needs the user's yes; dream-general records it"),
+    (r"^archtest/.*/Exceptions\.kt$", "a Structure Check exception needs the user's yes; general records it"),
 ]
 # The checker reports; it never changes the tree. Writing outside build/ is the line.
 CHECKER_WRITERS = {"ktlintFormat", "spotlessApply"}
@@ -49,7 +44,7 @@ def check_path(path, verb):
         if re.search(pattern, rel):
             block(f"{verb} {rel}: {why}. Report what should change instead.")
     if AGENT == "checker" and verb != "read" and not rel.startswith("build/") and "/build/" not in rel:
-        block(f"dream-checker writes only under build/ (screenshots, logs): {rel}")
+        block(f"checker writes only under build/ (screenshots, logs): {rel}")
 
 
 def check_bash(command):
@@ -68,14 +63,14 @@ def check_bash(command):
                 continue  # `git branch`, `git branch --show-current`: read-only
             if sub in ("stash",) and args[:1] == ["list"]:
                 continue
-            block(f"`git {sub}` changes the branch or history; only dream-general runs it. Report back instead.")
+            block(f"`git {sub}` changes the branch or history; only general runs it. Report back instead.")
         if program == "rm" and any(re.match(r"^-\w*[rRf]", a) or a in ("--recursive", "--force") for a in words[1:]):
             block("`rm -r`/`rm -f`: delete files one by one with Edit/Write, or report what should go")
         if AGENT == "checker":
             if any(w.lstrip(":").split(":")[-1] in CHECKER_WRITERS for w in words if program in ("gradlew", "./gradlew")):
-                block("dream-checker does not reformat code; report the ktlintCheck failure")
+                block("checker does not reformat code; report the ktlintCheck failure")
             if program in ("sed", "perl") and any(a.startswith("-i") for a in words[1:]):
-                block("dream-checker does not edit files")
+                block("checker does not edit files")
             if program in ("mv", "cp", "tee", "touch", "patch", "truncate"):
                 for target in words[1:]:
                     if not target.startswith("-"):

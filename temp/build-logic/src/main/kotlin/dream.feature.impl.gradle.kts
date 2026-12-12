@@ -1,4 +1,3 @@
-// Feature presentation module (<feature>-impl): Android-only Compose screens and ViewModels.
 plugins {
     id("dream.compose")
 }

@@ -1,6 +1,11 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
-  "agent": "dream-general",
+  "agent": "general",
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
+  "includeCoAuthoredBy": false,
   "permissions": {
     "allow": [
       "Bash(./gradlew *)",
@@ -19,14 +24,16 @@
       "Bash(git merge --squash *)",
       "Bash(git switch main)",
       "Bash(git checkout main)",
-      "Bash(git branch -D dream/*)",
+      "Bash(git branch -D feature/*)",
+      "Bash(git branch -D fix/*)",
+      "Bash(git branch -D repair/*)",
       "Bash(git rm *)",
       "Bash(mkdir -p build/screens)",
       "Edit(/build/screens/**)",
       "Bash(.claude/hooks/record-review.sh *)"
     ],
     "deny": [
-      "Agent(dream-general)",
+      "Agent(general)",
       "Agent(general-purpose)",
       "Agent(claude)",
       "Read(./.env)",

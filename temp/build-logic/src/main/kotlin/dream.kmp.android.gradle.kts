@@ -1,5 +1,3 @@
-// Base for every shared/feature module: Kotlin Multiplatform with the Android target only.
-// Modules that also run on iOS apply dream.kmp.library instead.
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {

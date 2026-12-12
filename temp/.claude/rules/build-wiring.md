@@ -13,7 +13,7 @@ Full rules: `.claude/guidance/gradle-build.md`, `.claude/best-practices/03-depen
 - One `include(":feature:<name>-<layer>")` per module; the Gradle path mirrors the directory; leaf names unique (M2, M3)
 - Apply one convention plugin (`dream.kmp.library`, `dream.compose`, `dream.feature.impl`); shared build settings go in `build-logic`, not module scripts (`[anti-7]`); versions only in `gradle/libs.versions.toml`
 - Dependency direction: domain → `shared/core-domain` only; data → its domain + shared runtime; api → `libs.navigation3.runtime` only; impl → its api, domain, `shared/navigation`, `core-presentation`, `designsystem`, `core-strings` (`[dep-1]`-`[dep-4]`)
-- Nothing but `shared/umbrella-ui` depends on a feature's `-impl` (X1); another feature's `-data` is an exception recorded in `specs/decisions.yaml` (X2)
+- Nothing but `shared/umbrella-ui` depends on a feature's `-impl` (X1); another feature's `-data` is an exception recorded in `archtest` `Exceptions.kt` (X2)
 - `shared/umbrella-ui`: the feature's `-impl` and `-api` dependencies (W1) and its Koin modules in `appModules` (W2, W4)
 - `shared/umbrella-core`: `api(projects.feature.<x>Data)` and a `configure(...) { rootPackage = ... }` line for each feature Swift uses (I4)
 - `alias(libs.plugins.koin.compiler)` in every module that uses the Koin DSL

@@ -3,10 +3,6 @@ package com.dream.template.archtest
 import java.io.File
 import kotlin.test.Test
 
-/**
- * Structure Checks W1-W4, I4: a feature is reachable only when the umbrellas wire it. An unwired Koin module
- * compiles and passes every test, then fails at launch with "No definition found".
- */
 class WiringTest {
     private val features = Project.features
     private val umbrellaUi = ":shared:umbrella-ui"

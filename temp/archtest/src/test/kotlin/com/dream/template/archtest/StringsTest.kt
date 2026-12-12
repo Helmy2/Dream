@@ -5,10 +5,6 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
-/**
- * Structure Check S4 (S1-S3 as warnings): Android and iOS show the same copy under the same keys.
- * Android keys live in shared/core-strings, iOS keys in iosApp/src/Localizable.xcstrings.
- */
 class StringsTest {
     private val androidFile = Project.file("shared/core-strings/src/commonMain/composeResources/values/strings.xml")
     private val iosFile = Project.file("iosApp/src/Localizable.xcstrings")
