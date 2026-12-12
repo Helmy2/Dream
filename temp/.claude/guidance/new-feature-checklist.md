@@ -15,7 +15,7 @@ For detailed rules, see `.claude/best-practices/README.md`.
 
 ## Structure Checks (Always)
 
-The checks are tests in `archtest/`: run `./gradlew :archtest:test`. Each failure starts with the ID, the module, and the fix; `warning` checks print `WARNING <ID> …` in the output and never fail the build. `./gradlew :archtest:fastArchTest` runs the subset that holds mid-feature (module graph, READMEs); it is the gate `dream-implementer`'s Stop hook runs. `<f>` is the feature name (`expense-details`), `<F>` its accessor stem (`expenseDetails`), `<Dir>` its iOS folder (`ExpenseDetails`). Report each by ID as `passed`, `FAILED`, `warning`, or `not applicable`. Any `FAILED` fails the Gate; a `warning` must be fixed or explained. R3 needs judgment and is checked in the `dream-checker` review. A genuine exception goes in `archtest/.../Exceptions.kt` with its reason and a `specs/decisions.yaml` entry, recorded by `dream-general` with the user; never weaken a check to make it pass.
+The checks are tests in `archtest/`: run `./gradlew :archtest:test`. Each failure starts with the ID, the module, and the fix; `warning` checks print `WARNING <ID> …` in the output and never fail the build. `./gradlew :archtest:fastArchTest` runs the subset that holds mid-feature (module graph, READMEs); it is the gate `implementer`'s Stop hook runs. `<f>` is the feature name (`expense-details`), `<F>` its accessor stem (`expenseDetails`), `<Dir>` its iOS folder (`ExpenseDetails`). Report each by ID as `passed`, `FAILED`, `warning`, or `not applicable`. Any `FAILED` fails the Gate; a `warning` must be fixed or explained. R3 needs judgment and is checked in the `checker` review. A genuine exception goes in `archtest/.../Exceptions.kt` with its reason, recorded by `general` with the user; never weaken a check to make it pass.
 
 | ID | Check | Test |
 |---|---|---|
@@ -31,7 +31,7 @@ The checks are tests in `archtest/`: run `./gradlew :archtest:test`. Each failur
 | D4 | data does not depend on `-impl`, `core-presentation`, `designsystem`, `navigation`, or Compose | `ModuleGraphTest` |
 | D5 | impl depends on its own `-api` and `-domain`, never on its own `-data` | `ModuleGraphTest` |
 | X1 | no module other than the feature itself and `shared/umbrella-ui` depends on `<F>Impl` | `ModuleGraphTest` |
-| X2 | (warning) no other feature or shell module depends on `<F>Data`; cross-feature data reuse is an MVP exception to record in `specs/decisions.yaml` | `ModuleGraphTest` |
+| X2 | (warning) no other feature or shell module depends on `<F>Data`; cross-feature data reuse is an MVP exception to record in `archtest` `Exceptions.kt` | `ModuleGraphTest` |
 | W1 | `shared/umbrella-ui/build.gradle.kts` depends on `<F>Impl` and `<F>Api` | `WiringTest` |
 | W2 | every top-level `val xxx = module { }` in impl is referenced in `shared/umbrella-ui/src/commonMain` | `WiringTest` |
 | W3 | impl installs Navigation 3 entry providers (`navigation<Route> { }`) | `WiringTest` |
@@ -48,7 +48,7 @@ The checks are tests in `archtest/`: run `./gradlew :archtest:test`. Each failur
 | E1 | `maestro/features/<f>/android.yaml` exists with `appId:` equal to `applicationId` in `androidApp/build.gradle.kts` | `FeatureCompletenessTest` |
 | E2 | `maestro/features/<f>/ios.yaml` exists when the feature has an iOS screen | `FeatureCompletenessTest` |
 
-The builds, tests, and device launches that follow these checks are listed under "Gate" in `.claude/agents/dream-general.md`.
+The builds, tests, and device launches that follow these checks are listed under "Gate" in `.claude/agents/general.md`.
 
 ## Module READMEs First (Always)
 
@@ -100,9 +100,9 @@ The builds, tests, and device launches that follow these checks are listed under
 
 ## Git Branching (Always)
 
-- [ ] After the user confirms the plan in the chat, create `dream/feature/<name>` from main.
+- [ ] After the user confirms the plan in the chat, create `feature/<name>` from main.
 - [ ] Commit each green slice on the feature branch (`<feature>: slice N - <title>`); never commit to main.
-- [ ] After the Gate and the `dream-checker` review are green, present the merge summary in the chat (slices, commit hashes, checks with status) and get explicit approval.
+- [ ] After the Gate and the `checker` review are green, present the merge summary in the chat (slices, commit hashes, checks with status) and get explicit approval.
 - [ ] On confirm: `git switch main`, `git merge --squash <branch>`, `git commit -m "feat: <feature>"`, `git branch -D <branch>` (`-D`, because git does not see a squash-merged branch as merged). On deny: keep the branch.
 
 ## Slice Loop (Always)
@@ -113,9 +113,9 @@ The builds, tests, and device launches that follow these checks are listed under
 
 ## Verification And Commit (Always)
 
-- [ ] Run the full Gate (`.claude/agents/dream-checker.md`) and fix every failure, or record a precise environment blocker.
+- [ ] Run the full Gate (`.claude/agents/checker.md`) and fix every failure, or record a precise environment blocker.
 - [ ] Report each check as `passed`, `FAILED`, `blocked by environment`, `not run`, or `not applicable`; never report an unrun check as passed.
-- [ ] Run the reviewers `python3 .claude/hooks/review-gate.py --which` names (`dream-checker` review mode, plus `dream-ui-reviewer` / `dream-security-reviewer` when the diff needs them), fix their defects, and record them with `.claude/hooks/record-review.sh`.
+- [ ] Run the reviewers `python3 .claude/hooks/review-gate.py --which` names (`checker` review mode, plus `ui-reviewer` / `security-reviewer` when the diff needs them), fix their defects, and record them with `.claude/hooks/record-review.sh`.
 - [ ] Run `git status` and `git diff --cached --stat`; stage only intended files.
 
 ---
@@ -130,7 +130,7 @@ Apply when the feature has an iOS screen:
 - [ ] Add the feature's own bridge under `iosApp/src/<FeatureName>/Bridge/` (`import FeatureXData`, Swift export). The Kotlin side (`*OrThrow` helpers and the `ios<Feature>Repository()` factory) lives in `feature/<name>-data` (`src/iosMain/kotlin` for the factory), not in `umbrella-core`. Expose it with `api(projects.feature.<x>Data)` (+ domain) and a `configure(projects.feature.<x>Data) { rootPackage = "<pkg>.feature.<x>.data" }` line in `shared/umbrella-core/build.gradle.kts`. Generic bridge types such as `BridgeError` stay in `iosApp/src/Core/`.
 - [ ] Add string keys to `iosApp/src/Localizable.xcstrings` matching `strings.xml`.
 - [ ] New `.swift` files in `iosApp/src` are picked up automatically (no project sync script).
-- [ ] Build, install, and launch with the iOS commands in Gate step 4 of `.claude/agents/dream-checker.md` (`-derivedDataPath build/xcode`).
+- [ ] Build, install, and launch with the iOS commands in Gate step 4 of `.claude/agents/checker.md` (`-derivedDataPath build/xcode`).
 - [ ] Run the Swift unit tests: `xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=<an available simulator>' CODE_SIGNING_ALLOWED=NO` (tests in `iosApp/test`, target `appTests`; list simulators with `xcrun simctl list devices available`). The tests also build the app.
 
 ## Responsive Forms And IME (Forms)

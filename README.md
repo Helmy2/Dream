@@ -5,7 +5,6 @@ Dream is a local-first AI app builder for Kotlin Multiplatform. It packages a re
 ## Repository Structure
 
 - `temp/` — Canonical Kotlin Multiplatform starter project copied by the initializer
-- `temp/specs/` — `decisions.yaml`, the app's architecture decisions
 - `temp/maestro/` — Android and iOS smoke-flow scaffolding
 - `dream-init` — Initializer script that copies and renames `temp/` into a new project
 - `ONBOARDING.md` — Human-readable guide to the project architecture, workflow, and validation model
@@ -30,7 +29,7 @@ Read in order:
 
 1. `ONBOARDING.md` — Architecture, workflow, and validation model
 2. `temp/AGENTS.md` — Starter project agent instructions
-3. `temp/.claude/guidance/dream-agent-operating-guide.md` — Agents, flows, and operating rules
+3. `temp/.claude/guidance/agent-operating-guide.md` — Agents, flows, and operating rules
 4. `temp/.claude/best-practices/README.md` — Architecture rules
 
 ## Status

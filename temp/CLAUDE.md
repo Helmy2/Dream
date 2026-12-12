@@ -1,2 +1,2 @@
 @AGENTS.md
-@.claude/guidance/dream-agent-operating-guide.md
+@.claude/guidance/agent-operating-guide.md

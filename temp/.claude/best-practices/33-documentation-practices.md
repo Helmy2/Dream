@@ -18,3 +18,11 @@ Good architecture docs do more than explain; they enforce constraints such as:
 - strict layer separation
 
 That is a good model. Documentation should define enforceable norms, not only aspirations.
+
+### 33.3 Let the code document itself
+
+Reusable rule:
+
+- name types, functions and values so the code reads without comments
+- write a comment only when the code cannot say why: a platform quirk, a workaround with its upgrade path, a rule exception (a raw Material3 use, S2)
+- no KDoc or doc comments that repeat a signature, no section banners, no commented-out code; module behavior belongs in the module README

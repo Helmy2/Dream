@@ -1,8 +1,6 @@
 import XCTest
 import SharedCoreDomain
 
-/// Guards the Kotlin Swift export path: if the Build Kotlin phase or the exported API breaks,
-/// these fail before any feature bridge does.
 final class KotlinInteropTests: XCTestCase {
     func testSealedErrorSwitchesExhaustively() {
         let error: any AppError = AppError.Message(value: "Boom")

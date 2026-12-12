@@ -1,34 +1,35 @@
 # Claude Code setup for this Dream project
 
-What this folder gives every session, and when each piece applies. The flow itself (agents, slices, Gate, git) is in `guidance/dream-agent-operating-guide.md`; the architecture rules are in `best-practices/README.md`. This page is only about the tooling.
+What this folder gives every session, and when each piece applies. The flow itself (agents, slices, Gate, git) is in `guidance/agent-operating-guide.md`; the architecture rules are in `best-practices/README.md`. This page is only about the tooling.
 
 ## What loads, and when
 
 | Piece | Where | When it applies |
 |---|---|---|
 | Project instructions | `CLAUDE.md` imports `AGENTS.md` and the operating guide | Every session and subagent, automatically |
-| Main session as `dream-general` | `settings.json` → `agent` | Every session started in this folder |
+| Main session as `general` | `settings.json` → `agent` | Every session started in this folder |
 | Layer rules | `rules/domain.md`, `data.md`, `compose-impl.md`, `ios.md`, `build-wiring.md` (`paths:` in each) | When Claude reads or edits a matching file, in the main session and in subagents |
-| Agents | `agents/` (see below) | When `dream-general` delegates; `dream-general`, `general-purpose` and `claude` cannot be started as subagents (`permissions.deny`) |
-| Commands | `commands/dream-init`, `-create`, `-feature`, `-fix`, `-check` | Only when you type them (`disable-model-invocation`) |
-| Fast gates | `dream-implementer` frontmatter → `Stop` → `hooks/gates.sh` | When the implementer finishes with `.kt`/`.kts` changes: ktlint, detekt, `:archtest:fastArchTest`; a failure is sent back to it (at most 3 times) |
-| Subagent guard | `dream-implementer` and `dream-checker` frontmatter → `PreToolUse` → `hooks/guard.py` | Every edit and shell command of those agents: no edits to `.claude/`, `specs/decisions.yaml` or archtest exceptions, no git command that changes the branch; the checker writes only under `build/` |
+| Agents | `agents/` (see below) | When `general` delegates; `general`, `general-purpose` and `claude` cannot be started as subagents (`permissions.deny`) |
+| Commands | `commands/create`, `feature`, `fix`, `check` | Only when you type them (`disable-model-invocation`) |
+| Fast gates | `implementer` frontmatter → `Stop` → `hooks/gates.sh` | When the implementer finishes with `.kt`/`.kts` changes: ktlint, detekt, `:archtest:fastArchTest`; a failure is sent back to it (at most 3 times) |
+| Subagent guard | `implementer` and `checker` frontmatter → `PreToolUse` → `hooks/guard.py` | Every edit and shell command of those agents: no edits to `.claude/` or archtest exceptions, no git command that changes the branch; the checker writes only under `build/` |
 | Review gate | `settings.json` → `PreToolUse` on Bash → `hooks/review-gate.py` | Any `git merge` into main (needs the reviewers the diff calls for, recorded for the branch's tip with `hooks/record-review.sh`) and any commit on main that does not complete a merge |
 | Allowed commands | `settings.json` → `permissions.allow` | Gradle, Xcode, simulator, adb, Maestro, the flow's git branch and commit commands, `record-review.sh`: no prompt |
 | Secrets | `settings.json` → `permissions.deny` | Claude's file tools never read `.env*`, keystores (`*.jks`, `*.keystore`, `*.p12`) or `keystore.properties`. A script that opens a file itself is not stopped by this |
+| Attribution | `settings.json` → `attribution`, `includeCoAuthoredBy` | Commits and PRs Claude Code writes carry no AI trailer or "Generated with" line |
 
 ## Agents
 
 | Agent | Does | Edits |
 |---|---|---|
-| `dream-general` | Main session: plans, delegates, commits, merges | `specs/decisions.yaml`, archtest exceptions (with your yes) |
-| `dream-research` | Codebase discovery and external docs | no |
-| `dream-implementer` | All code, tests and module READMEs | yes (guarded) |
-| `dream-checker` | The Gate, and the code review in review mode | no (guarded) |
-| `dream-ui-reviewer` | Accessibility, localization and RTL, recomposition, window sizes | no (Read, Glob, Grep only) |
-| `dream-security-reviewer` | Secrets, logging, network, storage, entry points, dependencies | no (Read, Glob, Grep only) |
+| `general` | Main session: plans, delegates, commits, merges | archtest exceptions (with your yes) |
+| `research` | Codebase discovery and external docs | no |
+| `implementer` | All code, tests and module READMEs | yes (guarded) |
+| `checker` | The Gate, and the code review in review mode | no (guarded) |
+| `ui-reviewer` | Accessibility, localization and RTL, recomposition, window sizes | no (Read, Glob, Grep only) |
+| `security-reviewer` | Secrets, logging, network, storage, entry points, dependencies | no (Read, Glob, Grep only) |
 
-`python3 .claude/hooks/review-gate.py --which` prints the reviewers the current branch needs: `dream-checker` for any code, plus the UI and security reviewers when the diff touches their files. That script is the one source of that list.
+`python3 .claude/hooks/review-gate.py --which` prints the reviewers the current branch needs: `checker` for any code, plus the UI and security reviewers when the diff touches their files. That script is the one source of that list.
 
 ## Checks outside Claude
 

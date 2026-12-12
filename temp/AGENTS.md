@@ -6,16 +6,15 @@ This folder is a self-contained Dream Kotlin Multiplatform starter project. It i
 
 When working in this generated project, read in this order:
 
-1. [.claude/guidance/dream-agent-operating-guide.md](.claude/guidance/dream-agent-operating-guide.md)
+1. [.claude/guidance/agent-operating-guide.md](.claude/guidance/agent-operating-guide.md)
 2. Relevant topic files in [.claude/best-practices/](.claude/best-practices/README.md)
-3. Existing `specs/` metadata when it exists
 
 ## Packaged Agent Layer
 
 - [CLAUDE.md](CLAUDE.md): loads this file and the operating guide into every session
 - [.claude/README.md](.claude/README.md): what in `.claude/` loads when (rules, hooks, agents, permissions)
-- [.claude/settings.json](.claude/settings.json): runs the main session as `dream-general` and allows the Gate's build and device commands and the workflow's git branch and commit commands without prompts (after you trust the folder)
-- [.claude/agents/](.claude/agents): Dream agent definitions (dream-general, dream-research, dream-implementer, dream-checker, and the read-only reviewers dream-ui-reviewer and dream-security-reviewer)
+- [.claude/settings.json](.claude/settings.json): runs the main session as `general` and allows the Gate's build and device commands and the workflow's git branch and commit commands without prompts (after you trust the folder)
+- [.claude/agents/](.claude/agents): Dream agent definitions (general, research, implementer, checker, and the read-only reviewers ui-reviewer and security-reviewer)
 - [.claude/commands/](.claude/commands): Dream slash-command workflows
 - [.claude/guidance/](.claude/guidance): operating guide, checklist, Gradle build reference, and templates
 - [.claude/best-practices/](.claude/best-practices/README.md): architecture rules
@@ -42,7 +41,7 @@ iOS interop uses Kotlin Swift export (Beta), exported from `shared/umbrella-core
 - Layer rules load on their own with the files they cover (`.claude/rules/`); the iOS rule points to best-practice files 26 and 27, and 28, 29, 31 when the task needs them.
 - Use `adb` for Android install, launch, logs, and inspection, and the `android` CLI (`android emulator list` / `android emulator start <avd>`) for emulators.
 - Use `xcodebuild` and `xcrun simctl` for iOS build, simulator install, launch, logs, and crash capture.
-- Do not claim success from green commands alone; match the module READMEs, tests, and review expectations in [.claude/guidance/dream-agent-operating-guide.md](.claude/guidance/dream-agent-operating-guide.md).
+- Do not claim success from green commands alone; match the module READMEs, tests, and review expectations in [.claude/guidance/agent-operating-guide.md](.claude/guidance/agent-operating-guide.md).
 
 ## Validation
 

@@ -1,7 +1,4 @@
 """Splits a Bash command the way a shell would, so the hooks judge what runs, not what is quoted.
-
-A commit message that mentions `git push` is text, not a push; `env X=1 git stash` and `bash -c "git stash"`
-are still a stash. Adapted from atlas_android's review gate.
 """
 import os
 import re
@@ -24,7 +21,7 @@ SHELLS = {"bash", "sh", "zsh", "eval"}
 
 
 class Unparsable(Exception):
-    """A command the lexer cannot split (an unclosed quote)."""
+    pass
 
 
 def _split(script):
@@ -83,7 +80,6 @@ def _unwrap(words, depth):
 
 
 def commands(script, depth=0):
-    """Every simple command in `script`, as a word list with the program name first."""
     for words in _split(_without_heredoc_bodies(script)):
         yield from _unwrap(words, depth)
 

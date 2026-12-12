@@ -14,4 +14,4 @@ Full rules: `.claude/best-practices/26-ios-project-structure-practices.md` and `
 - Flows: `for try await x in flow.asAsyncSequence()` in a `Task` / `.task {}` (`[ios-bridge-7]`)
 - Strings: same keys and English values as `strings.xml`, `%1$s` → `%@`, iOS-only keys use an `ios_` infix (`[ios-str-1]`-`[ios-str-4]`, S4)
 - New `.swift` files are picked up automatically; never edit `project.pbxproj` by hand (`[ios-bridge-6]`)
-- Swift tests in `iosApp/test` reference the feature (I3); run with the `xcodebuild test` command in `.claude/agents/dream-checker.md`
+- Swift tests in `iosApp/test` reference the feature (I3); run with the `xcodebuild test` command in `.claude/agents/checker.md`

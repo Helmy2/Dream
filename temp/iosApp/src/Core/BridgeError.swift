@@ -1,6 +1,5 @@
 import Foundation
 
-/// Generic error surfaced by any feature's Kotlin bridge.
 enum BridgeError: LocalizedError {
     case unknown
     case message(String)

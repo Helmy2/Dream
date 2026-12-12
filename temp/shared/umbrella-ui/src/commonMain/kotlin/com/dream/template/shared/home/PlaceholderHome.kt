@@ -21,10 +21,6 @@ import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.dsl.module
 import org.koin.dsl.navigation3.navigation
 
-/**
- * Start destination of the empty starter. The first real feature replaces it: point
- * `navigatorModule` at the feature's route and delete this file (see new-feature-checklist.md).
- */
 @Serializable
 data object HomeRoute : NavKey
 

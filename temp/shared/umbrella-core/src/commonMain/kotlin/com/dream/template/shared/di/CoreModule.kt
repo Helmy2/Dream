@@ -12,10 +12,6 @@ import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
 
-/**
- * Feature-independent infrastructure: time, preferences storage, session storage, and HTTP.
- * Feature modules contribute their own Koin modules on top of this one.
- */
 fun coreModule(appContext: Any? = null) = module {
     single<TimeProvider> { SystemTimeProvider }
 

@@ -1,4 +1,3 @@
-// Android host app shell (androidApp): Compose, SDK levels from the catalog. Product code stays in shared/feature modules.
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {

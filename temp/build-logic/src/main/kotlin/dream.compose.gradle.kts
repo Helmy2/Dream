@@ -1,4 +1,3 @@
-// Compose UI module (Android only in Dream; iOS UI is SwiftUI).
 plugins {
     id("dream.kmp.android")
     id("org.jetbrains.kotlin.plugin.compose")

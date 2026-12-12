@@ -2,10 +2,6 @@ package com.dream.template.archtest
 
 import kotlin.test.Test
 
-/**
- * Structure Checks R1-R2: every module's README is its spec, so it must exist and name what the module uses.
- * R3 (Contents matches the code) needs judgment and stays with the dream-checker review.
- */
 class ReadmeTest {
     private val modules = Project.modules.map { it to Project.dir(it) } + ("iosApp" to Project.file("iosApp"))
 

@@ -8,7 +8,7 @@ When working on Dream itself, read in this order:
 
 1. [ONBOARDING.md](ONBOARDING.md)
 2. [temp/AGENTS.md](temp/AGENTS.md)
-3. [temp/.claude/guidance/dream-agent-operating-guide.md](temp/.claude/guidance/dream-agent-operating-guide.md)
+3. [temp/.claude/guidance/agent-operating-guide.md](temp/.claude/guidance/agent-operating-guide.md)
 4. Relevant topic files in [temp/.claude/best-practices/](temp/.claude/best-practices/README.md)
 
 Prefer linking to those documents in discussions and change summaries instead of restating them.
@@ -17,17 +17,15 @@ Prefer linking to those documents in discussions and change summaries instead of
 
 - [temp](temp): canonical starter project copied by the initializer
 - [ONBOARDING.md](ONBOARDING.md): human-readable guide to the project architecture, workflow, and validation model
-- [temp/specs/](temp/specs): `decisions.yaml`, the app's architecture decisions (Dream writes no plan, spec, or report files)
 - [temp/maestro/](temp/maestro): Android and iOS smoke-flow scaffolding
-- [temp/CLAUDE.md](temp/CLAUDE.md) and [temp/.claude/settings.json](temp/.claude/settings.json): load the starter's instructions, run the main session as `dream-general`, and allow the Gate's build and device commands and the workflow's git branch and commit commands
+- [temp/CLAUDE.md](temp/CLAUDE.md) and [temp/.claude/settings.json](temp/.claude/settings.json): load the starter's instructions, run the main session as `general`, and allow the Gate's build and device commands and the workflow's git branch and commit commands
 - [temp/.claude/README.md](temp/.claude/README.md): what in `.claude/` loads when: path-scoped rules (`rules/`), hooks (`hooks/`: the implementer's fast gates, the subagent guard, the review gate on main), agents and permissions
-- [temp/.claude/agents/](temp/.claude/agents): Dream agent definitions (dream-general, dream-research, dream-implementer, dream-checker, and the read-only reviewers dream-ui-reviewer and dream-security-reviewer)
+- [temp/.claude/agents/](temp/.claude/agents): Dream agent definitions (general, research, implementer, checker, and the read-only reviewers ui-reviewer and security-reviewer)
 - [temp/.claude/commands/](temp/.claude/commands): Dream slash-command workflows
-  - `dream-init` — Initialize a Dream project (git, Android SDK, tooling check)
-  - `dream-create` — Create a Dream MVP project
-  - `dream-feature` — Generate or update a Dream feature
-  - `dream-fix` — Fix a bug, crash, visual or layout problem, or make a small change, in any layer
-  - `dream-check` — Check a Dream project (Gate, Maestro flows, and review) and repair what fails; `review` or `e2e` for one part only
+  - `create` — Set up the project (git, Android SDK, tools, scaffold commit) and build its MVP
+  - `feature` — Generate or update a Dream feature
+  - `fix` — Fix a bug, crash, visual or layout problem, or make a small change, in any layer
+  - `check` — Check a Dream project (Gate, Maestro flows, and review) and repair what fails; `review` or `e2e` for one part only
 - [temp/.claude/guidance/](temp/.claude/guidance): the operating guide (agents, flows, rules), the new-feature checklist with the Structure Checks, and the Gradle build reference
 - [temp/.claude/guidance/templates/](temp/.claude/guidance/templates): module README and Maestro smoke checklist templates
 - [temp/.claude/best-practices/](temp/.claude/best-practices/README.md): architecture rules; the README holds every rule in one line and the file list
@@ -49,7 +47,7 @@ iOS interop uses Kotlin Swift export (Beta), exported from `shared/umbrella-core
 - Treat Android and iOS as generated app product targets.
 - Use `adb` for Android install, launch, logs, and inspection, and the `android` CLI (`android emulator list` / `android emulator start <avd>`) for emulators.
 - Use `xcodebuild` and `xcrun simctl` for iOS build, simulator install, launch, logs, and crash capture.
-- Do not claim success from green commands alone; match the module READMEs, tests, and review expectations in [temp/.claude/guidance/dream-agent-operating-guide.md](temp/.claude/guidance/dream-agent-operating-guide.md).
+- Do not claim success from green commands alone; match the module READMEs, tests, and review expectations in [temp/.claude/guidance/agent-operating-guide.md](temp/.claude/guidance/agent-operating-guide.md).
 
 ## Validation
 
@@ -68,7 +66,7 @@ xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'pl
 
 Focused iteration example: `./gradlew :shared:core-domain:testAndroidHostTest`.
 
-Dream's stricter final verification target is documented in [temp/.claude/guidance/dream-agent-operating-guide.md](temp/.claude/guidance/dream-agent-operating-guide.md):
+Dream's stricter final verification target is documented in [temp/.claude/guidance/agent-operating-guide.md](temp/.claude/guidance/agent-operating-guide.md):
 
 ```bash
 ./gradlew :archtest:test
@@ -86,7 +84,7 @@ Use the lighter template commands for focused iteration, but do not report final
 
 ## When Updating Dream
 
-- If you change generation workflow or success criteria, update [temp/.claude/guidance/dream-agent-operating-guide.md](temp/.claude/guidance/dream-agent-operating-guide.md) the agents under [temp/.claude/agents/](temp/.claude/agents/), and the commands under [temp/.claude/commands/](temp/.claude/commands/).
+- If you change generation workflow or success criteria, update [temp/.claude/guidance/agent-operating-guide.md](temp/.claude/guidance/agent-operating-guide.md) the agents under [temp/.claude/agents/](temp/.claude/agents/), and the commands under [temp/.claude/commands/](temp/.claude/commands/).
 - If you change reusable architecture rules, update the corresponding files in [temp/.claude/best-practices/](temp/.claude/best-practices/README.md) and their lines in its `README.md`.
 - If you change starter structure or validation commands, update [temp/AGENTS.md](temp/AGENTS.md).
 - The Structure Checks are tests in [temp/archtest](temp/archtest/README.md) (`./gradlew :archtest:test`); the rest of the Gate is agent-run. If you change a check, change its test and its row in [temp/.claude/guidance/new-feature-checklist.md](temp/.claude/guidance/new-feature-checklist.md).
