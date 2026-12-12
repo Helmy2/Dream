@@ -22,8 +22,7 @@ Prefer linking to those documents in discussions and change summaries instead of
 - [temp/.claude/README.md](temp/.claude/README.md): what in `.claude/` loads when: path-scoped rules (`rules/`), hooks (`hooks/`: the implementer's fast gates, the subagent guard, the review gate on main), agents and permissions
 - [temp/.claude/agents/](temp/.claude/agents): Dream agent definitions (general, research, implementer, checker, and the read-only reviewers ui-reviewer and security-reviewer)
 - [temp/.claude/commands/](temp/.claude/commands): Dream slash-command workflows
-  - `create` — Set up the project (git, Android SDK, tools, scaffold commit) and build its MVP
-  - `feature` — Generate or update a Dream feature
+  - `feature` — Set up the project on first run (git, Android SDK, scaffold commit), then generate or update a Dream feature
   - `fix` — Fix a bug, crash, visual or layout problem, or make a small change, in any layer
   - `check` — Check a Dream project (Gate, Maestro flows, and review) and repair what fails; `review` or `e2e` for one part only
 - [temp/.claude/guidance/](temp/.claude/guidance): the operating guide (agents, flows, rules), the new-feature checklist with the Structure Checks, and the Gradle build reference

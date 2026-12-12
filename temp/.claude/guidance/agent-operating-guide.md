@@ -8,7 +8,7 @@ Optimize for correct code and future repairability, not just speed.
 
 | Agent | Mode | Edits | Owns |
 |---|---|---|---|
-| `general` | main session | archtest `Exceptions.kt` with the user's yes (plus `.gitignore` and `local.properties` during `/create`) | Picks the flow, plans in the chat, delegates, runs the slice loop, commits, reports |
+| `general` | main session | archtest `Exceptions.kt` with the user's yes (plus `.gitignore` and `local.properties` during `/feature` setup) | Picks the flow, plans in the chat, delegates, runs the slice loop, commits, reports |
 | `research` | subagent | no | Codebase discovery and context packs (quick / deep), external docs and error research (external) |
 | `implementer` | subagent | yes | All code: domain, data, api, wiring, Compose (`-impl`), SwiftUI (`iosApp`), tests, module READMEs. Optional `platform: android \| ios \| both` |
 | `checker` | subagent | no | The Gate (structure checks, builds, tests, install and launch, Maestro, screenshots) and, in review mode, the code review |
@@ -27,7 +27,7 @@ The plan is `general`'s own: presented and confirmed in the conversation, never 
 
 | Flow | Entry | Steps |
 |---|---|---|
-| Feature | `/feature`, `/create` | plan in chat → confirm → branch → per slice: READMEs, implement, Gate, commit → review → merge on approval |
+| Feature | `/feature` | plan in chat → confirm → branch → per slice: READMEs, implement, Gate, commit → review → merge on approval |
 | Fix | `/fix` | size it → (normal: plan in chat, confirm, branch) → diagnose → implement → targeted checks + Structure Checks (+ full Gate for normal) → commit → merge on approval |
 | Check | `/check` | Gate and review over the project (or `e2e` / `review` only) → repair on a branch on approval |
 
@@ -63,7 +63,7 @@ A slice, normal fix, or feature is green only when the Gate passes: the Structur
 ## Git
 
 - Branch after the plan is confirmed, before any code (a `/fix` with a crash log branches right after diagnosis): `feature/<name>`, `fix/<desc>`, `repair/<desc>`. Small fixes may commit on the current branch unless it is `main`
-- Never commit to main (the one exception is the `/create` scaffold commit). Commit each green slice on the branch (`<feature>: slice N - <title>`; a slice the user chose to skip checks for gets `(unverified: <checks>)`) without asking; those commits are the checkpoints, and a failed later slice can roll back to the last one
+- Never commit to main (the one exception is the `/feature` scaffold commit in a repository with no commits). Commit each green slice on the branch (`<feature>: slice N - <title>`; a slice the user chose to skip checks for gets `(unverified: <checks>)`) without asking; those commits are the checkpoints, and a failed later slice can roll back to the last one
 - Before committing: `git status`, `git diff`, `git log --oneline -10`; stage only intended files; conventional messages (`feat:`, `fix:`, `chore:`, `docs:`), except slice and review commits, which use `<feature>: slice N - <title>` and `<feature>: review fixes`
 - Commit messages, PR descriptions and history say what changed and why, and never mention an AI tool or agent: no `Co-Authored-By` trailer, no "Generated with" line (`settings.json` turns off Claude Code's own attribution)
 - Never commit a red Gate or a partial state, and never merge to main before the review and the user's yes. Never amend, force push, or reset unless the user asks

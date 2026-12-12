@@ -75,7 +75,7 @@ def gate_merge(args):
 
 def gate_commit():
     if git("rev-parse", "--verify", "--quiet", "HEAD") is None:
-        return  # first commit of a new repository (/create scaffold)
+        return  # first commit of a new repository (/feature scaffold)
     common = git("rev-parse", "--git-dir") or ".git"
     if os.path.exists(os.path.join(common, "SQUASH_MSG")) or os.path.exists(os.path.join(common, "MERGE_HEAD")):
         return  # completes a merge the merge gate already let through
