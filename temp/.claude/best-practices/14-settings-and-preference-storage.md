@@ -67,7 +67,7 @@ actual fun create<Name>DataStore(context: Any?): DataStore<Preferences> = DataSt
 )
 ```
 
-**3. Wiring**: create exactly one instance per file (DataStore fails if two instances open the same file). Android, the data Koin module takes the app context, `fun <name>DataModule(appContext: Any?) = module { single { create<Name>DataStore(appContext) }; ... }`, added to `appModules(appContext)` in `shared/umbrella-ui` (`MainActivity` already passes `applicationContext`); iOS, `ios<Name>Repository()` creates it once with `null` and keeps it (15.6).
+**3. Wiring**: create exactly one instance per file (DataStore fails if two instances open the same file). Android, the data Koin module takes the app context, `fun <name>DataModule(appContext: Any?) = module { single { create<Name>DataStore(appContext) }; ... }`, added to `appModules(appContext)` in `compose/umbrella-ui` (`MainActivity` already passes `applicationContext`); iOS, `ios<Name>Repository()` creates it once with `null` and keeps it (15.6).
 
 **4. Repository**: one typed settings `Flow` with defaults (14.1), keys private to the repository, raw values parsed into domain types there (14.2).
 

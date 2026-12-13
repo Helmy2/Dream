@@ -90,7 +90,7 @@ actual fun <name>DatabaseBuilder(context: Any?): RoomDatabase.Builder<<Name>Data
 }
 ```
 
-**4. Wiring**: Android, the data Koin module takes the app context, `fun <name>DataModule(appContext: Any?) = module { single { build<Name>Database(appContext) }; single { get<<Name>Database>().itemDao() }; ... }`, added to `appModules(appContext)` in `shared/umbrella-ui`; iOS, `ios<Name>Repository()` calls `build<Name>Database(null)` once and keeps the instance (15.6). Expose DAOs individually so repositories depend only on the DAO they need.
+**4. Wiring**: Android, the data Koin module takes the app context, `fun <name>DataModule(appContext: Any?) = module { single { build<Name>Database(appContext) }; single { get<<Name>Database>().itemDao() }; ... }`, added to `appModules(appContext)` in `compose/umbrella-ui`; iOS, `ios<Name>Repository()` calls `build<Name>Database(null)` once and keeps the instance (15.6). Expose DAOs individually so repositories depend only on the DAO they need.
 
 **5. Repository**: map entity ↔ domain in `mapper/` (12.5); return `Flow` of domain models for observed data; wrap writes so failures become `Result.Failure(AppError)` and `CancellationException` is rethrown (12.2).
 

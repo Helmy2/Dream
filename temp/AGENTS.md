@@ -18,6 +18,8 @@ When working in this generated project, read in this order:
 - [.claude/commands/](.claude/commands): Dream slash-command workflows
 - [.claude/guidance/](.claude/guidance): operating guide, checklist, Gradle build reference, and templates
 - [.claude/best-practices/](.claude/best-practices/README.md): architecture rules
+- [shared/](shared): plain Kotlin modules for every platform (`core-domain`, `umbrella-core`, the Swift export entry point)
+- [compose/](compose): Compose Multiplatform UI modules (`core-presentation`, `core-strings`, `designsystem`, `navigation`, `umbrella-ui`); Android target only today
 - [maestro/](maestro): Android and iOS smoke-flow scaffolding for generated feature validation
 - [.claude/guidance/gradle-build.md](.claude/guidance/gradle-build.md): Gradle commands, project layout, convention plugins, Swift export, and iOS/Android rules
 - [build-logic/](build-logic): Gradle convention plugins (`dream.kmp.library`, `dream.kmp.android`, `dream.compose`, `dream.feature.impl`, `dream.android.app`)
@@ -37,7 +39,7 @@ iOS interop uses Kotlin Swift export (Beta), exported from `shared/umbrella-core
 - Every module (and `iosApp`) has a `README.md` with `## Contents` (what is in it) and `## Uses` (what it depends on); write a feature module's README before its code and keep it in step with every change. Template: .claude/guidance/templates/module-readme-template.md.
 - Do not simplify the template by collapsing modules just to make a task faster.
 - Treat Android and iOS as generated app product targets.
-- iOS is native SwiftUI only (`iosApp/`); Android UI is Jetpack Compose in Android-only modules. There is no Compose iOS variant.
+- iOS is native SwiftUI only (`iosApp/`). `shared/` is plain Kotlin for every platform; `compose/` (and feature `-impl`) is Compose Multiplatform UI with only the Android target today, kept free of Android-only APIs in `commonMain` so desktop or web can be added later. There is no Compose iOS variant.
 - Layer rules load on their own with the files they cover (`.claude/rules/`); the iOS rule points to best-practice files 26 and 27, and 28, 29, 31 when the task needs them.
 - Use `adb` for Android install, launch, logs, and inspection, and the `android` CLI (`android emulator list` / `android emulator start <avd>`) for emulators.
 - Use `xcodebuild` and `xcrun simctl` for iOS build, simulator install, launch, logs, and crash capture.

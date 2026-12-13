@@ -36,8 +36,9 @@ archtest/                         # the Structure Checks as tests (reads files, 
 config/detekt.yml                 # detekt rules on top of the defaults; .editorconfig holds the ktlint style
 androidApp/                       # Android host app (com.android.application)
 iosApp/                           # native SwiftUI app + iosApp.xcodeproj
-shared/core-domain|core-presentation|core-strings
-shared/designsystem|navigation|umbrella-core|umbrella-ui
+shared/core-domain
+shared/umbrella-core
+compose/core-presentation|core-strings|designsystem|navigation|umbrella-ui
 feature/<name>-domain|-data|-api|-impl
 ```
 
@@ -63,7 +64,7 @@ feature/<name>-domain|-data|-api|-impl
 |--------|---------|--------------|
 | `dream.kmp.library` | Shared logic on Android **and** iOS: `core-*`, `umbrella-core`, `<feature>-domain/-data/-api` | `dream.kmp.android` + `iosArm64()`, `iosSimulatorArm64()`, Kover (70% line floor for `<feature>-domain` and `-data`) |
 | `dream.kmp.android` | Base; apply directly only for Android-only non-Compose KMP modules | KMP + `com.android.kotlin.multiplatform.library` (SDK 37/28 from the catalog, JVM 17, host tests), serialization, `-Xexpect-actual-classes`, coroutines-android, Mokkery (tests only), kotlin-test + coroutines-test, `dream.quality` |
-| `dream.compose` | Android-only Compose UI modules: `designsystem`, `navigation`, `core-strings`, `umbrella-ui` | `dream.kmp.android` + Compose compiler + Compose Multiplatform plugin, icons, tooling |
+| `dream.compose` | Compose UI modules in `compose/` (`core-strings`, `designsystem`, `navigation`, `umbrella-ui`); Android target only today | `dream.kmp.android` + Compose compiler + Compose Multiplatform plugin, icons, tooling |
 | `dream.feature.impl` | `<feature>-impl` | `dream.compose` + Koin Compose ViewModel and Navigation 3, Turbine for tests |
 | `dream.android.app` | `androidApp` only | `com.android.application`, Compose, SDK levels, JVM 17, `dream.quality` |
 | `dream.quality` | applied by `dream.kmp.android` and `dream.android.app` (and `archtest`) | ktlint (`android_studio` style from `.editorconfig`) and detekt with the Compose rules (`config/detekt.yml`); every source set under `src/` |
@@ -93,11 +94,11 @@ kotlin {
 
 - Room (only in `-data` modules that persist): add `alias(libs.plugins.ksp)` and `alias(libs.plugins.room)`, then
   `dependencies { listOf("kspAndroid", "kspIosArm64", "kspIosSimulatorArm64").forEach { add(it, libs.androidx.room.compiler) } }` and `room { schemaDirectory("$projectDir/schemas") }`. Commit `schemas/`.
-- Compose resources (`core-strings`): `compose.resources { packageOfResClass = "com.dream.template.shared.core.strings"; publicResClass = true }` and `androidResources { enable = true }` in the `android {}` block.
+- Compose resources (`core-strings`): `compose.resources { packageOfResClass = "com.dream.template.compose.core.strings"; publicResClass = true }` and `androidResources { enable = true }` in the `android {}` block.
 
 ## Platform scope rules
 
-- **Android UI is Jetpack Compose, Android-only.** `designsystem`, `navigation`, `core-strings`, `umbrella-ui`, `<feature>-impl` declare only the Android target. There is no Compose for iOS.
+- **Compose UI lives in `compose/` and feature `-impl`.** It is Compose Multiplatform code that declares only the Android target today; keep it in `commonMain` without Android-only APIs (archtest P1) so desktop or web can be added with `jvm()` / `wasmJs()` in `dream.compose`. Android-only code goes in `androidMain` or `androidApp`. There is no Compose for iOS.
 - **iOS UI is native SwiftUI only** (`iosApp/src`). Shared code iOS needs lives in `dream.kmp.library` modules.
 - Domain stays pure Kotlin. Dependency direction stays `Presentation -> Domain <- Data`. Do not collapse modules.
 - Mokkery is test-only (the plugin only instruments test compilations). Never use it in main code.

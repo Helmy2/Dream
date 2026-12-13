@@ -57,7 +57,7 @@ Load `.claude/best-practices/README.md`. The rules for each layer load on their 
 ### UI, both platforms
 - Every screen implements Loading, Empty, Content, Error, as listed in the impl README
 - Map domain to UI models in ViewModels, never in views; UI state holds UI models, never domain types
-- No hardcoded user-visible text: Android keys in `shared/core-strings`, iOS keys in `iosApp/src/Localizable.xcstrings`, same keys and values on both
+- No hardcoded user-visible text: Android keys in `compose/core-strings`, iOS keys in `iosApp/src/Localizable.xcstrings`, same keys and values on both
 - Add presentation tests (ViewModel states, actions, events)
 
 ### Android

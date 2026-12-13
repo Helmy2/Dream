@@ -14,9 +14,10 @@ android {
 
 dependencies {
     implementation(projects.shared.umbrellaCore)
-    implementation(projects.shared.umbrellaUi)
+    implementation(projects.compose.umbrellaUi)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.splashscreen)
     implementation(libs.compose.runtime)
+    implementation(libs.compose.ui)
     debugImplementation(libs.compose.uiTooling)
 }

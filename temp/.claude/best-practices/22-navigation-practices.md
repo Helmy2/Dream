@@ -46,15 +46,15 @@ Best practice:
 - keep route-to-screen wiring in the feature `impl` Koin module, not in shared core or the app shell
 - keep feature `api` free of Koin and Compose dependencies
 - retrieve DI-managed screen dependencies at the navigation entry boundary inside `impl`
-- the app shell composition root (`shared/umbrella-ui`, Android-only) imports feature `impl` Koin modules so their navigation installers are registered before `NavDisplay` renders
+- the app shell composition root (`compose/umbrella-ui`, Android-only) imports feature `impl` Koin modules so their navigation installers are registered before `NavDisplay` renders
 
 ### 22.5 Dependency direction for navigation
 
 ```text
 other modules  -->  feature/<name>-api  (route types only)
 feature/<name>-impl  -->  feature/<name>-api  (installs navigation entry)
-shared/umbrella-ui  -->  feature/<name>-impl  (aggregates Koin navigation installers)
-shared/navigation  -->  NavKey  (no feature-specific types)
+compose/umbrella-ui  -->  feature/<name>-impl  (aggregates Koin navigation installers)
+compose/navigation  -->  NavKey  (no feature-specific types)
 ```
 
 ### 22.6 Differentiate top-level tabs from push destinations
@@ -68,7 +68,7 @@ This app-shell rule improves consistency as the graph grows.
 
 ### 22.7 Navigation 3 setup reference
 
-**Dependencies** (in `shared/navigation/build.gradle.kts`, an Android-only Compose module):
+**Dependencies** (in `compose/navigation/build.gradle.kts`, an Android-only Compose module):
 ```kotlin
 plugins {
     id("dream.compose")
@@ -98,7 +98,7 @@ data object SampleListRoute : NavKey
 data class SampleDetailRoute(val id: String) : NavKey
 ```
 
-**Navigator** (in `shared/navigation`):
+**Navigator** (in `compose/navigation`):
 ```kotlin
 class Navigator(startDestination: NavKey) {
     val backStack: SnapshotStateList<NavKey> = mutableStateListOf(startDestination)
@@ -107,11 +107,11 @@ class Navigator(startDestination: NavKey) {
     fun goBack() { if (backStack.size > 1) backStack.removeLastOrNull() }
 }
 
-// shared/umbrella-ui UiModule.kt
+// compose/umbrella-ui UiModule.kt
 val navigatorModule = module { single { Navigator(startDestination = SampleListRoute) } }
 ```
 
-**NavDisplay** (in `shared/navigation` or app shell):
+**NavDisplay** (in `compose/navigation` or app shell):
 ```kotlin
 @OptIn(KoinExperimentalAPI::class)
 @Composable
@@ -152,6 +152,6 @@ Best practice:
 - keep route types serializable for saved state support
 - keep `NavKey` implementations as `data object` (no args) or `data class` (with args)
 - install navigation entries in feature `impl` Koin modules, not in shared core
-- aggregate all feature Koin modules in `shared/umbrella-ui` before `NavDisplay` renders
+- aggregate all feature Koin modules in `compose/umbrella-ui` before `NavDisplay` renders
 
 > **Reference:** [Android Navigation 3 documentation](https://developer.android.com/develop/ui/compose/navigation/navigation3)

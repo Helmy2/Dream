@@ -25,20 +25,25 @@ Why: features evolve independently, builds stay manageable, shared logic stays p
 ### 1.2 Repository layout
 
 ```text
-androidApp/          Android host only (thin)
-iosApp/              iOS host only (thin, native SwiftUI)
-shared/core-domain   pure Kotlin: Result, AppError (TimeProvider is added by the first feature that needs time, 10.1)
-                     (no core-data: Room, Ktor and DataStore are added per feature, 12.4, 13.1, 14.3;
-                     a shared/core-data module is created once 2+ features share that setup)
-shared/core-presentation  small MVI base
-shared/core-strings  Compose Resources strings
-shared/designsystem  Compose tokens and components (Android-only)
-shared/navigation    Compose app shell and Navigator (Android-only)
-shared/umbrella-core Swift-exported non-Compose logic for SwiftUI
-shared/umbrella-ui   Android Compose composition root, Koin startup, Navigation 3 entry aggregation
-feature/*            all product behavior
-build-logic/         convention plugins; module list in settings.gradle.kts
+androidApp/                 Android host only (thin); sets Android-only flags such as testTagsAsResourceId
+iosApp/                     iOS host only (thin, native SwiftUI)
+shared/                     plain Kotlin, no UI: every platform, Swift-exported to iOS
+  core-domain               Result, AppError (TimeProvider is added by the first feature that needs time, 10.1)
+  umbrella-core             Swift export entry point for iOS
+compose/                    Compose Multiplatform UI: every platform except iOS (SwiftUI)
+  core-presentation         small MVI base
+  core-strings              Compose Resources strings
+  designsystem              Compose tokens and components
+  navigation                app shell and Navigator
+  umbrella-ui               composition root, Koin startup, Navigation 3 entry aggregation
+feature/<name>-domain|-data plain Kotlin, like shared/
+feature/<name>-api|-impl    Compose, like compose/
+build-logic/                convention plugins; module list in settings.gradle.kts
 ```
+
+There is no `core-data`: Room, Ktor and DataStore are added per feature (12.4, 13.1, 14.3), and a `shared/core-data` module is created once two features share that setup.
+
+`compose/` builds only the Android target today. Its code (and feature `-impl` code) stays in `commonMain` with no Android-only API (archtest P1), so a desktop or web app can later add `jvm()` / `wasmJs()` to `dream.compose` and a host next to `androidApp/` without moving anything. Android-only code goes in `androidMain` or `androidApp`.
 
 ### 1.3 Split shared core by responsibility and dependency weight
 

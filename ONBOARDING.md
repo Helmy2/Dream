@@ -41,7 +41,8 @@ flowchart LR
     Root[Dream repo root] --> Init[dream-init]
     Root --> Temp[temp/ canonical starter]
     Temp --> Apps[androidApp / iosApp]
-    Temp --> Shared[shared/*]
+    Temp --> Shared[shared/* plain Kotlin]
+    Temp --> Compose[compose/* Compose UI]
     Temp --> Features[feature/*]
     Temp --> Agents[.claude agents and commands]
     Temp --> Rules[.claude/best-practices rules]
@@ -115,13 +116,13 @@ Non-negotiable rules:
 flowchart TD
     Presentation[feature/name-impl] --> Domain[feature/name-domain]
     Data[feature/name-data] --> Domain
-    Presentation --> SharedPresentation[shared/core-presentation]
-    Presentation --> Strings[shared/core-strings]
-    Presentation --> Design[shared/designsystem]
+    Presentation --> SharedPresentation[compose/core-presentation]
+    Presentation --> Strings[compose/core-strings]
+    Presentation --> Design[compose/designsystem]
     Data --> SharedDomain[shared/core-domain]
     subgraph Android Compose Flow
-        HostC[androidApp] --> UmbrellaUI[shared/umbrella-ui]
-        UmbrellaUI --> Navigation[shared/navigation]
+        HostC[androidApp] --> UmbrellaUI[compose/umbrella-ui]
+        UmbrellaUI --> Navigation[compose/navigation]
         UmbrellaUI --> FeatureUI[feature impl modules]
     end
     subgraph iOS Native Flow
@@ -149,9 +150,9 @@ flowchart TD
     Api[feature/name-api]
     Impl[feature/name-impl] --> Api
     Impl --> Domain
-    Impl --> Shared[shared/core-* + shared/designsystem]
+    Impl --> Shared[shared/core-* + compose/designsystem]
     OtherFeature[other feature or app shell] --> Api
-    UmbrellaUI[shared/umbrella-ui] --> Impl
+    UmbrellaUI[compose/umbrella-ui] --> Impl
 ```
 
 Why this shape:
@@ -171,8 +172,8 @@ Feature reuse rules:
 
 Design-system rule:
 
-- feature UI should use `shared/designsystem` components; the starter ships AppBar, Button, Card, IconButton, ProgressIndicator and TextField
-- when a feature needs a component that is missing, it adds a thin wrapper to `shared/designsystem`; raw Material3 only for a documented behavior a wrapper cannot express
+- feature UI should use `compose/designsystem` components; the starter ships AppBar, Button, Card, IconButton, ProgressIndicator and TextField
+- when a feature needs a component that is missing, it adds a thin wrapper to `compose/designsystem`; raw Material3 only for a documented behavior a wrapper cannot express
 - document raw Material3 exceptions and consider adding a shared wrapper when the need is reusable
 
 ## Navigation
@@ -183,8 +184,8 @@ Rules:
 
 - route types live in `feature/<name>-api` and implement `androidx.navigation3.runtime.NavKey`
 - `feature/<name>-impl` installs Navigation 3 entry providers using `navigation<Route> { FeatureScreen() }` in its Koin module
-- `shared/navigation` owns the `NavKey` back stack and renders it with `NavDisplay`; it has no knowledge of feature-specific types
-- `shared/umbrella-ui` imports feature `impl` Koin modules so all navigation installers are registered before `NavDisplay` renders
+- `compose/navigation` owns the `NavKey` back stack and renders it with `NavDisplay`; it has no knowledge of feature-specific types
+- `compose/umbrella-ui` imports feature `impl` Koin modules so all navigation installers are registered before `NavDisplay` renders
 - other features or the app shell navigate by depending on `feature/<name>-api` for the route type only
 
 ```mermaid
@@ -192,9 +193,9 @@ flowchart LR
     Api[feature/name-api\nSampleRoute : NavKey]
     Impl[feature/name-impl\nKoin: navigation&lt;SampleRoute&gt;]
     Impl --> Api
-    UmbrellaUI[shared/umbrella-ui] --> Impl
-    Navigator[shared/navigation Navigator] --> BackStack[SnapshotStateList&lt;NavKey&gt;]
-    AppNavigation[shared/navigation AppNavigation] --> NavDisplay[Navigation 3 NavDisplay]
+    UmbrellaUI[compose/umbrella-ui] --> Impl
+    Navigator[compose/navigation Navigator] --> BackStack[SnapshotStateList&lt;NavKey&gt;]
+    AppNavigation[compose/navigation AppNavigation] --> NavDisplay[Navigation 3 NavDisplay]
     BackStack --> NavDisplay
     UmbrellaUI --> AppNavigation
 ```
@@ -216,7 +217,7 @@ Rules:
 ```mermaid
 flowchart TD
     subgraph Android Compose Flow
-        Android[androidApp MainActivity] --> InitUI[shared/umbrella-ui initKoin]
+        Android[androidApp MainActivity] --> InitUI[compose/umbrella-ui initKoin]
     end
     subgraph iOS Native Flow
         IOSS[iosApp SwiftUI view] --> Bridge[iosApp/src/Feature/Bridge]
@@ -305,7 +306,7 @@ Use `temp/.claude/guidance/new-feature-checklist.md` as the operational checklis
 
 ## Placeholder And The First Feature
 
-The starter has no feature modules. `shared/umbrella-ui` provides a placeholder home screen on Android and `ContentView` shows an empty state on iOS, so the app always builds and launches. The first real feature replaces both; the "First Feature" section of `temp/.claude/guidance/new-feature-checklist.md` lists the steps.
+The starter has no feature modules. `compose/umbrella-ui` provides a placeholder home screen on Android and `ContentView` shows an empty state on iOS, so the app always builds and launches. The first real feature replaces both; the "First Feature" section of `temp/.claude/guidance/new-feature-checklist.md` lists the steps.
 
 Finish every feature with the Gate: the Structure Checks in `temp/.claude/guidance/new-feature-checklist.md`, then builds, tests, and launch on both platforms.
 

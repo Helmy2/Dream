@@ -44,10 +44,10 @@ Feature UI should use Dream design-system components before raw Material or ad h
 
 Default rule:
 
-- use `shared/designsystem` components where one exists
-- when none exists, add the wrapper to `shared/designsystem` (21.2) rather than using raw Material3 in the feature; raw Material3 stays only for a documented behavior a wrapper cannot express
+- use `compose/designsystem` components where one exists
+- when none exists, add the wrapper to `compose/designsystem` (21.2) rather than using raw Material3 in the feature; raw Material3 stays only for a documented behavior a wrapper cannot express
 - do not build one-off local button/card/text-field styles inside feature modules when an existing design-system component covers the need
-- keep screen-specific layout in the feature, but keep reusable visual primitives in `shared/designsystem`
+- keep screen-specific layout in the feature, but keep reusable visual primitives in `compose/designsystem`
 
 > **See also:** [19. UI Quality And State Design Practices](19-ui-quality-and-state-design-practices.md) for state-specific UX expectations.
 

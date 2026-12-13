@@ -30,14 +30,15 @@ The checks are tests in `archtest/`: run `./gradlew :archtest:test`. Each failur
 | D3 | api declares a `NavKey` route type | `ModuleGraphTest` |
 | D4 | data does not depend on `-impl`, `core-presentation`, `designsystem`, `navigation`, or Compose | `ModuleGraphTest` |
 | D5 | impl depends on its own `-api` and `-domain`, never on its own `-data` | `ModuleGraphTest` |
-| X1 | no module other than the feature itself and `shared/umbrella-ui` depends on `<F>Impl` | `ModuleGraphTest` |
+| P1 | `compose/*` and feature `-impl` `commonMain` import no Android-only API (`android.*`, `java.*`, `androidx.activity`, `androidx.core`, `LocalContext`, `testTagsAsResourceId`, `androidx.compose.ui.res`); that code goes in `androidMain` or `androidApp`, so the Compose code can later add desktop and web targets | `ModuleGraphTest` |
+| X1 | no module other than the feature itself and `compose/umbrella-ui` depends on `<F>Impl` | `ModuleGraphTest` |
 | X2 | (warning) no other feature or shell module depends on `<F>Data`; cross-feature data reuse is an MVP exception to record in `archtest` `Exceptions.kt` | `ModuleGraphTest` |
-| W1 | `shared/umbrella-ui/build.gradle.kts` depends on `<F>Impl` and `<F>Api` | `WiringTest` |
-| W2 | every top-level `val xxx = module { }` in impl is referenced in `shared/umbrella-ui/src/commonMain` | `WiringTest` |
+| W1 | `compose/umbrella-ui/build.gradle.kts` depends on `<F>Impl` and `<F>Api` | `WiringTest` |
+| W2 | every top-level `val xxx = module { }` in impl is referenced in `compose/umbrella-ui/src/commonMain` | `WiringTest` |
 | W3 | impl installs Navigation 3 entry providers (`navigation<Route> { }`) | `WiringTest` |
-| W4 | every `fun xxxModule()` in data is referenced in `shared/umbrella-ui/src` or `shared/umbrella-core/src` | `WiringTest` |
+| W4 | every `fun xxxModule()` in data is referenced in `compose/umbrella-ui/src` or `shared/umbrella-core/src` | `WiringTest` |
 | T1 | domain, data, and impl each have `*Test.kt` in a test source set | `FeatureCompletenessTest` |
-| S1 | (warning) no hardcoded `Text("...")` in impl; text comes from `shared/core-strings` | `StringsTest` |
+| S1 | (warning) no hardcoded `Text("...")` in impl; text comes from `compose/core-strings` | `StringsTest` |
 | S2 | (warning) no raw `androidx.compose.material3` imports in impl unless the exception is documented | `StringsTest` |
 | S3 | (warning) Android string keys use the feature prefix (`<f with _>_`) | `StringsTest` |
 | S4 | every Android key exists in `iosApp/src/Localizable.xcstrings` with the same English value (`%1$s` ↔ `%@`); iOS-only keys use an `ios_` infix | `StringsTest` |
@@ -56,7 +57,7 @@ The builds, tests, and device launches that follow these checks are listed under
 - [ ] List entity fields, actions, screen states, design expectations, and tests in the layer they belong to.
 - [ ] Use meaningful timestamp field names with units (e.g., `createdAtMillis`).
 - [ ] Note time-sensitive behavior and the `TimeProvider` method it uses in the domain README (see Time section).
-- [ ] Add the feature's modules to the `## Uses` list of `shared/umbrella-core/README.md` and `shared/umbrella-ui/README.md` when wiring them.
+- [ ] Add the feature's modules to the `## Uses` list of `shared/umbrella-core/README.md` and `compose/umbrella-ui/README.md` when wiring them.
 
 ## Feature Modules (Always)
 
@@ -77,17 +78,17 @@ The builds, tests, and device launches that follow these checks are listed under
 
 - [ ] Add `NavKey` route types in `feature/<feature-name>-api`.
 - [ ] Install Navigation 3 entry providers in `feature/<feature-name>-impl` Koin module.
-- [ ] Keep shared navigation centralized in `shared/navigation`.
-- [ ] Import feature `impl` Koin modules in `shared/umbrella-ui`.
-- [ ] Add the feature's data `*Module()` and UI module to `appModules` in `shared/umbrella-ui` (`KoinGraphTest` then verifies them); for Swift, add `api(...)` and a `configure(...)` line in `shared/umbrella-core/build.gradle.kts` (I4).
+- [ ] Keep shared navigation centralized in `compose/navigation`.
+- [ ] Import feature `impl` Koin modules in `compose/umbrella-ui`.
+- [ ] Add the feature's data `*Module()` and UI module to `appModules` in `compose/umbrella-ui` (`KoinGraphTest` then verifies them); for Swift, add `api(...)` and a `configure(...)` line in `shared/umbrella-core/build.gradle.kts` (I4).
 - [ ] Use Koin compiler plugin DSL; no `@KoinViewModel`, `@Module`, or `@ComponentScan`.
 - [ ] Apply the Koin compiler plugin (`alias(libs.plugins.koin.compiler)`) in `build.gradle.kts` of modules using compiler DSL.
-- [ ] Add all user-visible strings to `shared/core-strings` before writing UI text.
+- [ ] Add all user-visible strings to `compose/core-strings` before writing UI text.
 - [ ] Cross-feature navigation goes through target feature's `api` only.
 
 ## Design System (Always)
 
-- [ ] Use `shared.designsystem` components before raw Material3.
+- [ ] Use `compose/designsystem` components before raw Material3.
 - [ ] Use `DreamTheme` tokens for spacing, shape, size, and color.
 - [ ] Document any raw Material3 exception with the reason.
 
@@ -157,9 +158,9 @@ Apply only when feature uses dates, timestamps, or time-sensitive logic:
 
 Apply only when adding the first real feature to the empty starter. The starter ships a placeholder home screen that the first feature replaces:
 
-- [ ] Point `navigatorModule` in `shared/umbrella-ui/src/**/di/UiModule.kt` at the feature's route (`Navigator(startDestination = <FeatureRoute>)`) and add the feature's data and UI Koin modules to `appModules`, passing any platform factories they need.
-- [ ] Delete `shared/umbrella-ui/src/**/home/PlaceholderHome.kt` and remove `placeholderHomeModule` from `appModules`.
-- [ ] Remove the `placeholder_*` keys from `shared/core-strings` and `iosApp/src/Localizable.xcstrings`.
+- [ ] Point `navigatorModule` in `compose/umbrella-ui/src/**/di/UiModule.kt` at the feature's route (`Navigator(startDestination = <FeatureRoute>)`) and add the feature's data and UI Koin modules to `appModules`, passing any platform factories they need.
+- [ ] Delete `compose/umbrella-ui/src/**/home/PlaceholderHome.kt` and remove `placeholderHomeModule` from `appModules`.
+- [ ] Remove the `placeholder_*` keys from `compose/core-strings` and `iosApp/src/Localizable.xcstrings`.
 - [ ] iOS: replace the body of `iosApp/src/ContentView.swift` with the feature's root view (the placeholder uses `DreamEmptyStateView`).
 - [ ] Keep `iosApp/test/BridgeErrorTests.swift`; it covers generic bridge code and keeps the `appTests` bundle non-empty.
 - [ ] Update `AGENTS.md` (replace the starter's placeholder-home wording with the app and its first feature) and `maestro/README.md` (list the feature's flows).

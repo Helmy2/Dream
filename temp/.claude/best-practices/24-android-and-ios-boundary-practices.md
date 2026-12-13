@@ -6,7 +6,7 @@ A strong KMP architecture does not need to force the same UI stack on both platf
 
 Current strong pattern:
 
-- Android uses Jetpack Compose UI in Android-only modules (no Compose on iOS)
+- Android uses Compose Multiplatform UI from `compose/` (Android target today, desktop/web later; no Compose on iOS)
 - iOS uses native SwiftUI
 - both consume the same shared domain and data logic
 
@@ -27,7 +27,7 @@ Best practice:
 Dream uses two different umbrella modules because the consumers are different:
 
 - `shared/umbrella-core` exports non-Compose business logic for native SwiftUI hosts
-- `shared/umbrella-ui` is the Android-only Compose composition root
+- `compose/umbrella-ui` is the Android-only Compose composition root
 
 Best practice:
 

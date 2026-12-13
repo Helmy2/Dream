@@ -43,6 +43,7 @@ When a rule changes, edit its file and its line here together.
 - [arch-3] Enforce `Presentation -> Domain <- Data`
 - [arch-4] Keep domain pure Kotlin — no platform dependencies
 - [arch-5] Use physical modules (one `build.gradle.kts` each) to enforce dependency direction
+- [arch-8] `shared/` is plain Kotlin for every platform; `compose/` is Compose Multiplatform for every platform but iOS: its `commonMain` (and feature `-impl` `commonMain`) uses no Android-only API (P1) [01]
 
 ## Feature Module [04]
 
@@ -58,8 +59,8 @@ When a rule changes, edit its file and its line here together.
 
 - [dep-1] `:feature:x-domain` depends only on `shared/core-domain`
 - [dep-2] `:feature:x-data` depends on its own `domain` + shared runtime
-- [dep-3] `:feature:x-api` depends only on the KMP Navigation 3 runtime (`libs.navigation3.runtime`, for `NavKey`) — not on `shared/navigation`, which is Compose
-- [dep-4] `:feature:x-impl` depends on its own `api`, `domain`, `shared/navigation`, `core-presentation`, `designsystem`, `core-strings`
+- [dep-3] `:feature:x-api` depends only on the KMP Navigation 3 runtime (`libs.navigation3.runtime`, for `NavKey`) — not on `compose/navigation`, which is Compose
+- [dep-4] `:feature:x-impl` depends on its own `api`, `domain`, `compose/navigation`, `core-presentation`, `designsystem`, `core-strings`
 - [dep-5] No module outside a feature depends on `:feature:x-impl`
 - [dep-6] Other features navigate via `:feature:x-api` only
 - [dep-7] Aggregator exception: dashboard may depend on other features' `domain` only, never `impl`
@@ -96,11 +97,11 @@ When a rule changes, edit its file and its line here together.
 - [nav-2] Routes as typed `NavKey` values in `feature/<name>-api`
 - [nav-3] `Navigator` owns mutable back stack with `goTo()` and `goBack()`
 - [nav-4] Koin navigation entries in `feature/<name>-impl`, not shared core or app shell
-- [nav-5] Other modules → `feature/<name>-api` (routes) → `feature/<name>-impl` (entries) → `shared/umbrella-ui` (aggregates)
+- [nav-5] Other modules → `feature/<name>-api` (routes) → `feature/<name>-impl` (entries) → `compose/umbrella-ui` (aggregates)
 
 ## Resources [23]
 
-- [res-1] All shared user-visible strings from `shared/core-strings` Compose Resources
+- [res-1] All shared user-visible strings from `compose/core-strings` Compose Resources
 - [res-2] No hardcoded strings in shared UI composables
 - [res-3] Strings-first workflow: define ALL strings in `strings.xml` before writing UI
 - [res-4] Naming: `<feature>_<purpose>` (e.g., `expense_title`, `expense_add_button`)
@@ -118,8 +119,8 @@ When a rule changes, edit its file and its line here together.
 - [di-3] ViewModels: `viewModel<T>()` imported from `org.koin.plugin.module.dsl.viewModel` (constructor resolved at compile time) — not a `viewModel { }` lambda
 - [di-4] `factory { }` for stateless helpers (mappers), `single { }` for repositories
 - [di-5] Feature `impl` Koin modules install Navigation 3 entry providers
-- [di-6] `shared/umbrella-ui` aggregates all feature Koin modules before `NavDisplay` renders
-- [di-7] Every feature Koin module goes in `appModules` (shared/umbrella-ui); `KoinGraphTest` (`./gradlew :shared:umbrella-ui:testAndroidHostTest`) verifies the whole graph
+- [di-6] `compose/umbrella-ui` aggregates all feature Koin modules before `NavDisplay` renders
+- [di-7] Every feature Koin module goes in `appModules` (compose/umbrella-ui); `KoinGraphTest` (`./gradlew :compose:umbrella-ui:testAndroidHostTest`) verifies the whole graph
 
 ## Composition Root [15]
 
@@ -140,7 +141,7 @@ When a rule changes, edit its file and its line here together.
 
 - [ios-1] Native SwiftUI: group by feature bucket (`<Feature>/Views/`, `<Feature>/ViewModels/`, `<Feature>/Bridge/`)
 - [ios-2] Each feature's bridge lives in `iosApp/src/<Feature>/Bridge/`; its Kotlin `*OrThrow` helpers and `ios<Feature>Repository()` factory live in `feature/<name>-data`; `Core/` keeps only generic bridge types such as `BridgeError`
-- [ios-3] No Compose on iOS: iOS UI is native SwiftUI only; Compose modules are Android-only
+- [ios-3] No Compose on iOS: iOS UI is native SwiftUI only; Compose modules build for Android (desktop/web later), never iOS
 
 ## iOS KMP Bridge [27]
 
@@ -169,7 +170,7 @@ When a rule changes, edit its file and its line here together.
 - [anti-1] No cross-feature data-module coupling (move to shared core)
 - [anti-2] No raw preference parsing in UI/domain (map at repository boundary)
 - [anti-3] No direct `Clock.System.now()` (use `TimeProvider`)
-- [anti-4] No hardcoded shared UI strings (use `shared/core-strings`)
+- [anti-4] No hardcoded shared UI strings (use `compose/core-strings`)
 - [anti-5] No route leakage into features (keep in `api` only)
 - [anti-6] No dependency assembly in recomposing composables
 - [anti-7] No giant convention plugins (keep narrow)

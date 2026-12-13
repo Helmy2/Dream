@@ -7,7 +7,7 @@ import kotlin.test.assertTrue
 class ScopeSanityTest {
     @Test
     fun `the scan finds the starter's modules and sources`() {
-        val expected = listOf(":shared:core-domain", ":shared:umbrella-core", ":shared:umbrella-ui", ":androidApp")
+        val expected = listOf(":shared:core-domain", ":shared:umbrella-core", ":compose:umbrella-ui", ":androidApp")
         assertTrue(
             Project.modules.containsAll(expected),
             "root ${Project.root} includes ${Project.modules}, expected $expected",

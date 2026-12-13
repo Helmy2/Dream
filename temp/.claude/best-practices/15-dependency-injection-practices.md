@@ -52,7 +52,7 @@ Best practice:
 
 - use `navigation<Route> { FeatureScreen() }` inside the `impl` module's Koin module
 - the route type comes from `feature/<name>-api`; the screen comes from `feature/<name>-impl`
-- `shared/umbrella-ui` imports feature `impl` Koin modules so all navigation installers are available before `NavDisplay` renders
+- `compose/umbrella-ui` imports feature `impl` Koin modules so all navigation installers are available before `NavDisplay` renders
 - do not register navigation entry providers in shared core, app shells, or feature `api` modules
 
 > **See also:** [22. Navigation Practices](22-navigation-practices.md) for the full Navigation 3 architecture and [4.6 Feature DI Module boilerplate](04-feature-module-template.md) for the Koin module template.
@@ -124,7 +124,7 @@ fun featureDataModule() = module {
 }
 ```
 
-**Umbrella import** (in `shared/umbrella-ui/src/commonMain/kotlin/.../di/UiModule.kt`): add both to `appModules`, the list `initKoin` starts and `KoinGraphTest` verifies:
+**Umbrella import** (in `compose/umbrella-ui/src/commonMain/kotlin/.../di/UiModule.kt`): add both to `appModules`, the list `initKoin` starts and `KoinGraphTest` verifies:
 ```kotlin
 fun appModules(appContext: Any? = null): List<Module> = listOf(
     featureDataModule(),
@@ -140,7 +140,7 @@ Best practice:
 - use `single { }` for repositories and shared services (one instance per app)
 - import `viewModel` from `org.koin.plugin.module.dsl.viewModel` only
 - do not use `@KoinViewModel`, `@Module`, `@ComponentScan`, or `@ComponentWithoutAnnotation` unless the user explicitly requests annotation style
-- run `./gradlew :shared:umbrella-ui:testAndroidHostTest`; `KoinGraphTest` verifies that every definition in `appModules()` has a definition for each constructor parameter, so a module missing from `appModules` or a dependency nobody provides fails here, not at launch
+- run `./gradlew :compose:umbrella-ui:testAndroidHostTest`; `KoinGraphTest` verifies that every definition in `appModules()` has a definition for each constructor parameter, so a module missing from `appModules` or a dependency nobody provides fails here, not at launch
 
 
 ### 15.8 Stable composition root
