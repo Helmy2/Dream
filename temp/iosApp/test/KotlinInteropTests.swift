@@ -10,11 +10,11 @@ final class KotlinInteropTests: XCTestCase {
         }
     }
 
-    func testKotlinEnumIsNativeSwiftEnum() {
-        XCTAssertEqual(DateFormatStyle.allCases, [.Short, .Medium, .Long])
-    }
-
-    func testKotlinObjectIsCallable() {
-        XCTAssertGreaterThan(SystemTimeProvider.shared.nowMillis(), 0)
+    func testKotlinObjectIsShared() {
+        let unknown: any AppError = AppError.Unknown.shared
+        switch unknown.sealedType() {
+        case .unknown: break
+        case .message: XCTFail("expected .unknown")
+        }
     }
 }

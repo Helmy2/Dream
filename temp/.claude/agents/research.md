@@ -12,7 +12,7 @@ Find files and symbols, build focused context packs for the next agent, and fetc
 
 ## Context Loading
 
-Load `.claude/best-practices/README.md`, plus `01-core-architectural-philosophy.md` and `02-repository-layout-strategy.md` from the same folder. Other files only as its README points to them.
+Load `.claude/best-practices/README.md`, plus `01-core-architectural-philosophy.md` from the same folder. Other files only as its README points to them.
 
 ## Modes
 

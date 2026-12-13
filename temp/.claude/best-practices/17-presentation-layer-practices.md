@@ -97,8 +97,6 @@ Each screen should be composed of two composable functions:
 
 This keeps rendering testable without a ViewModel and makes effect handling (navigation, snackbars) explicit at the screen boundary.
 
-> **See also:** [18.2 Split every screen into a Screen/Content pair](18-screen-composition-practices.md) for additional composition patterns.
-
 ```kotlin
 @Composable
 fun SampleScreen(
@@ -205,12 +203,8 @@ class TransactionViewModel(
 }
 ```
 
-### 17.10 One caution from the current codebase
+### 17.10 Build screens from focused sections
 
-Not every presentation module in a real codebase will be fully aligned. For example, one screen may still use plain `ViewModel` plus internal `MutableStateFlow` rather than the shared MVI base.
-
-For reuse in another project, prefer choosing one presentation pattern and applying it consistently.
-
-Recommended standard:
-
-- use the shared MVI base everywhere unless a screen has a compelling reason not to
+- keep root screens orchestration-focused; move repeated visual sections into named composables, close to the feature unless shared broadly
+- use bottom sheets for short, contextual edits that should not feel like full navigation
+- use the shared MVI base for every screen

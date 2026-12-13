@@ -25,60 +25,50 @@ Best practice:
 
 - never let UI or use cases parse raw preference keys directly
 
-### 14.3 KMP DataStore setup in `shared/core-data`
+### 14.3 Adding DataStore to a feature
 
-DataStore Preferences is multiplatform (Android and iOS here) using expect/actual. The template ships with a working implementation in `shared/core-data/src/commonMain/kotlin/.../datastore/`.
+The starter ships no DataStore: an app without settings carries nothing. A feature that stores settings (or auth tokens, 12.4 step 5) adds it to its own `-data` module. When a second feature needs it, move the factory into a new `shared/core-data` module (add it to `settings.gradle.kts` and, if Swift needs it, export it from `shared/umbrella-core`) and give each feature its own file name.
 
-**Dependencies** (in `shared/core-data/build.gradle.kts`):
+**1. Dependency** (`feature/<name>-data/build.gradle.kts`; the version is already in the catalog):
+
 ```kotlin
-commonMain.dependencies {
-    api(libs.androidx.datastore.preferences.core)
-}
+commonMain.dependencies { implementation(libs.androidx.datastore.preferences.core) }
 ```
 
-**Common source** (`src/commonMain/kotlin`):
-```kotlin
-expect fun createDataStore(context: Any? = null): DataStore<Preferences>
-```
+Use `datastore-preferences-core` (not `datastore-preferences`): it is the multiplatform artifact.
 
-**Android** (`src/androidMain/kotlin`):
+**2. Factory** (expect/actual, one file per feature so features never share keys):
+
 ```kotlin
-actual fun createDataStore(context: Any?): DataStore<Preferences> {
+// commonMain
+internal const val <NAME>_PREFS_FILE = "<name>.preferences_pb"
+
+expect fun create<Name>DataStore(context: Any?): DataStore<Preferences>
+
+// androidMain
+actual fun create<Name>DataStore(context: Any?): DataStore<Preferences> {
     val appContext = (context as Context).applicationContext
-    return PreferenceDataStoreFactory.create {
-        appContext.filesDir.resolve("settings.pb")
-    }
+    return PreferenceDataStoreFactory.create { appContext.filesDir.resolve(<NAME>_PREFS_FILE) }
 }
+
+// iosMain
+@OptIn(ExperimentalForeignApi::class)
+actual fun create<Name>DataStore(context: Any?): DataStore<Preferences> = DataStoreFactory.create(
+    storage = OkioStorage(
+        fileSystem = FileSystem.SYSTEM,
+        serializer = PreferencesSerializer,
+        producePath = {
+            val documents = requireNotNull(
+                NSFileManager.defaultManager.URLForDirectory(NSDocumentDirectory, NSUserDomainMask, null, true, null)?.path,
+            )
+            "$documents/$<NAME>_PREFS_FILE".toPath()
+        },
+    ),
+)
 ```
 
-**iOS** (`src/iosMain/kotlin`):
-```kotlin
-actual fun createDataStore(context: Any?): DataStore<Preferences> {
-    return DataStoreFactory.create(
-        storage = OkioStorage(
-            fileSystem = FileSystem.SYSTEM,
-            serializer = PreferencesSerializer,
-            producePath = {
-                val documentDirectory = NSFileManager.defaultManager
-                    .URLForDirectory(NSDocumentDirectory, NSUserDomainMask, null, false, null)
-                    ?.path ?: ""
-                Path("$documentDirectory/settings.pb")
-            }
-        )
-    )
-}
-```
+**3. Wiring**: create exactly one instance per file (DataStore fails if two instances open the same file). Android, the data Koin module takes the app context, `fun <name>DataModule(appContext: Any?) = module { single { create<Name>DataStore(appContext) }; ... }`, added to `appModules(appContext)` in `compose/umbrella-ui` (`MainActivity` already passes `applicationContext`); iOS, `ios<Name>Repository()` creates it once with `null` and keeps it (15.6).
 
-**DI wiring** (in `shared/core-data` or umbrella):
-```kotlin
-single { createDataStore(appContext) } // appContext = Context on Android, null elsewhere
-```
+**4. Repository**: one typed settings `Flow` with defaults (14.1), keys private to the repository, raw values parsed into domain types there (14.2).
 
-Key points:
-- `datastore-preferences-core` (not `datastore-preferences`) for platform-agnostic API
-- `PreferenceDataStoreFactory` for the Android implementation
-- `OkioStorage` on iOS native (okio is transitively included by DataStore)
-- Host app passes `Context` on Android; other platforms pass `null`
-- The template provides `createDataStore(context: Any?): DataStore<Preferences>` as an expect/actual factory in `shared/core-data`
-- A `DataStoreSessionStorage` implementation is available in `shared/core-data/src/commonMain/kotlin/.../session/` for optional auth/session token persistence
-- Both DataStore and SessionStorage are wired into the Koin DI module in `shared/umbrella-core`
+**5. Tests**: test the repository against a DataStore on a temporary file (`PreferenceDataStoreFactory.createWithPath { tmpPath }`) or a fake behind the repository's own interface; cover defaults and invalid stored values.

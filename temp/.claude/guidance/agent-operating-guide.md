@@ -38,7 +38,7 @@ Details: "Feature Flow" in `.claude/agents/general.md` and `.claude/commands/fix
 - Thin app shells; product behavior in feature modules; reusable infrastructure in shared modules
 - `Presentation -> Domain <- Data`; domain is pure Kotlin
 - Centralized navigation; routing stays out of feature UI where practical; shared MVI primitives stay small
-- User-visible strings in `shared/core-strings` and `iosApp/src/Localizable.xcstrings`
+- User-visible strings in `compose/core-strings` and `iosApp/src/Localizable.xcstrings`
 - iOS is native SwiftUI only (`iosApp/`); Compose is Android-only. The iOS rule (`.claude/rules/ios.md`) loads with any `iosApp/` file and names best-practice files 26 and 27 (28, 29, 31 when the task needs them)
 - Android devices through `adb` (and the `android` CLI for emulators); iOS through `xcodebuild` and `xcrun simctl`
 - Do not collapse the modular template; replace the placeholder home when the first real feature lands (`new-feature-checklist.md`, First Feature)

@@ -8,31 +8,25 @@ When a rule changes, edit its file and its line here together.
 
 | # | Topic |
 |---|---|
-| 01 | [Core Architectural Philosophy](01-core-architectural-philosophy.md) |
-| 02 | [Repository Layout Strategy](02-repository-layout-strategy.md) |
+| 01 | [Core Architecture And Layout](01-core-architectural-philosophy.md) |
 | 03 | [Dependency Rules To Keep](03-dependency-rules-to-keep.md) |
 | 04 | [Feature Module Template](04-feature-module-template.md) |
 | 05 | [Feature Boundary And Reuse Practices](05-feature-boundary-and-reuse-practices.md) |
-| 06 | [Shared Core Splitting](06-shared-core-splitting.md) |
 | 07 | [Build System Practices](07-build-system-practices.md) |
 | 08 | [Package And App Identity Practices](08-package-and-app-identity-practices.md) |
 | 09 | [Domain Layer Practices](09-domain-layer-practices.md) |
 | 10 | [Time And Logical Date Practices](10-time-and-logical-date-practices.md) |
-| 11 | [Error Handling And Fallback Practices](11-error-handling-and-fallback-practices.md) |
 | 12 | [Data Layer Practices](12-data-layer-practices.md) |
 | 13 | [Offline-First Storage Practices](13-offline-first-storage-practices.md) |
 | 14 | [Settings And Preference Storage](14-settings-and-preference-storage.md) |
 | 15 | [Dependency Injection Practices](15-dependency-injection-practices.md) |
-| 16 | [Stable Composition Root Practices](16-stable-composition-root-practices.md) |
 | 17 | [Presentation Layer Practices](17-presentation-layer-practices.md) |
-| 18 | [Screen Composition Practices](18-screen-composition-practices.md) |
 | 19 | [UI Quality And State Design Practices](19-ui-quality-and-state-design-practices.md) |
 | 20 | [Responsive Form And IME Practices](20-responsive-form-and-ime-practices.md) |
 | 21 | [Design System Practices](21-design-system-practices.md) |
 | 22 | [Navigation Practices](22-navigation-practices.md) |
 | 23 | [Resource And Localization Practices](23-resource-and-localization-practices.md) |
 | 24 | [Android And iOS Boundary Practices](24-android-and-ios-boundary-practices.md) |
-| 25 | [Platform-Specific Capability Patterns](25-platform-specific-capability-patterns.md) |
 | 26 | [iOS Project Structure Practices](26-ios-project-structure-practices.md) |
 | 27 | [iOS KMP Bridge Practices](27-ios-kmp-bridge-practices.md) |
 | 28 | [iOS Xcode Configuration Practices](28-ios-xcode-configuration-practices.md) |
@@ -40,8 +34,7 @@ When a rule changes, edit its file and its line here together.
 | 30 | [Testing-Oriented Practices To Reuse](30-testing-oriented-practices-to-reuse.md) |
 | 31 | [iOS Testing Practices](31-ios-testing-practices.md) |
 | 32 | [Maestro Smoke Verification Practices](32-maestro-smoke-verification-practices.md) |
-| 33 | [Documentation Practices](33-documentation-practices.md) |
-| 34 | [First Feature and Gate Practices](34-feature-workflow-practices.md) |
+| 34 | [First Feature, Gate And Documentation Practices](34-feature-workflow-practices.md) |
 
 ## Architecture [01]
 
@@ -50,6 +43,7 @@ When a rule changes, edit its file and its line here together.
 - [arch-3] Enforce `Presentation -> Domain <- Data`
 - [arch-4] Keep domain pure Kotlin — no platform dependencies
 - [arch-5] Use physical modules (one `build.gradle.kts` each) to enforce dependency direction
+- [arch-8] `shared/` is plain Kotlin for every platform; `compose/` is Compose Multiplatform for every platform but iOS: its `commonMain` (and feature `-impl` `commonMain`) uses no Android-only API (P1) [01]
 
 ## Feature Module [04]
 
@@ -65,8 +59,8 @@ When a rule changes, edit its file and its line here together.
 
 - [dep-1] `:feature:x-domain` depends only on `shared/core-domain`
 - [dep-2] `:feature:x-data` depends on its own `domain` + shared runtime
-- [dep-3] `:feature:x-api` depends only on the KMP Navigation 3 runtime (`libs.navigation3.runtime`, for `NavKey`) — not on `shared/navigation`, which is Compose
-- [dep-4] `:feature:x-impl` depends on its own `api`, `domain`, `shared/navigation`, `core-presentation`, `designsystem`, `core-strings`
+- [dep-3] `:feature:x-api` depends only on the KMP Navigation 3 runtime (`libs.navigation3.runtime`, for `NavKey`) — not on `compose/navigation`, which is Compose
+- [dep-4] `:feature:x-impl` depends on its own `api`, `domain`, `compose/navigation`, `core-presentation`, `designsystem`, `core-strings`
 - [dep-5] No module outside a feature depends on `:feature:x-impl`
 - [dep-6] Other features navigate via `:feature:x-api` only
 - [dep-7] Aggregator exception: dashboard may depend on other features' `domain` only, never `impl`
@@ -78,14 +72,13 @@ When a rule changes, edit its file and its line here together.
 - [dom-2] Return `Result<T>` from `shared/core-domain` (`Result.Success(value)` / `Result.Failure(error: AppError)`) for expected failures
 - [dom-3] Always rethrow `CancellationException` in suspend helpers
 - [dom-4] Name use cases after business intent: `ObserveX`, `SetX`, `ToggleX`, `MarkX`
-- [dom-5] Time access through `TimeProvider` only — no direct `Clock.System.now()`
+- [dom-5] Time access through `TimeProvider` only — no direct `Clock.System.now()`; the first feature that needs time adds it to `shared/core-domain` (10.1)
 
 ## Data [12]
 
 - [dat-1] Repositories: map DTOs→domain, convert failures→domain errors
-- [dat-2] Always rethrow `CancellationException` — never swallow coroutine cancellation
 - [dat-3] Prefer cache-first reads for offline-first/low-churn features
-- [dat-4] Per-feature `HttpClient` instances when service behavior differs
+- [dat-4] No network, database or DataStore in the starter: a feature that needs one adds Ktor (12.4), Room (13.1) or DataStore (14.3) to its own `-data` module; `shared/core-data` is created only when 2+ features share that setup
 - [dat-5] Mappers at boundaries: DTO↔entity↔domain in data, domain→UI in presentation
 - [dat-6] Feature mappers belong in `feature/<name>-data/mapper/`, not `shared/core-data/mapper/`
 
@@ -97,7 +90,6 @@ When a rule changes, edit its file and its line here together.
 - [pres-4] Queue actions sequentially through one channel — avoid one coroutine per action
 - [pres-5] Split screens: `XxxScreen` (smart container) + `XxxContent` (pure presentation)
 - [pres-6] `XxxContent` accepts only state, event callback, modifier — no ViewModel dependency
-- [pres-7] UiState must hold UI models, not domain types
 
 ## Navigation [22]
 
@@ -105,11 +97,11 @@ When a rule changes, edit its file and its line here together.
 - [nav-2] Routes as typed `NavKey` values in `feature/<name>-api`
 - [nav-3] `Navigator` owns mutable back stack with `goTo()` and `goBack()`
 - [nav-4] Koin navigation entries in `feature/<name>-impl`, not shared core or app shell
-- [nav-5] Other modules → `feature/<name>-api` (routes) → `feature/<name>-impl` (entries) → `shared/umbrella-ui` (aggregates)
+- [nav-5] Other modules → `feature/<name>-api` (routes) → `feature/<name>-impl` (entries) → `compose/umbrella-ui` (aggregates)
 
 ## Resources [23]
 
-- [res-1] All shared user-visible strings from `shared/core-strings` Compose Resources
+- [res-1] All shared user-visible strings from `compose/core-strings` Compose Resources
 - [res-2] No hardcoded strings in shared UI composables
 - [res-3] Strings-first workflow: define ALL strings in `strings.xml` before writing UI
 - [res-4] Naming: `<feature>_<purpose>` (e.g., `expense_title`, `expense_add_button`)
@@ -127,10 +119,10 @@ When a rule changes, edit its file and its line here together.
 - [di-3] ViewModels: `viewModel<T>()` imported from `org.koin.plugin.module.dsl.viewModel` (constructor resolved at compile time) — not a `viewModel { }` lambda
 - [di-4] `factory { }` for stateless helpers (mappers), `single { }` for repositories
 - [di-5] Feature `impl` Koin modules install Navigation 3 entry providers
-- [di-6] `shared/umbrella-ui` aggregates all feature Koin modules before `NavDisplay` renders
-- [di-7] Every feature Koin module goes in `appModules` (shared/umbrella-ui); `KoinGraphTest` (`./gradlew :shared:umbrella-ui:testAndroidHostTest`) verifies the whole graph
+- [di-6] `compose/umbrella-ui` aggregates all feature Koin modules before `NavDisplay` renders
+- [di-7] Every feature Koin module goes in `appModules` (compose/umbrella-ui); `KoinGraphTest` (`./gradlew :compose:umbrella-ui:testAndroidHostTest`) verifies the whole graph
 
-## Composition Root [16]
+## Composition Root [15]
 
 - [comp-1] Do not instantiate repositories/ViewModels inside recomposing composables
 - [comp-2] Root composables retrieve DI-managed ViewModels, don't build them
@@ -138,10 +130,10 @@ When a rule changes, edit its file and its line here together.
 
 ## Testing [30]
 
-- [test-1] Inject `TimeProvider` — use `FakeTimeProvider` in tests
+- [test-1] Inject `TimeProvider` (added per 10.1 when a feature needs time) — use a fake in tests
 - [test-2] Keep domain pure for easy unit testing
 - [test-3] Typed results and repository interfaces reduce mocking complexity
-- [test-4] Keep shared test utilities in `shared/core-testing`
+- [test-4] Fakes start in the feature's `commonTest`; move to a `shared/core-testing` module when a second feature needs them
 - [test-5] Use Mokkery for KMP-native mocking (test-only, applied by the `dream.kmp.android` convention plugin)
 - [test-6] Domain tests + data tests required for every feature (not just presentation)
 
@@ -149,7 +141,7 @@ When a rule changes, edit its file and its line here together.
 
 - [ios-1] Native SwiftUI: group by feature bucket (`<Feature>/Views/`, `<Feature>/ViewModels/`, `<Feature>/Bridge/`)
 - [ios-2] Each feature's bridge lives in `iosApp/src/<Feature>/Bridge/`; its Kotlin `*OrThrow` helpers and `ios<Feature>Repository()` factory live in `feature/<name>-data`; `Core/` keeps only generic bridge types such as `BridgeError`
-- [ios-3] No Compose on iOS: iOS UI is native SwiftUI only; Compose modules are Android-only
+- [ios-3] No Compose on iOS: iOS UI is native SwiftUI only; Compose modules build for Android (desktop/web later), never iOS
 
 ## iOS KMP Bridge [27]
 
@@ -178,7 +170,7 @@ When a rule changes, edit its file and its line here together.
 - [anti-1] No cross-feature data-module coupling (move to shared core)
 - [anti-2] No raw preference parsing in UI/domain (map at repository boundary)
 - [anti-3] No direct `Clock.System.now()` (use `TimeProvider`)
-- [anti-4] No hardcoded shared UI strings (use `shared/core-strings`)
+- [anti-4] No hardcoded shared UI strings (use `compose/core-strings`)
 - [anti-5] No route leakage into features (keep in `api` only)
 - [anti-6] No dependency assembly in recomposing composables
 - [anti-7] No giant convention plugins (keep narrow)
@@ -188,8 +180,8 @@ When a rule changes, edit its file and its line here together.
 - [anti-11] No hardcoded `SystemTimeProvider` in composables — inject via Koin
 - [anti-12] No `menuAnchor()` on `ExposedDropdownMenuBox` (deprecated; use `MenuAnchorType`)
 - [anti-13] No dead code in shared core (unused classes, unused expect/actual)
-- [anti-14] No comment that restates the code: names and types carry the meaning; a comment only says why something non-obvious is so (a platform quirk, a workaround, a documented exception) [33]
-- [anti-14] No docs (READMEs, AGENTS.md) naming modules that no longer exist
+- [anti-14] No comment that restates the code: names and types carry the meaning; a comment only says why something non-obvious is so (a platform quirk, a workaround, a documented exception) [34]
+- [anti-22] No docs (READMEs, AGENTS.md) naming modules that no longer exist
 - [anti-15] No presentation-only feature tests; domain and data tests are required too
 - [anti-16] No feature-local date formatting in common code (use `TimeProvider.formatDate`/`formatDateTime`; English-only, see [i18n-3])
 - [anti-17] No annotation-based Koin (`@KoinViewModel`, `@Module`, `@ComponentScan`)

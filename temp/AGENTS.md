@@ -18,6 +18,8 @@ When working in this generated project, read in this order:
 - [.claude/commands/](.claude/commands): Dream slash-command workflows
 - [.claude/guidance/](.claude/guidance): operating guide, checklist, Gradle build reference, and templates
 - [.claude/best-practices/](.claude/best-practices/README.md): architecture rules
+- [shared/](shared): plain Kotlin modules for every platform (`core-domain`, `umbrella-core`, the Swift export entry point)
+- [compose/](compose): Compose Multiplatform UI modules (`core-presentation`, `core-strings`, `designsystem`, `navigation`, `umbrella-ui`); Android target only today
 - [maestro/](maestro): Android and iOS smoke-flow scaffolding for generated feature validation
 - [.claude/guidance/gradle-build.md](.claude/guidance/gradle-build.md): Gradle commands, project layout, convention plugins, Swift export, and iOS/Android rules
 - [build-logic/](build-logic): Gradle convention plugins (`dream.kmp.library`, `dream.kmp.android`, `dream.compose`, `dream.feature.impl`, `dream.android.app`)
@@ -28,7 +30,7 @@ When working in this generated project, read in this order:
 
 This project builds with Gradle (wrapper `./gradlew`, Gradle 9.9.3, Kotlin 2.5.0, AGP 9.5.3). Versions live in `gradle/libs.versions.toml`; shared build settings live in convention plugins under `build-logic/`, not in individual modules. Modules are included in `settings.gradle.kts` and the Gradle path mirrors the directory (`:shared:core-domain`, `:feature:<name>-data`); keep leaf directory names unique. AGP 9.5.3 is newer than the range Kotlin 2.5.0 is tested against (up to 9.4.1); try 9.4.1 first if the Kotlin/AGP integration breaks.
 
-iOS interop uses Kotlin Swift export (Beta), exported from `shared/umbrella-core` as the Swift modules `KotlinModules`, `SharedCoreDomain` and `SharedCoreData` (no SKIE). The hand-owned Xcode project `iosApp/iosApp.xcodeproj` (deployment target iOS 18; nothing regenerates it) has an `app` target whose Build Kotlin phase runs `./gradlew :shared:umbrella-core:embedSwiftExportForXcode`, and a hosted `appTests` unit-test target (Swift tests in `iosApp/test`, run with `xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=<iPhone>' CODE_SIGNING_ALLOWED=NO`; the Gradle test tasks run Kotlin tests only). Full reference: [.claude/guidance/gradle-build.md](.claude/guidance/gradle-build.md).
+iOS interop uses Kotlin Swift export (Beta), exported from `shared/umbrella-core` as the Swift modules `KotlinModules` and `SharedCoreDomain` (no SKIE). The hand-owned Xcode project `iosApp/iosApp.xcodeproj` (deployment target iOS 18; nothing regenerates it) has an `app` target whose Build Kotlin phase runs `./gradlew :shared:umbrella-core:embedSwiftExportForXcode`, and a hosted `appTests` unit-test target (Swift tests in `iosApp/test`, run with `xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=<iPhone>' CODE_SIGNING_ALLOWED=NO`; the Gradle test tasks run Kotlin tests only). Full reference: [.claude/guidance/gradle-build.md](.claude/guidance/gradle-build.md).
 
 ## Working Rules
 
@@ -37,7 +39,7 @@ iOS interop uses Kotlin Swift export (Beta), exported from `shared/umbrella-core
 - Every module (and `iosApp`) has a `README.md` with `## Contents` (what is in it) and `## Uses` (what it depends on); write a feature module's README before its code and keep it in step with every change. Template: .claude/guidance/templates/module-readme-template.md.
 - Do not simplify the template by collapsing modules just to make a task faster.
 - Treat Android and iOS as generated app product targets.
-- iOS is native SwiftUI only (`iosApp/`); Android UI is Jetpack Compose in Android-only modules. There is no Compose iOS variant.
+- iOS is native SwiftUI only (`iosApp/`). `shared/` is plain Kotlin for every platform; `compose/` (and feature `-impl`) is Compose Multiplatform UI with only the Android target today, kept free of Android-only APIs in `commonMain` so desktop or web can be added later. There is no Compose iOS variant.
 - Layer rules load on their own with the files they cover (`.claude/rules/`); the iOS rule points to best-practice files 26 and 27, and 28, 29, 31 when the task needs them.
 - Use `adb` for Android install, launch, logs, and inspection, and the `android` CLI (`android emulator list` / `android emulator start <avd>`) for emulators.
 - Use `xcodebuild` and `xcrun simctl` for iOS build, simulator install, launch, logs, and crash capture.

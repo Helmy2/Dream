@@ -90,7 +90,7 @@ class ModuleGraphTest {
             if (f.path("data") in
                 deps
             ) {
-                add("D5", path, "depends on ${f.path("data")}; data is wired in shared/umbrella-ui")
+                add("D5", path, "depends on ${f.path("data")}; data is wired in compose/umbrella-ui")
             }
         }
     }
@@ -99,7 +99,7 @@ class ModuleGraphTest {
     fun `X1 only umbrella-ui depends on a feature impl`() = check {
         for (f in features) {
             for (module in Project.modules) {
-                if (module in f.ownModules || module == ":shared:umbrella-ui") continue
+                if (module in f.ownModules || module == ":compose:umbrella-ui") continue
                 if (f.path("impl") in Project.projectDeps(module)) {
                     add("X1", module, "depends on ${f.path("impl")}; callers use ${f.path("api")}")
                 }
@@ -111,7 +111,7 @@ class ModuleGraphTest {
     fun `X2 no other module depends on a feature's data (warning)`() {
         for (f in features) {
             for (module in Project.modules) {
-                if (module in f.ownModules || module.startsWith(":shared:umbrella-")) continue
+                if (module in f.ownModules || module.substringAfterLast(":").startsWith("umbrella-")) continue
                 if (f.path("data") in Project.projectDeps(module)) {
                     warn(
                         "X2",
@@ -123,6 +123,20 @@ class ModuleGraphTest {
         }
     }
 
+    @Test
+    fun `P1 compose code stays multiplatform`() = check {
+        val composeModules = Project.modules.filter { it.startsWith(":compose:") } +
+            features.filter { it.exists("impl") }.map { it.path("impl") }
+        for (module in composeModules) {
+            Project.imports(module)
+                .filter { (file, _) -> "/src/commonMain/" in file.invariantSeparatorsPath }
+                .filter { (_, imp) -> ANDROID_ONLY_IMPORTS.any { imp.startsWith(it) } }
+                .forEach { (file, imp) ->
+                    add("P1", Project.relative(file), "imports Android-only $imp in commonMain; move it out")
+                }
+        }
+    }
+
     private fun libraries(path: String, vararg families: String) =
         Regex("""libs\.([\w.]+)""").findAll(Project.buildText(path)).map { it.groupValues[1] }
             .filter { alias -> families.any { alias.contains(it) } && !alias.startsWith("plugins.") }
@@ -130,6 +144,19 @@ class ModuleGraphTest {
 
     private companion object {
         val PLATFORM_IMPORTS = listOf("android.", "androidx.", "io.ktor", "org.koin", "java.", "javax.")
+
+        // ponytail: a known-API list, not a compiler check; a jvm() target in dream.compose would catch every case.
+        val ANDROID_ONLY_IMPORTS = listOf(
+            "android.",
+            "java.",
+            "javax.",
+            "androidx.activity.",
+            "androidx.core.",
+            "androidx.compose.ui.platform.LocalContext",
+            "androidx.compose.ui.platform.LocalView",
+            "androidx.compose.ui.semantics.testTagsAsResourceId",
+            "androidx.compose.ui.res.",
+        )
     }
 }
 

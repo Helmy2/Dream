@@ -28,17 +28,15 @@ Do not claim a Room repository is fully covered by a presentation test that mock
 
 Flows make settings, logs, and derived state easier to observe consistently in both production and tests.
 
-### 30.5 Keep shared test utilities in shared/core-testing
+### 30.5 Shared test utilities
 
 Tests live in `src/commonTest/kotlin` (common) and `src/androidHostTest/kotlin` (Android host tests) inside each module. Run them with `./gradlew testAndroidHostTest` and `./gradlew iosSimulatorArm64Test`, or one module with `./gradlew :feature:<name>-impl:testAndroidHostTest`.
 
-Reusable fake providers and coroutine-aware helpers should live in a shared testing module instead of being recreated in each feature.
+The starter has no testing module. A fake starts in the feature's `commonTest`; when a second feature needs it, move it to a new `shared/core-testing` module instead of copying it.
 
 Best practice:
 
-- keep fake time and dispatcher providers in `shared/core-testing`
 - declare test helper classes (fakes, builders, fixtures) as `internal` rather than `private` when they may be shared across test files in the same module
-- add coroutine test dependencies once in the shared testing module and reuse them from feature tests
 - test feature behavior at the feature layer and queue semantics at the shared presentation layer
 - use `@BeforeTest` and `@AfterTest` for repeated main dispatcher setup in ViewModel tests instead of inlining `Dispatchers.setMain(...)` in every test
 - prefer explicit flow/state testing such as Turbine where transition order matters

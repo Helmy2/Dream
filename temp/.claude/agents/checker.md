@@ -45,9 +45,9 @@ Match a failure here before reporting it, and name the pattern with its fix:
 
 | Pattern | Symptoms | Fix |
 |---|---|---|
-| DI resolution | "No definition found for type", ViewModel creation error at launch | install every impl `module { }` and data `*Module()` in `appModules` (W2, W4; `KoinGraphTest` in `:shared:umbrella-ui` names the missing type); apply `alias(libs.plugins.koin.compiler)` where the DSL is used |
+| DI resolution | "No definition found for type", ViewModel creation error at launch | install every impl `module { }` and data `*Module()` in `appModules` (W2, W4; `KoinGraphTest` in `:compose:umbrella-ui` names the missing type); apply `alias(libs.plugins.koin.compiler)` where the DSL is used |
 | iOS bridge export | "Cannot find type in scope", "Undefined symbol", "Module not found" in Swift | make the feature's `-data` (and `-domain`) an `api(...)` dependency of `shared/umbrella-core` with a `configure(...)` line (I4) |
-| Missing string | "Resource not found", key shown instead of text | add the key to `shared/core-strings` and `iosApp/src/Localizable.xcstrings`, same key and value (S4) |
+| Missing string | "Resource not found", key shown instead of text | add the key to `compose/core-strings` and `iosApp/src/Localizable.xcstrings`, same key and value (S4) |
 | Navigation entry | blank screen in `NavDisplay`, `Navigator.goTo()` does nothing | `navigation<Route> { }` in the impl Koin module, and that module in `appModules` (W2, W3) |
 | Test mock | "Unresolved reference" in tests, "Mock not configured" | Mokkery for interface mocks; declare `commonTest.dependencies` |
 
@@ -57,7 +57,7 @@ Read the `README.md` of every changed module and the code, and check:
 
 - **README parity**: every entity field, action, screen state and test under `## Contents` maps to code, and the code holds nothing the README misses; `## Uses` matches the build file.
 - **Architecture**: `Presentation -> Domain <- Data`, pure Kotlin domain, no `impl`-to-`impl` or cross-feature data coupling, nothing product-specific in app shells.
-- **Rules**: every `[anti-*]` in `.claude/best-practices/README.md`; Koin compiler plugin DSL, not annotations; `TimeProvider` in code and `FakeTimeProvider` in tests.
+- **Rules**: every `[anti-*]` in `.claude/best-practices/README.md`; Koin compiler plugin DSL, not annotations; `TimeProvider` in code and a fake `TimeProvider` in tests.
 - **Tests**: domain, data and presentation tests for each feature; Swift tests for the bridge and ViewModels.
 - **UI**: every screen implements the states its impl README lists, with design-system components.
 - **Clean code**: hardcoded values, dead code, comments that restate the code, unsafe casts, locale gaps, import hygiene.

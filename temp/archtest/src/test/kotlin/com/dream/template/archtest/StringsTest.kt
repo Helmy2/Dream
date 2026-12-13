@@ -6,7 +6,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 class StringsTest {
-    private val androidFile = Project.file("shared/core-strings/src/commonMain/composeResources/values/strings.xml")
+    private val androidFile = Project.file("compose/core-strings/src/commonMain/composeResources/values/strings.xml")
     private val iosFile = Project.file("iosApp/src/Localizable.xcstrings")
 
     private val android: Map<String, String> by lazy {
@@ -36,7 +36,7 @@ class StringsTest {
         }
         ios.keys.filter { it !in android && "_ios_" !in it && !it.startsWith("ios_") }
             .forEach {
-                add("S4", it, "iOS-only key without an `ios_` infix; add it to shared/core-strings or rename it")
+                add("S4", it, "iOS-only key without an `ios_` infix; add it to compose/core-strings or rename it")
             }
     }
 
@@ -46,13 +46,13 @@ class StringsTest {
             for (source in Project.sources(f.path("impl"))) {
                 val text = source.readText()
                 if ("Text(\"" in text) {
-                    warn("S1", Project.relative(source), "hardcoded Text(\"...\"); use a shared/core-strings key")
+                    warn("S1", Project.relative(source), "hardcoded Text(\"...\"); use a compose/core-strings key")
                 }
                 if ("import androidx.compose.material3" in text) {
                     warn(
                         "S2",
                         Project.relative(source),
-                        "raw Material3 import; use shared/designsystem or document the exception",
+                        "raw Material3 import; use compose/designsystem or document the exception",
                     )
                 }
             }

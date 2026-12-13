@@ -49,7 +49,7 @@ Load `.claude/best-practices/README.md`. The rules for each layer load on their 
 ### All layers
 - Pure Kotlin domain; `Presentation -> Domain <- Data`
 - Koin compiler plugin DSL (no `@KoinViewModel`, `@Module`, `@ComponentScan`); apply `alias(libs.plugins.koin.compiler)` where the DSL is used
-- `TimeProvider` for all time behavior (no direct `Clock.System.now()`); `FakeTimeProvider` in tests
+- `TimeProvider` for all time behavior (no direct `Clock.System.now()`); a fake in tests; add it per best-practices 10.1 if `shared/core-domain` has none yet
 - Implement from the module READMEs. If a README does not cover what you are about to write, update it first; record changes to things an earlier slice defined under `## Changes`
 - Fix scope: for a fix, change only what the fix needs. Do not refactor around it
 - Let names carry the meaning; comment only a why the code cannot say (anti-14): no doc comments that restate a signature, no banners, no commented-out code
@@ -57,7 +57,7 @@ Load `.claude/best-practices/README.md`. The rules for each layer load on their 
 ### UI, both platforms
 - Every screen implements Loading, Empty, Content, Error, as listed in the impl README
 - Map domain to UI models in ViewModels, never in views; UI state holds UI models, never domain types
-- No hardcoded user-visible text: Android keys in `shared/core-strings`, iOS keys in `iosApp/src/Localizable.xcstrings`, same keys and values on both
+- No hardcoded user-visible text: Android keys in `compose/core-strings`, iOS keys in `iosApp/src/Localizable.xcstrings`, same keys and values on both
 - Add presentation tests (ViewModel states, actions, events)
 
 ### Android

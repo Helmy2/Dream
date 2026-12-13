@@ -24,7 +24,7 @@ kotlin {
     }
 }
 
-// <name>-api (Android + iOS): NavKey only, no Compose, no shared/navigation (check D2)
+// <name>-api (Android + iOS): NavKey only, no Compose, no compose/navigation (check D2)
 plugins { id("dream.kmp.library") }
 kotlin {
     android { namespace = "com.example.feature.<name>.api" }
@@ -44,10 +44,10 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.feature.<name>Api)
             implementation(projects.feature.<name>Domain)
-            implementation(projects.shared.navigation)
-            implementation(projects.shared.corePresentation)
-            implementation(projects.shared.designsystem)
-            implementation(projects.shared.coreStrings)
+            implementation(projects.compose.navigation)
+            implementation(projects.compose.corePresentation)
+            implementation(projects.compose.designsystem)
+            implementation(projects.compose.coreStrings)
         }
     }
 }
@@ -74,7 +74,7 @@ Multi-word features must use one consistent naming convention across module name
 - iOS APIs
 - Room annotations
 - Ktor clients
-- DataStore (setup lives in `shared/core-data` with expect/actual)
+- DataStore (added per feature, see 14.3)
 
 ### 4.2 Data module responsibilities
 
@@ -141,8 +141,8 @@ UI state rule:
 
 - `projects.feature.<name>Api`
 - `projects.feature.<name>Domain`
-- `projects.shared.navigation`, `projects.shared.corePresentation`, `projects.shared.designsystem`, `projects.shared.coreStrings`
-- never `projects.feature.<name>Data` (check D5); the data Koin module is registered in `appModules` (shared/umbrella-ui) instead
+- `projects.compose.navigation`, `projects.compose.corePresentation`, `projects.compose.designsystem`, `projects.compose.coreStrings`
+- never `projects.feature.<name>Data` (check D5); the data Koin module is registered in `appModules` (compose/umbrella-ui) instead
 
 ### 4.5 Why this template scales
 
@@ -185,7 +185,7 @@ val <name>UiModule = module {
 Registration steps for a new feature:
 
 1. Create the DI module file in `feature/<name>-impl/src/commonMain/kotlin/.../di/`
-2. Add the feature dependencies to `shared/umbrella-ui/build.gradle.kts`:
+2. Add the feature dependencies to `compose/umbrella-ui/build.gradle.kts`:
    ```kotlin
    commonMain.dependencies {
        implementation(projects.feature.<name>Impl)
@@ -193,4 +193,4 @@ Registration steps for a new feature:
    }
    ```
 3. Import and add `<name>UiModule` to the `modules(...)` call in `UiModule.kt`
-4. Run `./gradlew :shared:umbrella-ui:testAndroidHostTest`; its `KoinGraphTest` verifies every definition in `appModules()`, feature registrations included
+4. Run `./gradlew :compose:umbrella-ui:testAndroidHostTest`; its `KoinGraphTest` verifies every definition in `appModules()`, feature registrations included

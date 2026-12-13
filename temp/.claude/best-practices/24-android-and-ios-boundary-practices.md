@@ -6,7 +6,7 @@ A strong KMP architecture does not need to force the same UI stack on both platf
 
 Current strong pattern:
 
-- Android uses Jetpack Compose UI in Android-only modules (no Compose on iOS)
+- Android uses Compose Multiplatform UI from `compose/` (Android target today, desktop/web later; no Compose on iOS)
 - iOS uses native SwiftUI
 - both consume the same shared domain and data logic
 
@@ -22,22 +22,12 @@ Best practice:
 - keep SwiftUI-facing shared core modules free of Compose, Navigation 3 UI, and Koin Compose dependencies
 - export domain/data capabilities cleanly to Swift
 
-### 24.3 Use provider classes for Swift access
-
-A useful interop pattern is exposing feature use cases to Swift through dedicated Koin-backed provider classes.
-
-Why this works well:
-
-- Swift code does not need to know the full Koin graph
-- feature ownership remains clear
-- interop API stays smaller than exposing every class directly
-
 ### 24.4 Split the exported iOS surface by UI strategy
 
 Dream uses two different umbrella modules because the consumers are different:
 
 - `shared/umbrella-core` exports non-Compose business logic for native SwiftUI hosts
-- `shared/umbrella-ui` is the Android-only Compose composition root
+- `compose/umbrella-ui` is the Android-only Compose composition root
 
 Best practice:
 
@@ -64,3 +54,10 @@ Best practice:
 - keep SwiftUI app code focused on navigation, state presentation, and platform-specific interactions
 - keep repository implementations, persistence, and domain behavior in shared Kotlin modules
 - use the iOS host only as the composition boundary between native UI and exported shared logic
+
+### 24.7 Abstract platform capabilities behind shared contracts
+
+For location, notifications, encryption, sensors and similar services:
+
+- define the contract in shared code, provide platform implementations separately, inject them through DI (Koin on Android, the `ios<Feature>Repository()` factory on iOS, see 15.6)
+- use native UI where platform fidelity or performance warrants it

@@ -20,43 +20,16 @@ Best practice:
 
 ### 21.2 Reusable app-wide components
 
-All shared components live under `designsystem/components/`. Each component or component family has its own file. The library is organized by category:
+All shared components live under `designsystem/components/`, one file per component or family. The starter ships the set every screen needs:
 
-**Actions & Buttons (4)**
-- `Button` — primary/secondary/destructive/outlined/tertiary variants via `ButtonVariant` enum
-- `FloatingActionButton` — M3 FAB wrapper with Dream theme colors
-- `IconButton` — M3 IconButton wrapper
-- `SegmentedButton` — M3 `SingleChoiceSegmentedButtonRow` wrapper
-
-**Text Input & Selection (5)**
-- `TextField` — `OutlinedTextField` with Dream color styling
-- `Checkbox` — M3 `Checkbox` wrapper
-- `RadioButton` — M3 `RadioButton` wrapper
-- `Switch` — M3 `Switch` wrapper
-- `Slider` — M3 `Slider` wrapper
-
-**Navigation (4)**
 - `AppBar` — M3 `TopAppBar` wrapper
-- `Navigation` — `NavigationBar` and `NavigationRail` with destination model
-- `Tabs` — M3 `TabRow` wrapper
-- `Pagination` — custom prev/next buttons with page indicator
-
-**Containment & Layout (3)**
-- `Card` — elevated/outlined/filled variants via `CardVariant` enum; slot-based (title, body, accent, leading, action, content)
-- `Divider` — M3 `HorizontalDivider` wrapper
-- `List` — `Column` of clickable `ListItem` composables
-
-**Overlays, Dialogs & Layering (3)**
-- `Dialog` — M3 `AlertDialog` wrapper
-- `Sheet` — M3 `ModalBottomSheet` wrapper with 24dp top corners
-- `Menu` — M3 `DropdownMenu` wrapper
-
-**Feedback & Communication (5)**
-- `Badge` — `BadgedBox` wrapper with overflow logic (max 99 → "99+")
-- `Snackbar` — M3 `Snackbar` wrapper
-- `Banner` — custom persistent banner with action/dismiss buttons
+- `Button` — primary/secondary/destructive/outlined/tertiary variants via `ButtonVariant`
+- `IconButton` — M3 IconButton wrapper
+- `TextField` — `OutlinedTextField` with Dream color styling
+- `Card` — elevated/outlined/filled variants via `CardVariant`; slot-based (title, body, accent, leading, action, content)
 - `ProgressIndicator` — `LinearProgressIndicator` (determinate/indeterminate) and `CircularProgressIndicator` (three sizes)
-- `Skeleton` — custom shimmer placeholder with animated gradient
+
+When a feature needs one that is missing (dialog, sheet, snackbar, switch, tabs, navigation bar...), add it here as a thin M3 wrapper using `DreamTheme` tokens and the same patterns, with a preview, and list it in the module README.
 
 Key patterns:
 - 24dp corner radius for cards and bottom sheets
@@ -71,11 +44,10 @@ Feature UI should use Dream design-system components before raw Material or ad h
 
 Default rule:
 
-- use `shared/designsystem` components for buttons, icon buttons, text fields, cards, dialogs, sheets, lists, navigation chrome, progress, snackbar/banner feedback, and common selection controls
-- use raw Material3 components only when no design-system equivalent exists or when the feature needs a documented behavior the wrapper does not support yet
-- if raw Material3 is used, add a short implementation note or TODO describing whether a design-system wrapper should be added
+- use `compose/designsystem` components where one exists
+- when none exists, add the wrapper to `compose/designsystem` (21.2) rather than using raw Material3 in the feature; raw Material3 stays only for a documented behavior a wrapper cannot express
 - do not build one-off local button/card/text-field styles inside feature modules when an existing design-system component covers the need
-- keep screen-specific layout in the feature, but keep reusable visual primitives in `shared/designsystem`
+- keep screen-specific layout in the feature, but keep reusable visual primitives in `compose/designsystem`
 
 > **See also:** [19. UI Quality And State Design Practices](19-ui-quality-and-state-design-practices.md) for state-specific UX expectations.
 

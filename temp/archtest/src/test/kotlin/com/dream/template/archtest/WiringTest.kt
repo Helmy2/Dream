@@ -5,7 +5,7 @@ import kotlin.test.Test
 
 class WiringTest {
     private val features = Project.features
-    private val umbrellaUi = ":shared:umbrella-ui"
+    private val umbrellaUi = ":compose:umbrella-ui"
     private val umbrellaCore = ":shared:umbrella-core"
 
     @Test
@@ -25,7 +25,7 @@ class WiringTest {
             declared(f.path("impl"), Regex("""^val\s+(\w+)\s*=\s*module\b""", RegexOption.MULTILINE))
                 .filter { !Regex("""\b$it\b""").containsMatchIn(umbrella) }
                 .forEach {
-                    add("W2", f.path("impl"), "Koin module `$it` is not installed in appModules (shared/umbrella-ui)")
+                    add("W2", f.path("impl"), "Koin module `$it` is not installed in appModules (compose/umbrella-ui)")
                 }
         }
     }
@@ -45,7 +45,7 @@ class WiringTest {
         for (f in features.filter { it.exists("data") }) {
             declared(f.path("data"), Regex("""\bfun\s+(\w+Module)\s*\(""")).filter { "$it(" !in umbrellas }
                 .forEach {
-                    add("W4", f.path("data"), "`$it()` is not called from shared/umbrella-ui or shared/umbrella-core")
+                    add("W4", f.path("data"), "`$it()` is not called from compose/umbrella-ui or shared/umbrella-core")
                 }
         }
     }

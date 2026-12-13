@@ -7,12 +7,12 @@ import kotlin.test.assertTrue
 class ScopeSanityTest {
     @Test
     fun `the scan finds the starter's modules and sources`() {
-        val expected = listOf(":shared:core-domain", ":shared:core-data", ":shared:umbrella-ui", ":androidApp")
+        val expected = listOf(":shared:core-domain", ":shared:umbrella-core", ":compose:umbrella-ui", ":androidApp")
         assertTrue(
             Project.modules.containsAll(expected),
             "root ${Project.root} includes ${Project.modules}, expected $expected",
         )
-        assertTrue(Project.sources(":shared:core-domain").size >= 3, "found too few sources in :shared:core-domain")
+        assertTrue(Project.sources(":shared:core-domain").size >= 2, "found too few sources in :shared:core-domain")
         assertTrue(Project.applicationId != null, "no applicationId in androidApp/build.gradle.kts")
         assertTrue(Project.file("iosApp/src").isDirectory, "no iosApp/src under ${Project.root}")
     }

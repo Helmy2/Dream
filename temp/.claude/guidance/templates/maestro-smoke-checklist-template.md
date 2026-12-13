@@ -72,7 +72,7 @@ After Maestro flows complete, validate the rendered UI against the impl module's
 - [ ] Capture a screenshot of the current screen state.
 - [ ] Run `maestro hierarchy` to inspect the element tree and accessibility labels.
 - [ ] Verify the UI elements the README lists appear in the element tree with matching accessibility labels.
-- [ ] Cross-reference visible text content against `shared/core-strings` string resources.
+- [ ] Cross-reference visible text content against `compose/core-strings` string resources.
 - [ ] Verify that form save/output actions produce expected success-state content in the element tree.
 - [ ] Include screenshot descriptions and element tree excerpts in the result reported in the chat.
 - [ ] If no device or Maestro is available, skip UI inspection and record it as `not run`.
