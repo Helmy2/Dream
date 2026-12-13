@@ -40,7 +40,7 @@ Details: "Feature Flow" in `.claude/agents/general.md` and `.claude/commands/fix
 - Centralized navigation; routing stays out of feature UI where practical; shared MVI primitives stay small
 - User-visible strings in `compose/core-strings` and `iosApp/src/Localizable.xcstrings`
 - iOS is native SwiftUI only (`iosApp/`); Compose is Android-only. The iOS rule (`.claude/rules/ios.md`) loads with any `iosApp/` file and names best-practice files 26 and 27 (28, 29, 31 when the task needs them)
-- Android devices through `adb` (and the `android` CLI for emulators); iOS through `xcodebuild` and `xcrun simctl`
+- Android through the `android` CLI: `android apksim` (no emulator) first, an emulator (`emulator`, `run`, `layout`, `screen`, `input`, `adb logcat -d`) when apksim cannot run the app; iOS through `xcodebuild` and `xcrun simctl`
 - Do not collapse the modular template; replace the placeholder home when the first real feature lands (`new-feature-checklist.md`, First Feature)
 - Never report success until the Gate is green or a blocker is stated precisely
 

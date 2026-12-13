@@ -44,7 +44,7 @@ iOS interop uses Kotlin Swift export (Beta), exported from `shared/umbrella-core
 - Every module (and `iosApp`) has a `README.md` with `## Contents` (what is in it) and `## Uses` (what it depends on); write a feature module's README before its code and keep it in step with every change. Template: temp/.claude/guidance/templates/module-readme-template.md.
 - Do not simplify the template by collapsing modules just to make a task faster.
 - Treat Android and iOS as generated app product targets.
-- Use `adb` for Android install, launch, logs, and inspection, and the `android` CLI (`android emulator list` / `android emulator start <avd>`) for emulators.
+- Use the `android` CLI for Android. First choice is `android apksim` (DroidSim: runs the APK natively as one process, no emulator, seconds to start; needs `ANDROID_CLI_APKSIM=1`, set in `.claude/settings.json`; Apple Silicon or Linux x86_64): `android apksim -- <apk> --headless --fresh`, then `android apksim -- screenshot|logcat|input|ctl <package> dump-views|quit`. Use an emulator (`android emulator list` / `android emulator start <avd>`, `android run --apks=<apk>`, `android layout`, `android screen capture -o <png>`, `android input tap|text <selector>`, `adb logcat -d`) when the app needs Google Play Services or the camera, or when apksim cannot start it.
 - Use `xcodebuild` and `xcrun simctl` for iOS build, simulator install, launch, logs, and crash capture.
 - Do not claim success from green commands alone; match the module READMEs, tests, and review expectations in [temp/.claude/guidance/agent-operating-guide.md](temp/.claude/guidance/agent-operating-guide.md).
 
@@ -75,7 +75,7 @@ Dream's stricter final verification target is documented in [temp/.claude/guidan
 ./gradlew iosSimulatorArm64Test
 ./gradlew :androidApp:assembleDebug :androidApp:lintDebug
 xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=<iPhone>' CODE_SIGNING_ALLOWED=NO
-# adb install/launch/log inspection
+# android apksim run / screenshot / logcat (emulator when apksim cannot)
 # xcrun simctl install/launch/log inspection
 ```
 
