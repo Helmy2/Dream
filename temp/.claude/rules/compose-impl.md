@@ -8,9 +8,9 @@ paths:
 
 # Compose and presentation rules
 
-Full rules: `.claude/best-practices/17-presentation-layer-practices.md` (18 screens, 19 UI states, 20 forms, 21 design system, 22 navigation). Enforced by archtest D5, W1-W3, S1-S3 and detekt's Compose rules.
+Full rules: `.claude/best-practices/17-presentation-layer-practices.md` (19 UI states, 20 forms, 21 design system, 22 navigation). Enforced by archtest D5, W1-W3, S1-S3 and detekt's Compose rules.
 
-- MVI: `UiState` (long-lived), `UiAction` (inputs), `UiEvent` (one-off) on the `MviViewModel` base (`[pres-1]`); state holds UI models, never domain types (`[pres-7]`)
+- MVI: `UiState` (long-lived), `UiAction` (inputs), `UiEvent` (one-off) on the `MviViewModel` base (`[pres-1]`); state holds UI models, never domain types (`[feat-7]`)
 - `XxxScreen` collects the ViewModel; `XxxContent(state, onAction, modifier)` is pure and previewable (`[pres-5]`, `[pres-6]`)
 - Every screen implements Loading, Empty, Content and Error as the impl README lists them
 - ViewModels: `viewModel<T>()` from `org.koin.plugin.module.dsl.viewModel`, never a `viewModel { }` lambda or Koin annotations (`[di-2]`, `[di-3]`); mappers by Koin `factory` (`[feat-6]`)

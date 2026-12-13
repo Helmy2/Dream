@@ -57,7 +57,7 @@ Read the `README.md` of every changed module and the code, and check:
 
 - **README parity**: every entity field, action, screen state and test under `## Contents` maps to code, and the code holds nothing the README misses; `## Uses` matches the build file.
 - **Architecture**: `Presentation -> Domain <- Data`, pure Kotlin domain, no `impl`-to-`impl` or cross-feature data coupling, nothing product-specific in app shells.
-- **Rules**: every `[anti-*]` in `.claude/best-practices/README.md`; Koin compiler plugin DSL, not annotations; `TimeProvider` in code and `FakeTimeProvider` in tests.
+- **Rules**: every `[anti-*]` in `.claude/best-practices/README.md`; Koin compiler plugin DSL, not annotations; `TimeProvider` in code and a fake `TimeProvider` in tests.
 - **Tests**: domain, data and presentation tests for each feature; Swift tests for the bridge and ViewModels.
 - **UI**: every screen implements the states its impl README lists, with design-system components.
 - **Clean code**: hardcoded values, dead code, comments that restate the code, unsafe casts, locale gaps, import hygiene.

@@ -5,7 +5,7 @@ Compose theme and components. Feature `-impl` modules use these instead of raw M
 ## Contents
 
 - `AppTheme`, `DreamTheme`, `DreamSpacing` / `LocalDreamSpacing`, `DreamTypography`, colors in `AppColors.kt`
-- `components/` — AppBar, Badge, Banner, Button, Card, Checkbox, Dialog, FloatingActionButton, IconButton, List, Menu, Navigation, Pagination, RadioButton, SegmentedButton, Sheet, Slider, Snackbar, Switch, Tabs, TextField, and shared types in `DesignSystemTypes.kt`
+- `components/` — AppBar, Button, Card, IconButton, ProgressIndicator, TextField, and shared types in `DesignSystemTypes.kt`; add a component here when a feature needs one that is missing
 
 ## Uses
 

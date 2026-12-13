@@ -21,8 +21,6 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 include(":shared:core-domain")
 include(":shared:core-presentation")
-include(":shared:core-data")
-include(":shared:core-testing")
 include(":shared:core-strings")
 include(":shared:designsystem")
 include(":shared:navigation")

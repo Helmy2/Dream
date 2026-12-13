@@ -80,3 +80,9 @@ Why it matters:
 - easier support for religious or product-specific day boundaries
 
 > **See also:** [10. Time And Logical Date Practices](10-time-and-logical-date-practices.md) for the full `TimeProvider` API and verification rules.
+
+### 9.6 Degrade gracefully on expected failures
+
+- return typed failures (`Result.Failure(AppError)`) instead of crashing normal app flow
+- invalid stored values fall back to safe, explicit defaults
+- map infrastructure problems into business-level outcomes at the repository boundary

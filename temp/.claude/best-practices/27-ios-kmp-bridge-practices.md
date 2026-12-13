@@ -27,7 +27,7 @@ Best practice:
 - each exported Gradle module is its own Swift module named from its path: `import SharedCoreDomain`, `import FeatureExpenseData`; `umbrella-core` itself is `KotlinModules`
 - Kotlin `enum class` is a native Swift enum: `switch` exhaustively with no `default:` branch; it is `CaseIterable`
 - sealed hierarchies: call `.sealedType()` and `switch` exhaustively (`switch error.sealedType() { case .message(let m): ... case .unknown: ... }`)
-- `object` is reached through `.shared` (`SystemTimeProvider.shared.nowMillis()`)
+- `object` is reached through `.shared` (`AppError.Unknown.shared`)
 - Kotlin `Int` is `Int32` in Swift; data class `copy` needs every argument
 - there are no default arguments in Swift; add Kotlin overloads for Swift-facing API
 - Kotlin properties named `description` or `hash` lose their Swift getter (the initializer still takes them); rename them in Swift-facing types, for example `details`

@@ -16,7 +16,7 @@ Judge what the diff changed. Confirm every finding in the code before you report
 
 **Network**
 - HTTPS only: no `usesCleartextTraffic="true"`, no cleartext `network_security_config` domain, no `NSAllowsArbitraryLoads` without a narrow, documented exception
-- Auth headers come from the session storage, not a hardcoded value; tokens are never put in URLs or query strings
+- Auth headers come from the feature's stored tokens, not a hardcoded value; tokens are never put in URLs or query strings
 - Server errors are mapped to `AppError` without echoing raw response bodies to the UI
 
 **Storage**

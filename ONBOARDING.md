@@ -118,7 +118,6 @@ flowchart TD
     Presentation --> SharedPresentation[shared/core-presentation]
     Presentation --> Strings[shared/core-strings]
     Presentation --> Design[shared/designsystem]
-    Data --> SharedData[shared/core-data]
     Data --> SharedDomain[shared/core-domain]
     subgraph Android Compose Flow
         HostC[androidApp] --> UmbrellaUI[shared/umbrella-ui]
@@ -172,8 +171,8 @@ Feature reuse rules:
 
 Design-system rule:
 
-- feature UI should use `shared/designsystem` components for common buttons, text fields, cards, dialogs, sheets, lists, navigation chrome, progress, feedback, and selection controls
-- raw Material3 components are allowed only when no design-system wrapper exists or a wrapper lacks required behavior
+- feature UI should use `shared/designsystem` components; the starter ships AppBar, Button, Card, IconButton, ProgressIndicator and TextField
+- when a feature needs a component that is missing, it adds a thin wrapper to `shared/designsystem`; raw Material3 only for a documented behavior a wrapper cannot express
 - document raw Material3 exceptions and consider adding a shared wrapper when the need is reusable
 
 ## Navigation
@@ -232,15 +231,7 @@ flowchart TD
 
 ## Storage
 
-The starter has no database yet. `shared/core-data` ships the KMP Room builder policy (`buildBundledRoomDatabase`) that a feature's `-data` module uses when it adds its own Room database, entities, and DAOs.
-
-Important defaults:
-
-- Room builder policy is centralized in `shared/core-data`.
-- The bundled SQLite driver is configured once.
-- Room query execution uses `Dispatchers.Default` for KMP-safe behavior.
-- First-pass MVP iteration may opt in to destructive migration fallback (`allowDestructiveMigration`, off by default) to recover from stale local test schemas.
-- Real apps that need to preserve user data must replace destructive fallback with migrations.
+The starter has no database, HTTP client or DataStore: an app that does not need one carries none of it. A feature that needs storage or a backend adds it to its own `-data` module, following the step-by-step guides in `temp/.claude/best-practices/`: Room in 13.1, Ktor in 12.4, DataStore in 14.3. A `shared/core-data` module is created only when two or more features share that setup.
 
 ## Testing
 
@@ -249,9 +240,9 @@ Generated features should include tests by layer.
 - domain tests for models, value rules, and repository contracts
 - data tests for entity mapping and repository behavior using fake DAO/database boundaries where possible
 - presentation tests for loading, empty, content, error, actions, and events
-- ViewModel tests set the main dispatcher in `@BeforeTest` and reset it in `@AfterTest` (each test class does this itself; `shared/core-testing` only provides `FakeTimeProvider`)
+- ViewModel tests set the main dispatcher in `@BeforeTest` and reset it in `@AfterTest` (each test class does this itself; the starter has no shared testing module)
 - Turbine is available for flow and state transition assertions
-- time-sensitive tests should use `FakeTimeProvider` and readable `kotlinx-datetime` construction
+- time-sensitive tests use a fake `TimeProvider` and readable `kotlinx-datetime` construction; the first feature that needs time adds `TimeProvider` (best-practices 10.1)
 
 ## Verification
 

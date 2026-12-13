@@ -127,7 +127,6 @@ fun featureDataModule() = module {
 **Umbrella import** (in `shared/umbrella-ui/src/commonMain/kotlin/.../di/UiModule.kt`): add both to `appModules`, the list `initKoin` starts and `KoinGraphTest` verifies:
 ```kotlin
 fun appModules(appContext: Any? = null): List<Module> = listOf(
-    coreModule(appContext),
     featureDataModule(),
     featureModule,
     navigatorModule,
@@ -142,5 +141,12 @@ Best practice:
 - import `viewModel` from `org.koin.plugin.module.dsl.viewModel` only
 - do not use `@KoinViewModel`, `@Module`, `@ComponentScan`, or `@ComponentWithoutAnnotation` unless the user explicitly requests annotation style
 - run `./gradlew :shared:umbrella-ui:testAndroidHostTest`; `KoinGraphTest` verifies that every definition in `appModules()` has a definition for each constructor parameter, so a module missing from `appModules` or a dependency nobody provides fails here, not at launch
+
+
+### 15.8 Stable composition root
+
+- do not create repositories, use cases or ViewModels in a composable body that may recompose; root composables retrieve DI-managed ViewModels (`koinViewModel()`), they do not build them
+- do not pair `rememberCoroutineScope()` with manual ViewModel factories for screen lifetime
+- start initial loading from a stable lifecycle-aware entry point (see 17.7), not from repeated construction
 
 > **Reference:** [Koin KMP documentation](https://insert-koin.io/docs/reference/koin-mp/kmp/)

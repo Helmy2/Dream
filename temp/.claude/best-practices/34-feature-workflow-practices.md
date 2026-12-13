@@ -1,4 +1,4 @@
-# 34. First Feature and Gate Practices
+# 34. First Feature, Gate And Documentation Practices
 
 The starter has no feature modules. Features are built from the architecture rules in this handbook (module shape in 04, layers in 09-23, iOS bridge in 27) and finished with the Gate.
 
@@ -19,3 +19,10 @@ The starter has no feature modules. Features are built from the architecture rul
 
 - Keeping `HomeRoute`, `PlaceholderHome.kt`, or `placeholder_*` strings after the first real feature counts as a defect.
 - Replacement: remove the placeholder per 34.1 before review.
+
+### 34.4 Documentation and comments
+
+- every module has a `README.md` (`## Contents`, `## Uses`) kept in step with each change; docs never name modules that no longer exist
+- name types, functions and values so the code reads without comments
+- comment only what the code cannot say: a platform quirk, a workaround with its upgrade path, a rule exception (a raw Material3 use, S2)
+- no KDoc that repeats a signature, no section banners, no commented-out code

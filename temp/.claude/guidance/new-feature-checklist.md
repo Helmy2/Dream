@@ -146,10 +146,11 @@ Apply only when feature has editable text inputs:
 
 Apply only when feature uses dates, timestamps, or time-sensitive logic:
 
-- [ ] Keep the shared Room builder policy (`buildBundledRoomDatabase`) in `shared/core-data`.
-- [ ] Each feature owns its Room database, DAOs, entities, and schema export in its `-data` module; do not add feature entities to `shared/core-data`.
+- [ ] Add Room per `13-offline-first-storage-practices.md` 13.1 Ktor per `12-data-layer-practices.md` 12.4 and DataStore per `14-settings-and-preference-storage.md` 14.3, only in the feature that needs them.
+- [ ] Each feature owns its Room database, DAOs, entities, and schema export in its `-data` module.
+- [ ] Add `TimeProvider` to `shared/core-domain` per `10-time-and-logical-date-practices.md` 10.1 if it is not there yet.
 - [ ] Inject `TimeProvider` — use `nowMillis()`, `today()`, `currentYearMonth()`, `formatDate(...)`, `formatDateTime(...)`.
-- [ ] Use `FakeTimeProvider` in time-sensitive tests.
+- [ ] Use a fake `TimeProvider` in time-sensitive tests.
 - [ ] Do not add feature-local date formatting helpers in common code.
 
 ## First Feature (First Feature)

@@ -14,8 +14,9 @@ val navigatorModule = module {
 
 private var hasStartedKoin = false
 
+// Feature data modules that need the Android Context (Room, DataStore) take appContext from here.
+@Suppress("UnusedParameter")
 fun appModules(appContext: Any? = null): List<Module> = listOf(
-    coreModule(appContext),
     placeholderHomeModule,
     navigatorModule,
 )

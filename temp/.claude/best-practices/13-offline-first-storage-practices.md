@@ -1,85 +1,26 @@
-# 13. Offline-First Storage Practices
+# 13. Offline-First Storage Practices (Room)
 
-This architecture works especially well in local-first applications.
+The starter ships no database: an app that only needs a few settings uses DataStore (14.3), and an app that needs none carries nothing. A feature that stores lists or records adds Room to its own `-data` module. The feature owns its database class, entities, DAOs and schema export; nothing of it goes into `shared/core-data`. When a second feature needs Room, the shared builder policy (step 3) may move into a `shared/core-data` module (create it as in 14.3).
 
-### 13.1 Shared Room database helpers
+### 13.1 Adding a Room database
 
-Common Room builder setup should live in `shared/core-data` so feature data modules do not duplicate driver or query dispatcher policy.
+**1. Build setup** (`feature/<name>-data/build.gradle.kts`; versions are already in the catalog):
 
-Best practice:
-
-- put bundled SQLite driver setup in the shared data core module
-- use KMP-safe coroutine dispatchers directly, such as `Dispatchers.Default`, instead of a template-specific dispatcher provider abstraction
-- for first-pass MVP iteration, destructive migration fallback is acceptable to recover from stale local test schemas across Android and iOS
-- replace destructive fallback with real Room migrations when the plan requires preserving existing local data
-
-### 13.2 Single shared Room database (default pattern)
-
-The Dream template uses one shared database class in `shared/core-data` for all features. This is the default pattern.
-
-Where database classes live:
-
-- `shared/core-data` owns the `@Database` class, entity definitions, DAO interfaces, platform-specific factories, and schema exports
-- `shared/core-data` owns the `RoomDatabase.Builder` extension (`buildBundledRoomDatabase`)
-- feature `data` modules own repository implementations, mappers, and DAO usage — they import DAOs from `shared/core-data`
-- each feature adds its tables to the shared database class; new entities and DAOs are registered in the same `@Database` annotation
-
-Why this is useful:
-
-- one persistence entry point
-- feature-specific tables coexist cleanly
-- easier migrations and schema export management
-- shared builder policy (driver, dispatchers, destructive fallback) stays in one place
-
-When to use a per-feature database instead:
-
-- only when a feature has a genuinely isolated schema that no other feature will ever share
-- keep the database class, entity, and DAO in the feature `data` module in that case
-- document the exception in the data module's README
-
-### 13.3 Entity design follows feature boundaries
-
-The schema is feature-oriented:
-
-- habits tables
-- prayer cache table
-- quran bookmark/log/goal tables
-- athkar/tasbeeh tables
-
-Best practice:
-
-- let entities model stable persistence needs, not temporary UI shapes
-- use singleton rows when the business object is logically singular, such as settings-like goals or bookmarks
-
-### 13.4 Auto migrations where possible
-
-The database uses auto migrations when possible and explicit migration logic when needed.
-
-Best practice:
-
-- prefer additive schema changes that Room can auto-migrate safely
-- use explicit migration logic only when schema transformation requires it
-- export schema files and keep them in version control
-- do not rely on destructive fallback once users have real data that must be preserved
-
-### 13.5 DAO exposure through DI
-
-The database module exposes DAOs individually through Koin.
-
-Why it helps:
-
-- repositories depend only on the DAO they need
-- fewer broad dependencies
-- easier test replacement
-
-### 13.6 Room KMP setup reference
-
-**Build setup** (in the persisting module's `build.gradle.kts`, for example `feature/<name>-data`; `shared/core-data` already exposes `api(libs.androidx.room.runtime)`):
 ```kotlin
 plugins {
     id("dream.kmp.library")
+    alias(libs.plugins.koin.compiler)
     alias(libs.plugins.ksp)
     alias(libs.plugins.room)
+}
+
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation(libs.androidx.room.runtime)
+            implementation(libs.androidx.sqlite.bundled)
+        }
+    }
 }
 
 dependencies {
@@ -90,54 +31,81 @@ dependencies {
 room { schemaDirectory("$projectDir/schemas") }
 ```
 
-**Database class** (`src/commonMain/kotlin`):
+Commit the `schemas/` directory.
+
+**2. Database, entities, DAOs** (`src/commonMain/kotlin/.../local/`):
+
 ```kotlin
-@Database(
-    entities = [SampleEntity::class],
-    version = 1,
-    exportSchema = true
-)
-@ConstructedBy(AppDatabaseConstructor::class)
-abstract class AppDatabase : RoomDatabase() {
-    abstract fun sampleDao(): SampleDao
+@Entity(tableName = "<name>_item")
+data class <Name>ItemEntity(@PrimaryKey val id: String, val title: String, val updatedAtMillis: Long)
+
+@Dao
+interface <Name>ItemDao {
+    @Query("SELECT * FROM <name>_item ORDER BY updatedAtMillis DESC")
+    fun observeAll(): Flow<List<<Name>ItemEntity>>
+
+    @Upsert
+    suspend fun upsert(item: <Name>ItemEntity)
 }
 
-expect object AppDatabaseConstructor : RoomDatabaseConstructor<AppDatabase> {
-    override fun initialize(): AppDatabase
+@Database(entities = [<Name>ItemEntity::class], version = 1, exportSchema = true)
+@ConstructedBy(<Name>DatabaseConstructor::class)
+abstract class <Name>Database : RoomDatabase() {
+    abstract fun itemDao(): <Name>ItemDao
+}
+
+@Suppress("KotlinNoActualForExpect") // Room's KSP generates the actuals
+expect object <Name>DatabaseConstructor : RoomDatabaseConstructor<<Name>Database> {
+    override fun initialize(): <Name>Database
 }
 ```
 
-**Android factory** (`src/androidMain/kotlin`):
+**3. Builder** (expect/actual, same shape as `create<Name>DataStore(context: Any?)` in 14.3): the bundled SQLite driver and `Dispatchers.Default` on both platforms, so Android and iOS behave the same.
+
 ```kotlin
-fun getRoomDatabase(context: Context): AppDatabase {
-    return Room.databaseBuilder(
-        context.applicationContext,
-        AppDatabase::class.java,
-        "app_database"
-    ).build()
+// commonMain
+expect fun <name>DatabaseBuilder(context: Any?): RoomDatabase.Builder<<Name>Database>
+
+fun build<Name>Database(context: Any?): <Name>Database = <name>DatabaseBuilder(context)
+    .setDriver(BundledSQLiteDriver())
+    .setQueryCoroutineContext(Dispatchers.Default)
+    .build()
+
+// androidMain
+actual fun <name>DatabaseBuilder(context: Any?): RoomDatabase.Builder<<Name>Database> {
+    val appContext = (context as Context).applicationContext
+    return Room.databaseBuilder<<Name>Database>(
+        context = appContext,
+        name = appContext.getDatabasePath("<name>.db").absolutePath,
+    )
+}
+
+// iosMain
+@OptIn(ExperimentalForeignApi::class)
+actual fun <name>DatabaseBuilder(context: Any?): RoomDatabase.Builder<<Name>Database> {
+    val documents = requireNotNull(
+        NSFileManager.defaultManager.URLForDirectory(NSDocumentDirectory, NSUserDomainMask, null, true, null)?.path,
+    )
+    return Room.databaseBuilder<<Name>Database>(name = "$documents/<name>.db")
 }
 ```
 
-**iOS factory** (`src/iosMain/kotlin`):
-```kotlin
-fun getRoomDatabase(): AppDatabase {
-    val dbFile = NSFileManager.defaultManager
-        .URLForDirectory(NSDocumentDirectory, NSUserDomainMask, null, false, null)
-        ?.path?.let { "$it/app_database" } ?: "app_database"
-    return Room.databaseBuilder<AppDatabase>(
-        name = dbFile,
-        factory = { BundledSQLiteDriver() }
-    ).build()
-}
-```
+**4. Wiring**: Android, the data Koin module takes the app context, `fun <name>DataModule(appContext: Any?) = module { single { build<Name>Database(appContext) }; single { get<<Name>Database>().itemDao() }; ... }`, added to `appModules(appContext)` in `shared/umbrella-ui`; iOS, `ios<Name>Repository()` calls `build<Name>Database(null)` once and keeps the instance (15.6). Expose DAOs individually so repositories depend only on the DAO they need.
 
-**Schema export**: the `room { schemaDirectory("$projectDir/schemas") }` block above exports schemas to the module's `schemas/` directory; commit it.
+**5. Repository**: map entity ↔ domain in `mapper/` (12.5); return `Flow` of domain models for observed data; wrap writes so failures become `Result.Failure(AppError)` and `CancellationException` is rethrown (12.2).
 
-Best practice:
-
-- export schema files to version control for migration verification
-- use `BundledSQLiteDriver` for iOS (not the Android-only SQLite driver)
-- keep the database class in `shared/core-data`, not in feature modules
-- add new entities and DAOs to the existing `@Database` annotation
+**6. Tests**: test the repository against a fake DAO (an in-memory map behind the DAO interface) in `commonTest`; add real-database tests only where they run reliably on the host (30).
 
 > **Reference:** [Android Room KMP documentation](https://developer.android.com/kotlin/multiplatform/room)
+
+### 13.2 Entity design follows feature boundaries
+
+- let entities model stable persistence needs, not temporary UI shapes
+- use singleton rows when the business object is logically singular, such as a goal or a bookmark
+- prefix table names with the feature so two features never collide
+
+### 13.3 Migrations
+
+- during first-pass iteration `fallbackToDestructiveMigration(dropAllTables = true)` on the builder is acceptable to recover from stale local schemas
+- once users have real data, remove it: bump `version`, prefer additive changes with `@AutoMigration`, and write explicit `Migration`s only when a transformation needs it
+- keep exported schemas in version control

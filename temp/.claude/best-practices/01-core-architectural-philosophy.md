@@ -1,18 +1,16 @@
-# 1. Core Architectural Philosophy
+# 1. Core Architecture And Layout
 
-Strong architecture is usually strongest where it stays strict about boundaries.
+Strong architecture is strongest where it stays strict about boundaries.
 
-The main architectural ideas are:
+### 1.1 Principles
 
 - package by feature, not by technical layer alone
-- split each feature into `domain`, `data`, `api`, and `impl` (see note below)
+- split each feature into `domain`, `data`, `api`, and `impl`
 - keep domain pure Kotlin
 - make data implement domain contracts
 - keep UI dependent on domain, not on data internals
 - centralize cross-cutting concerns in `shared/core-*`
 - use physical modules (one `build.gradle.kts` each) to enforce dependency direction
-
-> **Terminology note:** The canonical dependency rule uses "Presentation" to describe the UI layer, but the actual Dream template implements this as `feature/<name>-impl` (which contains screens, ViewModels, UI models, and the Koin module). The `feature/<name>-api` module holds only public navigation contracts (`NavKey` route types). When reading this handbook, "presentation layer" or "Presentation" in diagrams refers to the `impl` module unless explicitly noted otherwise.
 
 Canonical dependency rule:
 
@@ -20,9 +18,28 @@ Canonical dependency rule:
 Presentation -> Domain <- Data
 ```
 
-Why this works well:
+"Presentation" is `feature/<name>-impl` (screens, ViewModels, UI models, Koin module). `feature/<name>-api` holds only public navigation contracts (`NavKey` route types).
 
-- features can evolve independently
-- build times stay more manageable than with a monolith
-- shared business logic remains portable to iOS
-- mistakes become visible at module boundaries instead of spreading silently
+Why: features evolve independently, builds stay manageable, shared logic stays portable to iOS, and mistakes surface at module boundaries.
+
+### 1.2 Repository layout
+
+```text
+androidApp/          Android host only (thin)
+iosApp/              iOS host only (thin, native SwiftUI)
+shared/core-domain   pure Kotlin: Result, AppError (TimeProvider is added by the first feature that needs time, 10.1)
+                     (no core-data: Room, Ktor and DataStore are added per feature, 12.4, 13.1, 14.3;
+                     a shared/core-data module is created once 2+ features share that setup)
+shared/core-presentation  small MVI base
+shared/core-strings  Compose Resources strings
+shared/designsystem  Compose tokens and components (Android-only)
+shared/navigation    Compose app shell and Navigator (Android-only)
+shared/umbrella-core Swift-exported non-Compose logic for SwiftUI
+shared/umbrella-ui   Android Compose composition root, Koin startup, Navigation 3 entry aggregation
+feature/*            all product behavior
+build-logic/         convention plugins; module list in settings.gradle.kts
+```
+
+### 1.3 Split shared core by responsibility and dependency weight
+
+Shared core is several modules, not one giant `core`: pure modules do not pull in heavy runtime dependencies, domain stays portable, data depends only on the runtime tools it needs, and presentation helpers are isolated from data and database code.

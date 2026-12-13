@@ -5,14 +5,14 @@ Compose composition root: starts Koin with every module and hosts `DreamApp`. Ea
 ## Contents
 
 - `app/DreamApp` — root composable; shows `AppShell`
-- `di/appModules()` — the whole Koin graph: `coreModule`, `navigatorModule` and every feature's data and UI modules
+- `di/appModules()` — the whole Koin graph: `navigatorModule` and every feature's data and UI modules
 - `di/initKoin()` — starts Koin once with `appModules()`
 - Tests: `KoinGraphTest` verifies every definition in `appModules()` has its dependencies
 - `home/PlaceholderHome` — `HomeRoute`, `PlaceholderHomeScreen`, `placeholderHomeModule`; replaced by the first real feature
 
 ## Uses
 
-- `:shared:umbrella-core` — `coreModule`
+- `:shared:umbrella-core` — `:shared:core-domain` through its `api`
 - `:shared:core-presentation`
 - `:shared:core-strings`
 - `:shared:designsystem` (exported)

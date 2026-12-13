@@ -18,7 +18,7 @@ Dream builds with **Gradle** (Kotlin DSL, wrapper `./gradlew`, Gradle 9.9.3), Ko
 | Android Lint | `./gradlew :androidApp:lintDebug` (report: `androidApp/build/reports/lint-results-debug.html`) |
 | iOS app build | `xcodebuild build -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'generic/platform=iOS Simulator' -derivedDataPath build/xcode CODE_SIGNING_ALLOWED=NO` |
 | Swift tests (also builds the app) | `xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=<iPhone>' CODE_SIGNING_ALLOWED=NO` |
-| List a module's tasks | `./gradlew :shared:core-data:tasks --all` |
+| List a module's tasks | `./gradlew :shared:core-domain:tasks --all` |
 | Clean | `./gradlew clean` |
 
 Redirect long build/test output to a log file and grep it (`> build/x.log 2>&1`). `-q` hides task noise; `--console=plain` keeps logs readable.
@@ -36,7 +36,7 @@ archtest/                         # the Structure Checks as tests (reads files, 
 config/detekt.yml                 # detekt rules on top of the defaults; .editorconfig holds the ktlint style
 androidApp/                       # Android host app (com.android.application)
 iosApp/                           # native SwiftUI app + iosApp.xcodeproj
-shared/core-domain|core-data|core-presentation|core-testing|core-strings
+shared/core-domain|core-presentation|core-strings
 shared/designsystem|navigation|umbrella-core|umbrella-ui
 feature/<name>-domain|-data|-api|-impl
 ```
@@ -87,7 +87,6 @@ kotlin {
             implementation(libs.koin.core)
         }
         iosMain.dependencies { implementation(libs.ktor.client.darwin) }
-        commonTest.dependencies { implementation(projects.shared.coreTesting) }
     }
 }
 ```
@@ -115,7 +114,6 @@ export {
         rootPackage = "com.dream.template.shared.di"
         xcodeIntegration {                        // required: registers embedSwiftExportForXcode
             configure(projects.shared.coreDomain) { rootPackage = "com.dream.template.shared.core.domain" }
-            configure(projects.shared.coreData) { rootPackage = "com.dream.template.shared.core.data" }
             // configure(projects.feature.expenseData) { rootPackage = "com.dream.template.feature.expense.data" }
         }
     }

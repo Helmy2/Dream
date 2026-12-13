@@ -74,7 +74,7 @@ Multi-word features must use one consistent naming convention across module name
 - iOS APIs
 - Room annotations
 - Ktor clients
-- DataStore (setup lives in `shared/core-data` with expect/actual)
+- DataStore (added per feature, see 14.3)
 
 ### 4.2 Data module responsibilities
 

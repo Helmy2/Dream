@@ -22,16 +22,6 @@ Best practice:
 - keep SwiftUI-facing shared core modules free of Compose, Navigation 3 UI, and Koin Compose dependencies
 - export domain/data capabilities cleanly to Swift
 
-### 24.3 Use provider classes for Swift access
-
-A useful interop pattern is exposing feature use cases to Swift through dedicated Koin-backed provider classes.
-
-Why this works well:
-
-- Swift code does not need to know the full Koin graph
-- feature ownership remains clear
-- interop API stays smaller than exposing every class directly
-
 ### 24.4 Split the exported iOS surface by UI strategy
 
 Dream uses two different umbrella modules because the consumers are different:
@@ -64,3 +54,10 @@ Best practice:
 - keep SwiftUI app code focused on navigation, state presentation, and platform-specific interactions
 - keep repository implementations, persistence, and domain behavior in shared Kotlin modules
 - use the iOS host only as the composition boundary between native UI and exported shared logic
+
+### 24.7 Abstract platform capabilities behind shared contracts
+
+For location, notifications, encryption, sensors and similar services:
+
+- define the contract in shared code, provide platform implementations separately, inject them through DI (Koin on Android, the `ios<Feature>Repository()` factory on iOS, see 15.6)
+- use native UI where platform fidelity or performance warrants it

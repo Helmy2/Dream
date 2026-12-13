@@ -1,15 +1,11 @@
 # :shared:umbrella-core
 
-Aggregates the non-UI shared and feature modules, provides the core Koin module, and is the Kotlin Swift export entry point for iOS.
+The Kotlin Swift export entry point for iOS: aggregates the non-UI shared and feature modules. It has no code of its own.
 
 ## Contents
 
-- `di/coreModule(appContext)` — Koin module with `TimeProvider`, Preferences DataStore, `SessionStorage`, `HttpClientFactory`
-- Swift export config: exports `:shared:core-domain` and `:shared:core-data` (and every feature `-data` / `-domain` added with `api(...)`) as Swift modules
-- Tests: `CoreModuleTest` checks only that `coreModule()` resolves `TimeProvider`
+- Swift export config: exports `:shared:core-domain` (and every feature `-data` / `-domain` added with `api(...)`) as Swift modules
 
 ## Uses
 
-- `:shared:core-data` (exported)
 - `:shared:core-domain` (exported)
-- Libraries: Koin core
