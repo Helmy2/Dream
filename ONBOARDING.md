@@ -253,7 +253,7 @@ Dream treats verification as a ladder, not a single build command.
 flowchart TD
     Structure[Structure Checks, ./gradlew :archtest:test] --> Gradle[./gradlew assemble, testAndroidHostTest, iosSimulatorArm64Test, :androidApp:assembleDebug]
     Gradle --> IOSBuild[xcodebuild test -scheme iosApp]
-    IOSBuild --> AndroidRuntime[adb install/launch/log inspection, android CLI for emulators]
+    IOSBuild --> AndroidRuntime[android apksim (emulator fallback) run/screenshot/logcat]
     AndroidRuntime --> IOSRuntime[xcrun simctl install/launch/log inspection]
     IOSRuntime --> Maestro[Maestro flows, maestro hierarchy + screenshot on failure]
     Maestro --> Report[status per check, in chat]

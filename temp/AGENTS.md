@@ -41,7 +41,7 @@ iOS interop uses Kotlin Swift export (Beta), exported from `shared/umbrella-core
 - Treat Android and iOS as generated app product targets.
 - iOS is native SwiftUI only (`iosApp/`). `shared/` is plain Kotlin for every platform; `compose/` (and feature `-impl`) is Compose Multiplatform UI with only the Android target today, kept free of Android-only APIs in `commonMain` so desktop or web can be added later. There is no Compose iOS variant.
 - Layer rules load on their own with the files they cover (`.claude/rules/`); the iOS rule points to best-practice files 26 and 27, and 28, 29, 31 when the task needs them.
-- Use `adb` for Android install, launch, logs, and inspection, and the `android` CLI (`android emulator list` / `android emulator start <avd>`) for emulators.
+- Use the `android` CLI for Android. First choice is `android apksim` (DroidSim: runs the APK natively as one process, no emulator, seconds to start; needs `ANDROID_CLI_APKSIM=1`, set in `.claude/settings.json`; Apple Silicon or Linux x86_64): `android apksim -- <apk> --headless --fresh`, then `android apksim -- screenshot|logcat|input|ctl <package> dump-views|quit`. Use an emulator (`android emulator list` / `android emulator start <avd>`, `android run --apks=<apk>`, `android layout`, `android screen capture -o <png>`, `android input tap|text <selector>`, `adb logcat -d`) when the app needs Google Play Services or the camera, or when apksim cannot start it.
 - Use `xcodebuild` and `xcrun simctl` for iOS build, simulator install, launch, logs, and crash capture.
 - Do not claim success from green commands alone; match the module READMEs, tests, and review expectations in [.claude/guidance/agent-operating-guide.md](.claude/guidance/agent-operating-guide.md).
 
@@ -71,7 +71,7 @@ Dream's stricter final verification includes:
 ./gradlew iosSimulatorArm64Test
 ./gradlew :androidApp:assembleDebug :androidApp:lintDebug
 xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=<iPhone>' CODE_SIGNING_ALLOWED=NO
-# adb install/launch/log inspection
+# android apksim run / screenshot / logcat (emulator when apksim cannot)
 # xcrun simctl install/launch/log inspection
 ```
 
